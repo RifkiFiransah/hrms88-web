@@ -1,0 +1,128 @@
+.react-calendar {
+  width: 100%;
+  max-width: 100%;
+  background: transparent; /* Jadikan transparan */
+  border: 1px solid #ccc; /* Tambahkan border */
+  font-family: Arial, sans-serif;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: bold;
+}
+
+/* Hapus border bawaan tile */
+.react-calendar__tile {
+  border: none;
+  padding: 20px 6.6667px;
+  text-align: center;
+  color: #000; /* hitam */
+}
+
+/* Hari Minggu saja merah */
+.react-calendar__month-view__days__day--weekend:nth-child(7n) {
+  color: red !important;
+}
+
+/* Hadir - Hijau terang */
+.react-calendar__tile.absen-hadir {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* Izin - Kuning terang */
+.react-calendar__tile.absen-izin {
+  background-color: #fff9b1; /* Lebih kuning */
+  color: #7c6500;
+}
+
+/* Alpha - Merah muda */
+.react-calendar__tile.absen-alpha {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* Telat - Oranye lembut tapi beda dari izin */
+.react-calendar__tile.absen-telat {
+  background-color: #ffd1a6; /* Lebih ke peach/orange pastel */
+  color: #8a4b00;
+}
+
+.kotak-hadir {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: small;
+}
+
+.kotak-telat {
+  background-color: #ffd1a6; /* Lebih ke peach/orange pastel */
+  color: #8a4b00;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: small;
+}
+
+.kotak-izin {
+  background-color: #fff9b1; /* Lebih kuning */
+  color: #7c6500;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: small;
+}
+
+.kotak-alfa {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: small;
+}
+
+/* Hover effect untuk yang sudah absen */
+.react-calendar__tile.absen-hadir:hover,
+.react-calendar__tile.absen-izin:hover,
+.react-calendar__tile.absen-telat:hover,
+.react-calendar__tile.absen-alpha:hover {
+  filter: brightness(0.95);
+  cursor: pointer;
+}
+
+.react-calendar__tile--now {
+  background: rgb(58, 58, 223) !important;
+  color: white !important;
+}
+
+.react-calendar__tile--now:hover {
+  background: rgb(58, 58, 223) !important;
+  color: white !important;
+  cursor: default !important;
+  filter: none !important;
+}
+
+.react-calendar__tile--now.absen-hadir {
+  background-color: #d4edda !important;
+  color: #155724 !important;
+}
+
+.react-calendar__tile--now.absen-izin {
+  background-color: #fff9b1 !important;
+  color: #7c6500 !important;
+}
+
+.react-calendar__tile--now.absen-alpha {
+  background-color: #f8d7da !important;
+  color: #721c24 !important;
+}
+
+.react-calendar__tile--now.absen-telat {
+  background-color: #ffd1a6 !important;
+  color: #8a4b00 !important;
+}

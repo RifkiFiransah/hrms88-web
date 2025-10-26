@@ -1,0 +1,448 @@
+import axios from "axios";
+import PropTypes from "prop-types";
+import { useState, useRef, useEffect } from "react";
+import Swal from "sweetalert2";
+import Webcam from "react-webcam";
+
+const PulangPage = ({ handleBackClick }) => {
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
+  const token = localStorage.getItem("token");
+  const id_karyawan = localStorage.getItem("id_karyawan");
+  const nama_lengkap = localStorage.getItem("nama_lengkap");
+  const nama_kantor = localStorage.getItem("nama_kantor");
+  const nama_departemen = localStorage.getItem("nama_departemen");
+  const nama_bagian = localStorage.getItem("nama_bagian");
+
+  const [dataJadwal, setDataJadwal] = useState(null);
+  const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
+  const [dataKinerjaHariIni, setDataKinerjaHariIni] = useState(null);
+  const [bolehAbsen, setBolehAbsen] = useState(false);
+
+  const webcamRef = useRef(null);
+  const [image, setImage] = useState(null);
+  const [userPosition, setUserPosition] = useState({});
+  const [canAbsen, setCanAbsen] = useState(false);
+  const [address, setAddress] = useState("");
+  const [keterangan, setKeterangan] = useState("");
+  const [finalBlob, setFinalBlob] = useState(null);
+
+  const videoConstraints = {
+    width: 400,
+    height: 600,
+    facingMode: "user",
+  };
+
+  // ambil lokasi user
+  useEffect(() => {
+    const kantorLat = parseFloat(localStorage.getItem("kantor_latitude"));
+    const kantorLng = parseFloat(localStorage.getItem("kantor_longitude"));
+
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const userLat = pos.coords.latitude;
+        const userLng = pos.coords.longitude;
+        setUserPosition({ lat: userLat, lng: userLng });
+        setCanAbsen(
+          getDistanceFromLatLonInMeters(
+            userLat,
+            userLng,
+            kantorLat,
+            kantorLng
+          ) <= 10
+        );
+      },
+      (err) => Swal.fire("Error", err.message, "error")
+    );
+  }, []);
+
+  // reverse geocode
+  useEffect(() => {
+    const fetchAddress = async () => {
+      if (userPosition.lat && userPosition.lng) {
+        try {
+          const res = await axios.get(
+            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`
+          );
+          setAddress(res.data.display_name);
+        } catch {
+          setAddress("Alamat tidak ditemukan");
+        }
+      }
+    };
+    fetchAddress();
+  }, [userPosition]);
+
+  // capture foto
+  const capture = async () => {
+    const imageSrc = webcamRef.current.getScreenshot();
+    const res = await fetch(imageSrc);
+    const blob = await res.blob();
+    const file = new File([blob], "preview.jpg", { type: "image/jpeg" });
+
+    const metadata = {
+      kategori: "Pulang",
+      nama_lengkap,
+      nama_departemen,
+      nama_bagian,
+      nama_kantor,
+      tanggal: new Date(),
+      jam: new Date().toLocaleTimeString("id-ID"),
+      alamat: address,
+    };
+
+    const watermarkedBlob = await resizeAndWatermarkImage(file, metadata);
+
+    // simpan blob untuk submit
+    setFinalBlob(watermarkedBlob);
+
+    // convert blob → base64 untuk preview
+    const reader = new FileReader();
+    reader.onloadend = () => setImage(reader.result);
+    reader.readAsDataURL(watermarkedBlob);
+  };
+
+  const resetCapture = () => setImage(null);
+
+  const getDistanceFromLatLonInMeters = (lat1, lon1, lat2, lon2) => {
+    const R = 6371e3;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+
+  const resizeAndWatermarkImage = (file, metadata) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            const ratio = Math.min(600 / img.width, 800 / img.height);
+            canvas.width = img.width * ratio;
+            canvas.height = img.height * ratio;
+
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const wmHeight = 140;
+            ctx.fillStyle = "rgba(0,0,0,0.7)";
+            ctx.fillRect(0, canvas.height - wmHeight, canvas.width, wmHeight);
+
+            ctx.fillStyle = "white";
+            ctx.font = "14px Arial";
+            const baseY = canvas.height - wmHeight + 25;
+            ctx.fillText(
+              `${metadata.kategori} ${metadata.nama_lengkap}`,
+              10,
+              baseY
+            );
+            ctx.fillText(
+              `${metadata.nama_departemen} (${metadata.nama_bagian})`,
+              10,
+              baseY + 20
+            );
+            ctx.fillText(metadata.nama_kantor, 10, baseY + 40);
+            ctx.fillText(
+              `${metadata.tanggal.toLocaleDateString("id-ID")}, ${
+                metadata.jam
+              } WIB`,
+              10,
+              baseY + 60
+            );
+            wrapText(
+              ctx,
+              `Alamat ${metadata.alamat}`,
+              10,
+              baseY + 80,
+              canvas.width - 20,
+              18
+            );
+
+            canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.8);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const wrapText = (ctx, text, x, y, maxWidth, lineHeight) => {
+    const words = text.split(" ");
+    let line = "";
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line + words[i] + " ";
+      if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+        ctx.fillText(line, x, y);
+        line = words[i] + " ";
+        y += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, x, y);
+  };
+
+  const handleSubmit = async () => {
+    try {
+      if (!finalBlob) {
+        Swal.fire("Error", "Silakan ambil foto dulu", "error");
+        return;
+      }
+
+      const processedFile = new File([finalBlob], "absensi-pulang.jpg", {
+        type: "image/jpeg",
+      });
+
+      const now = new Date();
+      const tanggalFormatted = now.toISOString().split("T")[0];
+      const jam = now.toTimeString().split(" ")[0];
+
+      const formData = new FormData();
+      formData.append("foto_pulang", processedFile);
+      formData.append("id_karyawan", id_karyawan || "");
+      formData.append("tanggal_pulang", tanggalFormatted);
+      formData.append("jam_pulang", jam);
+      formData.append("lokasi_pulang_lat", userPosition?.lat || "");
+      formData.append("lokasi_pulang_long", userPosition?.lng || "");
+      formData.append("keterangan_pulang", canAbsen ? "" : keterangan.trim());
+      formData.append("updated_by", id_karyawan || "");
+
+      const response = await fetch(
+        `${API_BASE_URL}/absensi-pulang/${dataAbsensiHariIni?.id_absensi}`,
+        {
+          method: "PUT",
+          body: formData,
+          headers: { Authorization: token },
+        }
+      );
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message);
+
+      Swal.fire({
+        title: "Berhasil",
+        text: "Data absensi pulang hari ini berhasil ditambahkan",
+        icon: "success",
+        timer: 2000,
+        showConfirmButton: false,
+      }).then(() => {
+        fetchAbsensiHariIni();
+      });
+
+      setImage(null);
+      setFinalBlob(null); // reset biar bersih
+    } catch (err) {
+      Swal.fire("Error", "Gagal menyimpan absensi pulang", "error");
+      console.error(err);
+    }
+  };
+
+  const fetchAbsensiHariIni = async () => {
+    const formattedDate = new Date().toISOString().split("T")[0];
+    try {
+      const res = await axios.get(
+        `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
+        { headers: { Authorization: token } }
+      );
+      setDataAbsensiHariIni(res.data?.data || null);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const fetchKinerjaHariIni = async () => {
+    const formattedDate = new Date().toISOString().split("T")[0];
+    try {
+      const res = await axios.get(
+        `${API_BASE_URL}/kinerja/hari-ini/${id_karyawan}/${formattedDate}`,
+        { headers: { Authorization: token } }
+      );
+      setDataKinerjaHariIni(res.data || null);
+    } catch (err) {
+      console.error("Error fetchKinerjaHariIni:", err);
+    }
+  };
+
+  // cek jadwal
+  useEffect(() => {
+    const fetchJadwal = async () => {
+      const today = new Date();
+      const tanggal = String(today.getDate()).padStart(2, "0");
+      const bulan = String(today.getMonth() + 1).padStart(2, "0");
+      const tahun = today.getFullYear();
+      try {
+        const res = await axios.get(
+          `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
+          { headers: { Authorization: token } }
+        );
+        setDataJadwal(res.data?.data || null);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    if (token && id_karyawan) {
+      fetchJadwal();
+      fetchAbsensiHariIni();
+      fetchKinerjaHariIni();
+    }
+  }, [token, id_karyawan]);
+
+  const isWithinAbsenRange = (jamString, beforeHours, afterHours) => {
+    if (!jamString) return false;
+    const [jam, menit] = jamString.split(":").map(Number);
+    const now = new Date();
+    const jamTarget = new Date();
+    jamTarget.setHours(jam, menit, 0, 0);
+    const start = new Date(jamTarget);
+    start.setHours(start.getHours() - beforeHours);
+    const end = new Date(jamTarget);
+    end.setHours(end.getHours() + afterHours);
+    return now >= start && now <= end;
+  };
+
+  useEffect(() => {
+    if (dataJadwal && dataJadwal.jam_pulang) {
+      const cek = isWithinAbsenRange(dataJadwal.jam_pulang, 0, 4);
+      setBolehAbsen(cek);
+      if (!cek) {
+        Swal.fire({
+          title: "Tidak Bisa Absen",
+          text: `Absen pulang hanya boleh dari ${
+            dataJadwal.jam_pulang
+          } - ${addHours(dataJadwal.jam_pulang, 4)}`,
+          icon: "warning",
+          timer: 3000,
+          showConfirmButton: false,
+        });
+      }
+    }
+  }, [dataJadwal]);
+
+  const addHours = (jamString, h) => {
+    const [jam, menit] = jamString.split(":").map(Number);
+    const d = new Date();
+    d.setHours(jam + h, menit, 0, 0);
+    return d.toTimeString().slice(0, 5);
+  };
+
+  return (
+    <div className="row">
+      <div className="col-12">
+        <div className="divider text-start fw-bold">
+          <div className="divider-text">
+            <span className="menu-header-text fs-6">Absensi Pulang</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="col-12 mb-3">
+        Klik{" "}
+        <button className="fw-bold btn btn-link p-0" onClick={handleBackClick}>
+          disini
+        </button>{" "}
+        untuk kembali ke menu Utama.
+      </div>
+      <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
+        {!dataAbsensiHariIni ? (
+          <div className="alert alert-danger text-center">
+            Tidak bisa absen pulang karena belum melakukan absensi masuk.
+          </div>
+        ) : !dataKinerjaHariIni || !dataKinerjaHariIni?.id_rekap ? (
+          <div className="alert alert-danger text-center">
+            Tidak bisa absen pulang karena belum mengisi kinerja hari ini.
+          </div>
+        ) : dataAbsensiHariIni?.jam_pulang ? (
+          <div className="text-center">
+            <img
+              src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_pulang}`}
+              alt="Foto Absen Pulang"
+              className="img-fluid rounded border"
+              style={{ maxWidth: "400px" }}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="d-flex justify-content-center">
+              {!image ? (
+                <Webcam
+                  audio={false}
+                  ref={webcamRef}
+                  screenshotFormat="image/jpeg"
+                  videoConstraints={videoConstraints}
+                  className="w-100 rounded border"
+                  style={{ maxWidth: "500px", aspectRatio: "3/4" }}
+                />
+              ) : (
+                <img
+                  src={image}
+                  alt="Preview"
+                  className="img-fluid rounded border"
+                  style={{ maxWidth: "400px" }}
+                />
+              )}
+            </div>
+
+            <div className="col-12 mt-3 mb-3">
+              {!canAbsen && (
+                <div className="mb-2">
+                  <label className="form-label">
+                    Keterangan (wajib diisi):
+                  </label>
+                  <textarea
+                    className="form-control"
+                    rows="2"
+                    value={keterangan}
+                    onChange={(e) => setKeterangan(e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="text-center mt-3">
+              {!image ? (
+                <button
+                  className="btn btn-primary w-100 mt-3"
+                  onClick={capture}
+                  disabled={!bolehAbsen}
+                >
+                  Ambil Foto
+                </button>
+              ) : (
+                <div className="d-grid gap-2">
+                  <button
+                    className="btn btn-warning w-100 mt-3"
+                    onClick={resetCapture}
+                  >
+                    Ambil Ulang
+                  </button>
+                  <button
+                    className="btn btn-success w-100 mt-3"
+                    onClick={handleSubmit}
+                    disabled={!canAbsen && !keterangan}
+                  >
+                    Submit Absensi Pulang
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+PulangPage.propTypes = {
+  handleBackClick: PropTypes.func.isRequired,
+};
+
+export default PulangPage;
