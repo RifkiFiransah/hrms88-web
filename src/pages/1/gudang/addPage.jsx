@@ -10,8 +10,9 @@ const AddPage = ({ handleBackClick }) => {
   const id_user = localStorage.getItem("id_user");
 
   const [formData, setFormData] = useState({
-    nama_departemen: "",
-    created_by: id_user,
+    nama_gudang: "",
+    latitude: "",
+    longitude: "",
   });
 
   const handleChange = (e) => {
@@ -20,10 +21,10 @@ const AddPage = ({ handleBackClick }) => {
   };
 
   const handleSave = async () => {
-    if (!formData.nama_departemen) {
+    if (!formData.nama_gudang) {
       Swal.fire({
         title: "Peringatan",
-        text: "Nama Departemen tidak boleh kosong",
+        text: "Nama Gudang tidak boleh kosong",
         icon: "warning",
         timer: 2000,
         showConfirmButton: false,
@@ -31,8 +32,9 @@ const AddPage = ({ handleBackClick }) => {
       return;
     }
     const payload = {
-      nama_departemen: formData.nama_departemen,
-      created_by: id_user,
+      nama_gudang: formData.nama_gudang,
+      latitude: formData.latitude,
+      longitude: formData.longitude,
     };
     let loadingTimeout;
     let loadingShown = false;
@@ -48,14 +50,14 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.post(`${API_BASE_URL}/departemen`, payload, {
+      const response = await axios.post(`${API_BASE_URL}/gudang`, payload, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       Swal.fire({
         title: "Berhasil",
-        text: "Data Departemen berhasil ditambahkan",
+        text: "Data gudang berhasil ditambahkan",
         icon: "success",
         timer: 2000,
         showConfirmButton: false,
@@ -81,9 +83,7 @@ const AddPage = ({ handleBackClick }) => {
       <div className="col-12">
         <div className="divider text-start fw-bold">
           <div className="divider-text">
-            <span className="menu-header-text fs-6">
-              Tambah Data Departemen
-            </span>
+            <span className="menu-header-text fs-6">Tambah Data Gudang</span>
           </div>
         </div>
       </div>
@@ -93,18 +93,41 @@ const AddPage = ({ handleBackClick }) => {
         <button className="fw-bold btn btn-link p-0" onClick={handleBackClick}>
           disini
         </button>{" "}
-        untuk kembali ke menu utama Departemen.
+        untuk kembali ke menu utama Gudang.
       </div>
-
-      <div className="col-lg-9 col-md-9 col-sm-12 mb-3">
-        <label htmlFor="nama_departemen" className="form-label">
-          Nama Departemen
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="nama_gudang" className="form-label">
+          Nama Gudang
         </label>
         <input
           type="text"
           className="form-control"
-          id="nama_departemen"
-          placeholder="NAMA DEPARTEMEN"
+          id="nama_gudang"
+          placeholder="NAMA GUDANG"
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="latitude" className="form-label">
+          Latitude
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="latitude"
+          placeholder="-0"
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="longitude" className="form-label">
+          Longitude
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="longitude"
+          placeholder="0"
           onChange={handleChange}
         />
       </div>

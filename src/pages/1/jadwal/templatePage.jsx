@@ -37,15 +37,15 @@ const TemplatePage = ({ handleBackClick }) => {
   const [data, setData] = useState([]);
   const [detailId, setDetailId] = useState(null);
   const [currentView, setCurrentView] = useState("index");
-  const [optionsDepartemen, setOptionsDepartemen] = useState([]);
-  const [selectedOptionDepartemen, setSelectedOptionDepartemen] =
+  const [optionsGudang, setOptionsGudang] = useState([]);
+  const [selectedOptionGudang, setSelectedOptionGudang] =
     useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
-    id_departemen: null,
-    id_bagian: null,
+    id_gudang: null,
+    id_unit: null,
   });
   const [tempFilters, setTempFilters] = useState({
     ...filters,
@@ -94,7 +94,7 @@ const TemplatePage = ({ handleBackClick }) => {
     }
   };
 
-  const fetchDepartemen = async () => {
+  const fetchGudang = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -109,16 +109,16 @@ const TemplatePage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/departemen`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       const options = response.data.map((data) => ({
-        value: data.id_departemen,
-        label: data.nama_departemen,
+        value: data.id_gudang,
+        label: data.nama_gudang,
       }));
-      setOptionsDepartemen(options);
+      setOptionsGudang(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -133,7 +133,7 @@ const TemplatePage = ({ handleBackClick }) => {
     }
   };
 
-  const fetchBagian = async (id_departemenList) => {
+  const fetchUnit = async () => {
     let loadingTimeout;
     let loadingShown = false;
 
@@ -150,30 +150,36 @@ const TemplatePage = ({ handleBackClick }) => {
         });
       }, 1000);
 
-      const response = await axios.post(
-        `${API_BASE_URL}/bagian/by-departemen`,
-        { id_departemen: id_departemenList }, // dikirim sebagai array di body
+      const response = await axios.get(
+        `${API_BASE_URL}/unit`,
         {
           headers: { Authorization: token },
         }
       );
+      // const response = await axios.post(
+      //   `${API_BASE_URL}/unit`,
+      //   { id_gudang: id_gudangList }, // dikirim sebagai array di body
+      //   {
+      //     headers: { Authorization: token },
+      //   }
+      // );
 
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       const options = response.data.map((data) => ({
-        value: data.id_bagian,
-        label: data.nama_bagian,
+        value: data.id_unit,
+        label: data.nama_unit,
       }));
       setOptionsUnit(options);
     } catch (error) {
-      console.error("Error fetching bagian:", error);
+      console.error("Error fetching unit:", error);
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       Swal.fire({
         title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data unit/bagian",
+        text: "Terjadi kesalahan saat menampilkan data unit",
         icon: "error",
         timer: 2000,
         showConfirmButton: false,
@@ -200,8 +206,8 @@ const TemplatePage = ({ handleBackClick }) => {
       const response = await axios.post(
         `${API_BASE_URL}/karyawan/filters`,
         {
-          id_bagian: tempFilters.id_bagian || [],
-          id_departemen: tempFilters.id_departemen || [],
+          id_unit: tempFilters.id_unit || [],
+          id_gudang: tempFilters.id_gudang || [],
         },
         {
           headers: { Authorization: token },
@@ -225,18 +231,19 @@ const TemplatePage = ({ handleBackClick }) => {
   };
 
   useEffect(() => {
-    fetchDepartemen();
+    fetchGudang();
     fetchKaryawan();
     fetchshift();
+    fetchUnit();
   }, [token]);
 
   useEffect(() => {
-    if (tempFilters.id_departemen?.length > 0) {
-      fetchBagian(tempFilters.id_departemen);
+    if (tempFilters.id_gudang?.length > 0) {
+      fetchUnit(tempFilters.id_gudang);
     } else {
       setOptionsUnit([]);
     }
-  }, [tempFilters.id_departemen]);
+  }, [tempFilters.id_gudang]);
 
   const handleApplyFilter = () => {
     setFilters(tempFilters);
@@ -301,8 +308,8 @@ const TemplatePage = ({ handleBackClick }) => {
     const headers = [
       "ID",
       "NAMA LENGKAP",
-      "DEPARTEMEN",
-      "BAGIAN",
+      "GUDANG",
+      "UNIT",
       "STATUS KARYAWAN",
       "KANTOR",
     ];
@@ -322,8 +329,8 @@ const TemplatePage = ({ handleBackClick }) => {
     worksheet.columns = [
       { key: "id_karyawan", width: 5 },
       { key: "nama", width: 35 },
-      { key: "departemen", width: 25 },
-      { key: "bagian", width: 25 },
+      { key: "gudang", width: 25 },
+      { key: "unit", width: 25 },
       { key: "status", width: 25 },
       { key: "kantor", width: 25 },
       ...Array(31).fill({ width: 10 }),
@@ -335,8 +342,8 @@ const TemplatePage = ({ handleBackClick }) => {
       const rowValues = [
         item.id_karyawan,
         item.nama,
-        item.nama_departemen,
-        item.nama_bagian,
+        item.nama_gudang,
+        item.nama_unit,
         `${item.keterangan_status_karyawan} (${item.kode_status_karyawan})`,
         item.nama_kantor,
         ...Array(31).fill(""),
@@ -451,41 +458,41 @@ const TemplatePage = ({ handleBackClick }) => {
             <div className="col-lg-12 mb-3">
               <div className="row">
                 <div className="col-md-3 mb-3">
-                  <label htmlFor="id_departemen" className="form-label">
-                    Pilih Departemen
+                  <label htmlFor="id_gudang" className="form-label">
+                    Pilih Gudang
                   </label>
                   <Select
-                    options={optionsDepartemen}
-                    value={optionsDepartemen.filter((opt) =>
-                      tempFilters.id_departemen?.includes(opt.value)
+                    options={optionsGudang}
+                    value={optionsGudang.filter((opt) =>
+                      tempFilters.id_gudang?.includes(opt.value)
                     )}
                     onChange={(selectedOptions) =>
                       setTempFilters({
                         ...tempFilters,
-                        id_departemen: selectedOptions
+                        id_gudang: selectedOptions
                           ? selectedOptions.map((opt) => opt.value)
                           : [],
                       })
                     }
                     isClearable
                     isMulti
-                    placeholder="Pilih Departemen"
+                    placeholder="Pilih Gudang"
                   />
                 </div>
                 <div className="col-md-3 mb-3">
-                  <label htmlFor="id_bagian" className="form-label">
+                  <label htmlFor="id_unit" className="form-label">
                     Pilih Unit
                   </label>
                   <Select
-                    id="id_bagian"
+                    id="id_unit"
                     options={optionsUnit}
                     value={optionsUnit.filter((opt) =>
-                      tempFilters.id_bagian?.includes(opt.value)
+                      tempFilters.id_unit?.includes(opt.value)
                     )}
                     onChange={(selectedOptions) =>
                       setTempFilters({
                         ...tempFilters,
-                        id_bagian: selectedOptions
+                        id_unit: selectedOptions
                           ? selectedOptions.map((opt) => opt.value)
                           : [],
                       })
@@ -570,7 +577,7 @@ const TemplatePage = ({ handleBackClick }) => {
                   <th style={{ width: "5px" }}>No</th>
                   <th></th>
                   <th>Nama Karyawan</th>
-                  <th>Departemen</th>
+                  <th>Gudang</th>
                   <th>Unit</th>
                   <th>Status Karyawan</th>
                   <th>Kantor</th>
@@ -595,11 +602,11 @@ const TemplatePage = ({ handleBackClick }) => {
                       />
                     </td>
                     <td>{item.nama}</td>
-                    <td>{item.nama_departemen}</td>
-                    <td>{item.nama_bagian}</td>
+                    <td>{item.nama_gudang}</td>
+                    <td>{item.nama_unit}</td>
                     <td>
-                      {item.keterangan_status_karyawan} (
-                      {item.kode_status_karyawan})
+                      {item.status} (
+                      {item.karyawan_sejak})
                     </td>
                     <td>{item.nama_kantor}</td>
                   </tr>

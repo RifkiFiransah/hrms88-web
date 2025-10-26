@@ -13,6 +13,7 @@ const AddPage = ({ handleBackClick }) => {
     nama_kantor: "",
     latitude: "",
     longitude: "",
+    created_by: id_user,
   });
 
   const handleChange = (e) => {
@@ -35,6 +36,7 @@ const AddPage = ({ handleBackClick }) => {
       nama_kantor: formData.nama_kantor,
       latitude: formData.latitude,
       longitude: formData.longitude,
+      created_by: id_user,
     };
     let loadingTimeout;
     let loadingShown = false;
@@ -65,15 +67,23 @@ const AddPage = ({ handleBackClick }) => {
         handleBackClick();
       });
     } catch (error) {
-      console.error("Error update data:", error);
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
+
+      // Cek apakah ada response error dari server
+      const errorMessage = error.response
+        ? error.response.data.message || error.message
+        : error.message;
+
+      console.error("Error menambahkan data:", error);
+      console.error("Error menambahkan data:", errorMessage);
+
       Swal.fire({
         title: "Gagal",
-        text: "Terjadi kesalahan saat menambahkan data",
+        text: errorMessage, // Tampilkan pesan error dari server
         icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
+        timer: 5000, // Beri waktu lebih lama agar user bisa membaca
+        showConfirmButton: true,
       });
     }
   };
@@ -95,7 +105,8 @@ const AddPage = ({ handleBackClick }) => {
         </button>{" "}
         untuk kembali ke menu utama Kantor.
       </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+
+      <div className="col-lg-4 col-md-4 col-sm-12 mb-3">
         <label htmlFor="nama_kantor" className="form-label">
           Nama Kantor
         </label>
@@ -112,10 +123,10 @@ const AddPage = ({ handleBackClick }) => {
           Latitude
         </label>
         <input
-          type="text"
+          type="number"
           className="form-control"
           id="latitude"
-          placeholder="-0"
+          placeholder="LATITUDE"
           onChange={handleChange}
         />
       </div>
@@ -124,14 +135,14 @@ const AddPage = ({ handleBackClick }) => {
           Longitude
         </label>
         <input
-          type="text"
+          type="number"
           className="form-control"
           id="longitude"
-          placeholder="0"
+          placeholder="LONGITUDE"
           onChange={handleChange}
         />
       </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+      <div className="col-lg-2 col-md-2 col-sm-12 mb-3">
         <label htmlFor="proses" className="form-label">
           Proses
         </label>

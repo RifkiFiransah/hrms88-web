@@ -18,16 +18,31 @@ function App() {
     location.pathname.startsWith("/4") ||
     location.pathname.startsWith("/5");
 
+  // return (
+  //   <>
+  //     {!isAuthPath || !isLayoutPath ? (
+  //       <Blank>
+  //         <AppRoutes />
+  //       </Blank>
+  //     ) : (
+  //       <Layout>
+  //         <AppRoutes />
+  //       </Layout>
+  //     )}
+  //   </>
+  // );
+  const useLayout = !isAuthPath && isLayoutPath;
+
   return (
     <>
-      {!isAuthPath || !isLayoutPath ? (
-        <Blank>
-          <AppRoutes />
-        </Blank>
-      ) : (
+      {useLayout ? (
         <Layout>
           <AppRoutes />
         </Layout>
+      ) : (
+        <Blank>
+          <AppRoutes />
+        </Blank>
       )}
     </>
   );

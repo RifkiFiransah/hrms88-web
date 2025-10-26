@@ -8,9 +8,11 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   const token = localStorage.getItem("token");
   const id_user = localStorage.getItem("id_user");
   const [formData, setFormData] = useState({
+    id_kantor: detailId,
     nama_kantor: "",
     latitude: "",
     longitude: "",
+    updated_by: id_user,
   });
 
   const fetchKantor = async (detailId) => {
@@ -28,9 +30,12 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/kantor/${detailId}`, {
-        headers: { Authorization: token },
-      });
+      const response = await axios.get(
+        `${API_BASE_URL}/kantor/${detailId}`,
+        {
+          headers: { Authorization: token },
+        }
+      );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       setFormData(response.data);
@@ -60,14 +65,16 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   const handleDeleteRow = async () => {
     const result = await Swal.fire({
       title: "Konfirmasi",
-      text: `Apakah data Kantor akan dihapus?`,
+      text: `Apakah data kantor akan dihapus?`,
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Hapus",
       cancelButtonText: "Batal",
     });
     if (result.isConfirmed) {
-      const payload = {};
+      const payload = {
+        updated_by: formData.updated_by,
+      };
       let loadingTimeout;
       let loadingShown = false;
       try {
@@ -86,6 +93,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           `${API_BASE_URL}/kantor/${detailId}`,
           {
             headers: { Authorization: token },
+            data: payload,
           }
         );
         clearTimeout(loadingTimeout);
@@ -129,6 +137,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       nama_kantor: formData.nama_kantor,
       latitude: formData.latitude,
       longitude: formData.longitude,
+      updated_by: formData.updated_by,
     };
     let loadingTimeout;
     let loadingShown = false;
@@ -155,7 +164,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       if (loadingShown && Swal.isVisible()) Swal.close();
       Swal.fire({
         title: "Berhasil",
-        text: "Data Kantor diperbaharui",
+        text: "Data kantor diperbaharui",
         icon: "success",
         timer: 2000,
         showConfirmButton: false,
@@ -182,7 +191,9 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         <div className="mb-3">
           <div className="divider text-start fw-bold">
             <div className="divider-text">
-              <span className="menu-header-text fs-6">Detail Data Kantor</span>
+              <span className="menu-header-text fs-6">
+                Detail Data Kantor
+              </span>
             </div>
           </div>
         </div>
@@ -200,7 +211,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         </div>
       </div>
 
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+      <div className="col-lg-4 col-md-4 col-sm-12 mb-3">
         <label htmlFor="nama_kantor" className="form-label">
           Nama Kantor
         </label>
@@ -213,28 +224,30 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           onChange={handleChange}
         />
       </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+      
+      <div className="col-lg-4 col-md-4 col-sm-12 mb-3">
         <label htmlFor="latitude" className="form-label">
           Latitude
         </label>
         <input
-          type="text"
+          type="number"
           className="form-control"
           id="latitude"
-          placeholder="-0"
+          placeholder="LATITUDE"
           value={formData.latitude || ""}
           onChange={handleChange}
         />
       </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+      
+      <div className="col-lg-4 col-md-4 col-sm-12 mb-3">
         <label htmlFor="longitude" className="form-label">
           Longitude
         </label>
         <input
-          type="text"
+          type="number"
           className="form-control"
           id="longitude"
-          placeholder="0"
+          placeholder="LONGITUDE"
           value={formData.longitude || ""}
           onChange={handleChange}
         />

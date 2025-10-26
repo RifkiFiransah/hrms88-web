@@ -6,14 +6,14 @@ import Swal from "sweetalert2";
 const DetailPage = ({ detailId, handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
-  const id_user = localStorage.getItem("id_user");
+  // const id_user = localStorage.getItem("id_user");
   const [formData, setFormData] = useState({
-    id_departemen: detailId,
-    nama_departemen: "",
-    updated_by: id_user,
+    nama_gudang: "",
+    latitude: "",
+    longitude: "",
   });
 
-  const fetchDepartemen = async (detailId) => {
+  const fetchGudang = async (detailId) => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -28,12 +28,9 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(
-        `${API_BASE_URL}/departemen/${detailId}`,
-        {
-          headers: { Authorization: token },
-        }
-      );
+      const response = await axios.get(`${API_BASE_URL}/gudang/${detailId}`, {
+        headers: { Authorization: token },
+      });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       setFormData(response.data);
@@ -52,7 +49,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   };
 
   useEffect(() => {
-    fetchDepartemen(detailId);
+    fetchGudang(detailId);
   }, [token, detailId]);
 
   const handleChange = (e) => {
@@ -63,16 +60,14 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   const handleDeleteRow = async () => {
     const result = await Swal.fire({
       title: "Konfirmasi",
-      text: `Apakah data departemen akan dihapus?`,
+      text: `Apakah data Gudang akan dihapus?`,
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Hapus",
       cancelButtonText: "Batal",
     });
     if (result.isConfirmed) {
-      const payload = {
-        updated_by: formData.updated_by,
-      };
+      const payload = {};
       let loadingTimeout;
       let loadingShown = false;
       try {
@@ -88,17 +83,16 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           });
         }, 1000);
         const response = await axios.delete(
-          `${API_BASE_URL}/departemen/${detailId}`,
+          `${API_BASE_URL}/gudang/${detailId}`,
           {
             headers: { Authorization: token },
-            data: payload,
           }
         );
         clearTimeout(loadingTimeout);
         if (loadingShown && Swal.isVisible()) Swal.close();
         Swal.fire({
           title: "Berhasil",
-          text: "Data Departemen dihapus",
+          text: "Data Gudang dihapus",
           icon: "success",
           timer: 2000,
           showConfirmButton: false,
@@ -121,10 +115,10 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   };
 
   const handleSave = async () => {
-    if (!formData.nama_departemen) {
+    if (!formData.nama_gudang) {
       Swal.fire({
         title: "Peringatan",
-        text: "Nama Departemen tidak boleh kosong",
+        text: "Nama Gudang tidak boleh kosong",
         icon: "warning",
         timer: 2000,
         showConfirmButton: false,
@@ -132,8 +126,9 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       return;
     }
     const payload = {
-      nama_departemen: formData.nama_departemen,
-      updated_by: formData.updated_by,
+      nama_gudang: formData.nama_gudang,
+      latitude: formData.latitude,
+      longitude: formData.longitude,
     };
     let loadingTimeout;
     let loadingShown = false;
@@ -150,7 +145,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }, 1000);
       const response = await axios.put(
-        `${API_BASE_URL}/departemen/${detailId}`,
+        `${API_BASE_URL}/gudang/${detailId}`,
         payload,
         {
           headers: { Authorization: token },
@@ -160,7 +155,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       if (loadingShown && Swal.isVisible()) Swal.close();
       Swal.fire({
         title: "Berhasil",
-        text: "Data Departemen diperbaharui",
+        text: "Data Gudang diperbaharui",
         icon: "success",
         timer: 2000,
         showConfirmButton: false,
@@ -187,9 +182,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         <div className="mb-3">
           <div className="divider text-start fw-bold">
             <div className="divider-text">
-              <span className="menu-header-text fs-6">
-                Detail Data Departemen
-              </span>
+              <span className="menu-header-text fs-6">Detail Data Gudang</span>
             </div>
           </div>
         </div>
@@ -203,20 +196,46 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           >
             disini
           </button>{" "}
-          untuk kembali ke menu utama Departemen.
+          untuk kembali ke menu utama Gudang.
         </div>
       </div>
 
-      <div className="col-lg-6 col-md-6 col-sm-12 mb-3">
-        <label htmlFor="nama_departemen" className="form-label">
-          Nama Departemen
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="nama_gudang" className="form-label">
+          Nama Gudang
         </label>
         <input
           type="text"
           className="form-control"
-          id="nama_departemen"
-          placeholder="NAMA DEPARTEMEN"
-          value={formData.nama_departemen || ""}
+          id="nama_gudang"
+          placeholder="NAMA GUDANG"
+          value={formData.nama_gudang || ""}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="latitude" className="form-label">
+          Latitude
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="latitude"
+          placeholder="-0"
+          value={formData.latitude || ""}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="longitude" className="form-label">
+          Longitude
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="longitude"
+          placeholder="0"
+          value={formData.longitude || ""}
           onChange={handleChange}
         />
       </div>

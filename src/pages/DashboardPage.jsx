@@ -1,11 +1,11 @@
 
 
 export const DashboardPage = () => {
-  const dataAbsensi = [
-    { tanggal: "2025-07-20", status: "Hadir" },
-    { tanggal: "2025-07-21", status: "Izin" },
-    { tanggal: "2025-07-22", status: "Alpha" },
-  ];
+  // const dataAbsensi = [
+  //   { tanggal: "2025-07-20", status: "Hadir" },
+  //   { tanggal: "2025-07-21", status: "Izin" },
+  //   { tanggal: "2025-07-22", status: "Alpha" },
+  // ];
 
   return (
     <>

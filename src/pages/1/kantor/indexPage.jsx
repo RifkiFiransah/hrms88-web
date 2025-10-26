@@ -13,7 +13,7 @@ const IndexPage = () => {
   const handleAddClick = () => setCurrentView("add");
 
   const handlePageChange = (item) => {
-    setDetailId(item.id_kantor);
+    setDetailId(item.id_kantor ?? data.id_kantor);
     setCurrentView("detail");
   };
 
@@ -71,7 +71,9 @@ const IndexPage = () => {
               <div className="mb-3">
                 <div className="divider text-start fw-bold">
                   <div className="divider-text">
-                    <span className="menu-header-text fs-6">Data Kantor</span>
+                    <span className="menu-header-text fs-6">
+                      Data Kantor
+                    </span>
                   </div>
                 </div>
               </div>
@@ -85,7 +87,7 @@ const IndexPage = () => {
                 >
                   disini
                 </button>{" "}
-                untuk menambahkan data Kantor.
+                untuk menambahkan data kantor.
               </div>
             </div>
             <div className="col-lg-12">
@@ -98,6 +100,8 @@ const IndexPage = () => {
                     >
                       <th style={{ width: "5px" }}>No</th>
                       <th>Kantor</th>
+                      <th>Latitude</th>
+                      <th>Longitude</th>
                     </tr>
                   </thead>
                   <tbody className="table-border-bottom-0">
@@ -109,6 +113,8 @@ const IndexPage = () => {
                       >
                         <td>{index + 1}</td>
                         <td>{item.nama_kantor}</td>
+                        <td>{item.latitude}</td>
+                        <td>{item.longitude}</td>
                       </tr>
                     ))}
                   </tbody>

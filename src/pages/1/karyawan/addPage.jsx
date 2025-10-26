@@ -16,7 +16,7 @@ const AddPage = ({ handleBackClick }) => {
     email: "",
     no_hp: "",
     alamat: "",
-    id_bagian: null,
+    id_unit: null,
     created_by: id_user,
     default_shift_id: 1,
     is_deleted: 0,
@@ -24,53 +24,53 @@ const AddPage = ({ handleBackClick }) => {
     tempat_lahir: "",
     tanggal_lahir: null,
     jenis_kelamin: null,
-    golongan_darah: null,
-    agama: null,
     status_pernikahan: null,
-    id_departemen: null,
+    id_gudang: null,
     username: "",
     password: "",
-    kode_desa_kelurahan: null,
-    kode_kecamatan: null,
-    kode_kabupaten_kota: null,
-    id_role: 4,
+    role: 4,
     id_kantor: null,
-    id_pendidikan: null,
-    id_status_karyawan: null,
+    status: null,
     karyawan_sejak: null,
   });
+  const jenis_kelaminOptions = [
+    { value: "Laki-laki", label: "Laki-laki" },
+    { value: "Perempuan", label: "Perempuan" },
+  ];
   const [optionJenisKelamin, setOptionJenisKelamin] = useState([]);
-  const [selectedOptionJenisKelamin, setSelectedOptionJenisKelamin] =
-    useState(null);
-  const [optionAgama, setOptionsAgama] = useState([]);
-  const [selectedOptionAgama, setSelectedOptionAgama] = useState(null);
-  const [optionsGolonganDarah, setOptionsGolonganDarah] = useState([]);
-  const [selectedOptionGolonganDarah, setSelectedOptionGolonganDarah] =
-    useState(null);
+  const [selectedOptionJenisKelamin, setSelectedOptionJenisKelamin] =useState(null);
+
+  const status_pernikahanOptions = [
+    { value: "Belum Menikah", label: "Belum Menikah" },
+    { value: "Menikah", label: "Menikah" },
+  ];
   const [optionsStatusPernikahan, setOptionsStatusPernikahan] = useState([]);
-  const [selectedOptionStatusPernikahan, setSelectedOptionStatusPernikahan] =
-    useState(null);
-  const [optionsDepartemen, setOptionsDepartemen] = useState([]);
-  const [selectedOptionDepartemen, setSelectedOptionDepartemen] =
-    useState(null);
+  const [selectedOptionStatusPernikahan, setSelectedOptionStatusPernikahan] = useState(null);
+
+  const [optionsGudang, setOptionsGudang] = useState([]);
+  const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
+
   const [optionsUnit, setOptionsUnit] = useState([]);
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
+
   const [optionsKantor, setOptionsKantor] = useState([]);
   const [selectedOptionKantor, setSelectedOptionKantor] = useState(null);
-  const [optionsPendidikan, setOptionsPendidikan] = useState([]);
-  const [selectedOptionPendidikan, setSelectedOptionPendidikan] =
-    useState(null);
+
+  const status_options = [
+    { value: "Aktif", label: "Aktif" },
+    { value: "Tidak Aktif", label: "Tidak Aktif" },
+  ];
+  const [optionsStatus, setOptionsStatus] = useState([]);
+  const [selectedOptionStatus, setSelectedOptionStatus] = useState(null);
+
+  const status_karyawan_options = [
+    { value: 1, label: "IT Support" },
+    { value: 2, label: "Manajer" },
+    { value: 3, label: "Personalia" },
+    { value: 4, label: "Karyawan" },
+  ];
   const [optionsStatusKaryawan, setOptionsStatusKaryawan] = useState([]);
-  const [selectedOptionStatusKaryawan, setSelectedOptionStatusKaryawan] =
-    useState(null);
-  const [optionProvinsi, setOptionProvinsi] = useState([]);
-  const [selectedProvinsi, setSelectedProvinsi] = useState(null);
-  const [optionKabupatenKota, setOptionKabupatenKota] = useState([]);
-  const [selectedKabupatenKota, setSelectedKabupatenKota] = useState(null);
-  const [optionKecamatan, setOptionKecamatan] = useState([]);
-  const [selectedKecamatan, setSelectedKecamatan] = useState(null);
-  const [optionDesaKelurahan, setOptionDesaKelurahan] = useState([]);
-  const [selectedDesaKelurahan, setSelectedDesaKelurahan] = useState(null);
+  const [selectedOptionStatusKaryawan, setSelectedOptionStatusKaryawan] = useState(null);
 
   const fetchJenisKelamin = async () => {
     let loadingTimeout;
@@ -87,94 +87,16 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/jenis-kelamin`, {
-        headers: { Authorization: token },
-      });
+      // const response = await axios.get(`${API_BASE_URL}/jenis-kelamin`, {
+      //   headers: { Authorization: token },
+      // });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((data) => ({
-        value: data.id_jenis_kelamin,
-        label: data.jenis_kelamin,
+      const options = jenis_kelaminOptions.map((data) => ({
+        value: data.value,
+        label: data.label,
       }));
       setOptionJenisKelamin(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
-  const fetchAgama = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/agama`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((data) => ({
-        value: data.id_agama,
-        label: data.agama,
-      }));
-      setOptionsAgama(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
-  const fetchGolonganDarah = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/golongan-darah`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((data) => ({
-        value: data.id_golongan_darah,
-        label: data.golongan_darah,
-      }));
-      setOptionsGolonganDarah(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -204,14 +126,14 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/status-pernikahan`, {
-        headers: { Authorization: token },
-      });
+      // const response = await axios.get(`${API_BASE_URL}/status-pernikahan`, {
+      //   headers: { Authorization: token },
+      // });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((data) => ({
-        value: data.id_status_pernikahan,
-        label: data.status_pernikahan,
+      const options = status_pernikahanOptions.map((data) => ({
+        value: data.value,
+        label: data.label,
       }));
       setOptionsStatusPernikahan(options);
     } catch (error) {
@@ -228,7 +150,7 @@ const AddPage = ({ handleBackClick }) => {
     }
   };
 
-  const fetchDepartemen = async () => {
+  const fetchGudang = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -243,16 +165,16 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/departemen`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       const options = response.data.map((data) => ({
-        value: data.id_departemen,
-        label: data.nama_departemen,
+        value: data.id_gudang,
+        label: data.nama_gudang,
       }));
-      setOptionsDepartemen(options);
+      setOptionsGudang(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -267,7 +189,8 @@ const AddPage = ({ handleBackClick }) => {
     }
   };
 
-  const fetchBagian = async (id_departemen) => {
+  // const fetchUnit = async (id_departemen) => {
+  const fetchUnit = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -283,16 +206,22 @@ const AddPage = ({ handleBackClick }) => {
         });
       }, 1000);
       const response = await axios.get(
-        `${API_BASE_URL}/bagian/departemen/${id_departemen}`,
+        `${API_BASE_URL}/unit`,
         {
           headers: { Authorization: token },
         }
       );
+      // const response = await axios.get(
+      //   `${API_BASE_URL}/bagian/departemen/${id_departemen}`,
+      //   {
+      //     headers: { Authorization: token },
+      //   }
+      // );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       const options = response.data.map((data) => ({
-        value: data.id_bagian,
-        label: data.nama_bagian,
+        value: data.id_unit,
+        label: data.nama_unit,
       }));
       setOptionsUnit(options);
     } catch (error) {
@@ -348,7 +277,7 @@ const AddPage = ({ handleBackClick }) => {
     }
   };
 
-  const fetchPendidikan = async () => {
+  const fetchStatus = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -363,16 +292,18 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/pendidikan`, {
-        headers: { Authorization: token },
-      });
+      // const response = await axios.get(`${API_BASE_URL}/status-karyawan`, {
+      //   headers: { Authorization: token },
+      // });
+      // console.log(response.data);
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((pendidikan) => ({
-        value: pendidikan.id_pendidikan,
-        label: pendidikan.status_pendidikan,
+      const options = status_options.map((data) => ({
+        value: data.value,
+        label: data.label,
+        // label: `${data.kode_status_karyawan} (${data.keterangan_status_karyawan})`,
       }));
-      setOptionsPendidikan(options);
+      setOptionsStatus(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -386,7 +317,7 @@ const AddPage = ({ handleBackClick }) => {
       });
     }
   };
-
+  
   const fetchStatusKaryawan = async () => {
     let loadingTimeout;
     let loadingShown = false;
@@ -402,182 +333,18 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/status-karyawan`, {
-        headers: { Authorization: token },
-      });
-      console.log(response.data);
+      // const response = await axios.get(`${API_BASE_URL}/status-karyawan`, {
+      //   headers: { Authorization: token },
+      // });
+      // console.log(response.data);
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
-        value: data.id_status_karyawan,
-        label: `${data.kode_status_karyawan} (${data.keterangan_status_karyawan})`,
+      const options = status_karyawan_options.map((data) => ({
+        value: data.value,
+        label: data.label,
+        // label: `${data.kode_status_karyawan} (${data.keterangan_status_karyawan})`,
       }));
       setOptionsStatusKaryawan(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
-  const fetchProvinsi = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/provinsi`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((provinsi) => ({
-        value: provinsi.kode_provinsi,
-        label: provinsi.nama_provinsi,
-      }));
-      setOptionProvinsi(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
-  const fetchKabupatenKota = async (kode_provinsi) => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(
-        `${API_BASE_URL}/kabupaten/provinsi/${kode_provinsi}`,
-        {
-          headers: { Authorization: token },
-        }
-      );
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((kabupatenKota) => ({
-        value: kabupatenKota.kode_kabupaten_kota,
-        label: kabupatenKota.nama_kabupaten_kota,
-      }));
-      setOptionKabupatenKota(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
-  const fetchKecamatan = async (kode_kabupaten_kota) => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(
-        `${API_BASE_URL}/kecamatan/kabupaten/${kode_kabupaten_kota}`,
-        {
-          headers: { Authorization: token },
-        }
-      );
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((kecamatan) => ({
-        value: kecamatan.kode_kecamatan,
-        label: kecamatan.nama_kecamatan,
-      }));
-      setOptionKecamatan(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
-  const fetchDesaKelurahan = async (kode_kecamatan) => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(
-        `${API_BASE_URL}/desa/kecamatan/${kode_kecamatan}`,
-        {
-          headers: { Authorization: token },
-        }
-      );
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.data.map((kecamatan) => ({
-        value: kecamatan.kode_desa_kelurahan,
-        label: kecamatan.nama_desa_kelurahan,
-      }));
-      setOptionDesaKelurahan(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -600,53 +367,49 @@ const AddPage = ({ handleBackClick }) => {
   const handleSave = async () => {
     const {
       created_by: id_user,
-      id_role,
+      role: status_karyawan,
       nip,
       nama,
       email,
       no_hp,
       alamat,
-      id_bagian,
+      id_unit,
       default_shift_id,
       nik,
       tempat_lahir,
       tanggal_lahir,
       jenis_kelamin,
-      golongan_darah,
-      agama,
       status_pernikahan,
-      kode_desa_kelurahan,
       username,
       password,
+      id_gudang,
       id_kantor,
-      id_pendidikan,
-      id_status_karyawan,
+      status,
+      // status_karyawan,
       karyawan_sejak,
     } = formData;
 
     const payload = {
       created_by: id_user,
-      id_role,
+      role: status_karyawan,
       nip,
       nama,
       email,
       no_hp,
       alamat,
-      id_bagian,
+      id_unit,
       default_shift_id,
       nik,
       tempat_lahir,
       tanggal_lahir,
       jenis_kelamin,
-      golongan_darah,
-      agama,
       status_pernikahan,
-      kode_desa_kelurahan,
       username,
       password,
+      id_gudang,
       id_kantor,
-      id_pendidikan,
-      id_status_karyawan,
+      status,
+      status_karyawan,
       karyawan_sejak,
     };
 
@@ -701,39 +464,18 @@ const AddPage = ({ handleBackClick }) => {
 
   useEffect(() => {
     fetchJenisKelamin();
-    fetchAgama();
-    fetchGolonganDarah();
     fetchStatusPernikahan();
-    fetchDepartemen();
+    fetchGudang();
     fetchKantor();
-    fetchProvinsi();
-    fetchPendidikan();
+    fetchStatus();
     fetchStatusKaryawan();
   }, [token]);
 
   useEffect(() => {
-    if (selectedOptionDepartemen) {
-      fetchBagian(selectedOptionDepartemen.value);
+    if (selectedOptionGudang) {
+      fetchUnit(selectedOptionGudang.value);
     }
-  }, [selectedOptionDepartemen]);
-
-  useEffect(() => {
-    if (selectedProvinsi) {
-      fetchKabupatenKota(selectedProvinsi.value);
-    }
-  }, [selectedProvinsi]);
-
-  useEffect(() => {
-    if (selectedKabupatenKota) {
-      fetchKecamatan(selectedKabupatenKota.value);
-    }
-  }, [selectedKabupatenKota]);
-
-  useEffect(() => {
-    if (selectedKecamatan) {
-      fetchDesaKelurahan(selectedKecamatan.value);
-    }
-  }, [selectedKecamatan]);
+  }, [selectedOptionGudang]);
 
   return (
     <div className="row">
@@ -757,7 +499,7 @@ const AddPage = ({ handleBackClick }) => {
         </label>
         <input
           id="nip"
-          type="text"
+          type="number"
           className="form-control"
           placeholder="000000000000"
           value={formData.nip || ""}
@@ -769,7 +511,7 @@ const AddPage = ({ handleBackClick }) => {
           Nomor Induk Kependudukan
         </label>
         <input
-          type="text"
+          type="number"
           className="form-control"
           id="nik"
           placeholder="000000000000"
@@ -837,44 +579,6 @@ const AddPage = ({ handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="golongan_darah" className="form-label">
-          Golongan Darah
-        </label>
-        <Select
-          id="golongan_darah"
-          options={optionsGolonganDarah}
-          value={optionsGolonganDarah.find(
-            (option) => option.value === formData.golongan_darah
-          )}
-          onChange={(selected) => {
-            setSelectedOptionGolonganDarah(selected);
-            setFormData((prev) => ({
-              ...prev,
-              golongan_darah: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Golongan Darah"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="agama" className="form-label">
-          Agama
-        </label>
-        <Select
-          id="agama"
-          options={optionAgama}
-          value={optionAgama.find((option) => option.value === formData.agama)}
-          onChange={(selected) => {
-            setSelectedOptionAgama(selected);
-            setFormData((prev) => ({
-              ...prev,
-              agama: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Agama"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
         <label htmlFor="status_pernikahan" className="form-label">
           Status Pernikahan
         </label>
@@ -895,63 +599,43 @@ const AddPage = ({ handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_opendidikan" className="form-label">
-          Pendidikan
+        <label htmlFor="id_gudang" className="form-label">
+          Gudang
         </label>
         <Select
-          id="id_opendidikan"
-          options={optionsPendidikan}
-          value={optionsPendidikan.find(
-            (option) => option.value === formData.id_pendidikan
+          id="id_gudang"
+          options={optionsGudang}
+          value={optionsGudang.find(
+            (option) => option.value === formData.id_gudang
           )}
           onChange={(selected) => {
-            setSelectedOptionPendidikan(selected);
+            setSelectedOptionGudang(selected);
             setFormData((prev) => ({
               ...prev,
-              id_pendidikan: selected?.value || null,
+              id_gudang: selected?.value || null,
             }));
           }}
-          placeholder="Pilih Pendidikan"
+          placeholder="Pilih Gudang"
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_departemen" className="form-label">
-          Departemen
+        <label htmlFor="id_unit" className="form-label">
+          Unit
         </label>
         <Select
-          id="id_departemen"
-          options={optionsDepartemen}
-          value={optionsDepartemen.find(
-            (option) => option.value === formData.id_departemen
-          )}
-          onChange={(selected) => {
-            setSelectedOptionDepartemen(selected);
-            setFormData((prev) => ({
-              ...prev,
-              id_departemen: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Departemen"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_bagian" className="form-label">
-          Bagian
-        </label>
-        <Select
-          id="id_bagian"
+          id="id_unit"
           options={optionsUnit}
           value={optionsUnit.find(
-            (option) => option.value === formData.id_bagian
+            (option) => option.value === formData.id_unit
           )}
           onChange={(selected) => {
             setSelectedOptionUnit(selected);
             setFormData((prev) => ({
               ...prev,
-              id_bagian: selected?.value || null,
+              id_unit: selected?.value || null,
             }));
           }}
-          placeholder="Pilih Bagian"
+          placeholder="Pilih Unit"
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
@@ -975,20 +659,40 @@ const AddPage = ({ handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_status_karyawan" className="form-label">
+        <label htmlFor="status" className="form-label">
+          Status
+        </label>
+        <Select
+          id="status"
+          options={optionsStatus}
+          value={optionsStatus.find(
+            (option) => option.value === formData.status
+          )}
+          onChange={(selected) => {
+            setSelectedOptionStatus(selected);
+            setFormData((prev) => ({
+              ...prev,
+              status: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Status"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="status_karyawan" className="form-label">
           Status Karyawan
         </label>
         <Select
-          id="id_status_karyawan"
+          id="status_karyawan"
           options={optionsStatusKaryawan}
           value={optionsStatusKaryawan.find(
-            (option) => option.value === formData.id_status_karyawan
+            (option) => option.value === formData.status_karyawan
           )}
           onChange={(selected) => {
             setSelectedOptionStatusKaryawan(selected);
             setFormData((prev) => ({
               ...prev,
-              id_status_karyawan: selected?.value || null,
+              status_karyawan: selected?.value || null,
             }));
           }}
           placeholder="Pilih Status Karyawan"
@@ -1066,96 +770,6 @@ const AddPage = ({ handleBackClick }) => {
           placeholder="0000000000000"
           value={formData.no_hp || ""}
           onChange={handleChange}
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="kode_provinsi" className="form-label">
-          Provinsi
-        </label>
-        <Select
-          id="kode_provinsi"
-          options={optionProvinsi}
-          value={selectedProvinsi}
-          onChange={(selected) => {
-            setSelectedProvinsi(selected);
-            setSelectedKabupatenKota(null);
-            setSelectedKecamatan(null);
-            setSelectedDesaKelurahan(null);
-            setOptionKabupatenKota([]);
-            setOptionKecamatan([]);
-            setOptionDesaKelurahan([]);
-            setFormData((prev) => ({
-              ...prev,
-              kode_provinsi: selected?.value || null,
-              kode_kabupaten_kota: null,
-              kode_kecamatan: null,
-              kode_desa_kelurahan: null,
-            }));
-          }}
-          placeholder="Pilih Provinsi"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="kode_kabupaten_kota" className="form-label">
-          Kabupaten/Kota
-        </label>
-        <Select
-          id="kode_kabupaten_kota"
-          options={optionKabupatenKota}
-          value={selectedKabupatenKota}
-          onChange={(selected) => {
-            setSelectedKabupatenKota(selected);
-            setSelectedKecamatan(null);
-            setSelectedDesaKelurahan(null);
-            setOptionKecamatan([]);
-            setOptionDesaKelurahan([]);
-            setFormData((prev) => ({
-              ...prev,
-              kode_kabupaten_kota: selected?.value || null,
-              kode_kecamatan: null,
-              kode_desa_kelurahan: null,
-            }));
-          }}
-          placeholder="Pilih Kabupaten/Kota"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="kode_kecamatan" className="form-label">
-          Kecamatan
-        </label>
-        <Select
-          id="kode_kecamatan"
-          options={optionKecamatan}
-          value={selectedKecamatan}
-          onChange={(selected) => {
-            setSelectedKecamatan(selected);
-            setSelectedDesaKelurahan(null);
-            setOptionDesaKelurahan([]);
-            setFormData((prev) => ({
-              ...prev,
-              kode_kecamatan: selected?.value || null,
-              kode_desa_kelurahan: null,
-            }));
-          }}
-          placeholder="Pilih Kecamatan"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="kode_desa_kelurahan" className="form-label">
-          Desa/Kelurahan
-        </label>
-        <Select
-          id="kode_desa_kelurahan"
-          options={optionDesaKelurahan}
-          value={selectedDesaKelurahan}
-          onChange={(selected) => {
-            setSelectedDesaKelurahan(selected);
-            setFormData((prev) => ({
-              ...prev,
-              kode_desa_kelurahan: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Desa/Kelurahan"
         />
       </div>
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">

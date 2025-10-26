@@ -12,7 +12,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const tokenlogin = localStorage.getItem("token");
-  // const id_role = localStorage.getItem("id_role");
+  // const id_role = localStorage.getItem("role");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,25 +33,25 @@ const LoginPage = () => {
       console.log("Response Login :", response);
       const token = response.data.token;
       const id_user = response.data.data.id_user;
-      const id_role = response.data.data.id_role;
-      const id_bagian = response.data.data.id_bagian;
+      const id_role = response.data.data.role;
+      // const id_bagian = response.data.data.id_bagian;
       const id_karyawan = response.data.data.id_karyawan;
       const nama = response.data.data.nama;
       const kantor_latitude = response.data.data.latitude;
       const kantor_longitude = response.data.data.longitude;
       const nama_kantor = response.data.data.nama_kantor;
-      const nama_departemen = response.data.data.nama_departemen;
-      const nama_bagian = response.data.data.nama_bagian;
+      const nama_gudang = response.data.data.nama_gudang;
+      // const nama_bagian = response.data.data.nama_bagian;
       localStorage.setItem("id_role", id_role);
       localStorage.setItem("id_user", id_user);
-      localStorage.setItem("id_bagian", id_bagian);
+      // localStorage.setItem("id_bagian", id_bagian);
       localStorage.setItem("id_karyawan", id_karyawan);
       localStorage.setItem("nama_lengkap", nama);
       localStorage.setItem("kantor_latitude", kantor_latitude);
       localStorage.setItem("kantor_longitude", kantor_longitude);
       localStorage.setItem("nama_kantor", nama_kantor);
-      localStorage.setItem("nama_departemen", nama_departemen);
-      localStorage.setItem("nama_bagian", nama_bagian);
+      localStorage.setItem("nama_gudang", nama_gudang);
+      // localStorage.setItem("nama_bagian", nama_bagian);
       localStorage.setItem("token", token);
       Swal.fire({
         title: "Login",
@@ -82,7 +82,7 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (tokenlogin) {
-      navigate(`/${localStorage.getItem("id_role")}/dashboard`);
+      navigate(`/${localStorage.getItem("role")}/dashboard`);
     }
   }, []);
 

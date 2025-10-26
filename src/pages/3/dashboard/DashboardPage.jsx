@@ -125,51 +125,51 @@ export default function DashboardPage() {
   };
 
   // Fetch data pengumuman
-  const fetchPengumuman = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
+  // const fetchPengumuman = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
 
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memuat pengumuman",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       Swal.fire({
+  //         title: "Mohon tunggu...",
+  //         text: "Sedang memuat pengumuman",
+  //         allowOutsideClick: false,
+  //         didOpen: () => {
+  //           Swal.showLoading();
+  //         },
+  //       });
+  //     }, 1000);
 
-      const response = await axios.get(
-        `${API_BASE_URL}/pengumuman/get6latest`,
-        { headers: { Authorization: token } }
-      );
+  //     const response = await axios.get(
+  //       `${API_BASE_URL}/pengumuman/get6latest`,
+  //       { headers: { Authorization: token } }
+  //     );
 
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      setDataPengumuman(response.data);
-      console.log(response.data);
-    } catch (error) {
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat memuat pengumuman",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     setDataPengumuman(response.data);
+  //     console.log(response.data);
+  //   } catch (error) {
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat memuat pengumuman",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   }
+  // };
 
   // Ambil jadwal saat login
   useEffect(() => {
     if (token && id_karyawan) {
       fetchJadwalHariIni();
       fetchAbsensiHariIni();
-      fetchPengumuman();
+      // fetchPengumuman();
     }
   }, [token, id_karyawan]);
 
@@ -179,7 +179,8 @@ export default function DashboardPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const fetchAbsensiBulan = async (date) => {
+  // const fetchAbsensiBulan = async (date) => {
+  const fetchAbsensiBulan = async () => {
     let loadingTimeout;
     let loadingShown = false;
 
@@ -194,22 +195,22 @@ export default function DashboardPage() {
         });
       }, 1000);
 
-      const bulan = date.getMonth() + 1; // +1 karena getMonth() 0-based
-      const tahun = date.getFullYear();
+      // const bulan = date.getMonth() + 1; // +1 karena getMonth() 0-based
+      // const tahun = date.getFullYear();
 
-      const response = await axios.get(
-        `${API_BASE_URL}/absensi-bulan/${id_karyawan}/${bulan}/${tahun}`,
-        { headers: { Authorization: token } }
-      );
+      // const response = await axios.get(
+      //   `${API_BASE_URL}/absensi-bulan/${id_karyawan}/${bulan}/${tahun}`,
+      //   { headers: { Authorization: token } }
+      // );
 
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
-      if (response.data && response.data.data) {
-        setAbsensiData(response.data.data); // sesuai state kamu di kalender
-      } else {
-        setAbsensiData([]);
-      }
+      // if (response.data && response.data.data) {
+      //   setAbsensiData(response.data.data); // sesuai state kamu di kalender
+      // } else {
+      //   setAbsensiData([]);
+      // }
     } catch (error) {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();

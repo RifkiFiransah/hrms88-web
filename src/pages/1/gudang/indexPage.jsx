@@ -13,16 +13,16 @@ const IndexPage = () => {
   const handleAddClick = () => setCurrentView("add");
 
   const handlePageChange = (item) => {
-    setDetailId(item.id_departemen);
+    setDetailId(item.id_gudang ?? data.id_gudang);
     setCurrentView("detail");
   };
 
   const handleBackClick = () => {
     setCurrentView("index");
-    fetchDepartemen();
+    fetchGudang();
   };
 
-  const fetchDepartemen = async () => {
+  const fetchGudang = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -37,7 +37,7 @@ const IndexPage = () => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/departemen`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
@@ -59,7 +59,7 @@ const IndexPage = () => {
   };
 
   useEffect(() => {
-    fetchDepartemen();
+    fetchGudang();
   }, [token]);
 
   return (
@@ -71,9 +71,7 @@ const IndexPage = () => {
               <div className="mb-3">
                 <div className="divider text-start fw-bold">
                   <div className="divider-text">
-                    <span className="menu-header-text fs-6">
-                      Data Departemen
-                    </span>
+                    <span className="menu-header-text fs-6">Data Gudang</span>
                   </div>
                 </div>
               </div>
@@ -87,7 +85,7 @@ const IndexPage = () => {
                 >
                   disini
                 </button>{" "}
-                untuk menambahkan data Departemen.
+                untuk menambahkan data Gudang.
               </div>
             </div>
             <div className="col-lg-12">
@@ -99,18 +97,18 @@ const IndexPage = () => {
                       style={{ cursor: "pointer" }}
                     >
                       <th style={{ width: "5px" }}>No</th>
-                      <th>Departemen</th>
+                      <th>Gudang</th>
                     </tr>
                   </thead>
                   <tbody className="table-border-bottom-0">
                     {data.map((item, index) => (
                       <tr
-                        key={item.id_departemen}
+                        key={item.id_gudang}
                         onClick={() => handlePageChange(item)}
                         style={{ cursor: "pointer" }}
                       >
                         <td>{index + 1}</td>
-                        <td>{item.nama_departemen}</td>
+                        <td>{item.nama_gudang}</td>
                       </tr>
                     ))}
                   </tbody>

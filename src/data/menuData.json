@@ -48,18 +48,6 @@
     ]
   },
   {
-    "header": "Cuti & Izin",
-    "items": [
-      {
-        "text": "Cuti & Izin",
-        "icon": "bx bx-user-x",
-        "available": true,
-        "link": "/1/cuti-izin",
-        "roles": ["1"]
-      }
-    ]
-  },
-  {
     "header": "Laporan Harian",
     "items": [
       {
@@ -67,30 +55,6 @@
         "icon": "bx bx-file",
         "available": true,
         "link": "/1/report",
-        "roles": ["1"]
-      }
-    ]
-  },
-  {
-    "header": "Reimbusement",
-    "items": [
-      {
-        "text": "Reimbusement",
-        "icon": "bx bx-wallet",
-        "available": true,
-        "link": "/1/reimbusment",
-        "roles": ["1"]
-      }
-    ]
-  },
-  {
-    "header": "Pengumuman",
-    "items": [
-      {
-        "text": "Pengumuman",
-        "icon": "bx bx-clipboard",
-        "available": true,
-        "link": "/1/pengumuman",
         "roles": ["1"]
       }
     ]
@@ -118,10 +82,10 @@
         "roles": ["1"]
       },
       {
-        "text": "Departemen",
+        "text": "Gudang",
         "icon": "bx bx-building-house",
         "available": true,
-        "link": "/1/departemen",
+        "link": "/1/gudang",
         "roles": ["1"]
       },
       {

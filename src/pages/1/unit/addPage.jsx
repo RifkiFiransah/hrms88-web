@@ -7,16 +7,16 @@ const AddPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const id_user = localStorage.getItem("id_user");
-  const [optionsDepartemen, setOptionsDepartemen] = useState([]);
-  const [selectedOptionDepartemen, setSelectedOptionDepartemen] =
+  const [optionsGudang, setOptionsGudang] = useState([]);
+  const [selectedOptionGudang, setSelectedOptionGudang] =
     useState(null);
   const [formData, setFormData] = useState({
-    id_departemen: null,
-    nama_bagian: "",
+    id_gudang: null,
+    nama_unit: "",
     created_by: id_user,
   });
 
-  const fetchDepartemen = async () => {
+  const fetchGudang = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -31,16 +31,16 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/departemen`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       const options = response.data.map((data) => ({
-        value: data.id_departemen,
-        label: data.nama_departemen,
+        value: data.id_gudang,
+        label: data.nama_gudang,
       }));
-      setOptionsDepartemen(options);
+      setOptionsGudang(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -56,7 +56,7 @@ const AddPage = ({ handleBackClick }) => {
   };
 
   useEffect(() => {
-    fetchDepartemen();
+    fetchGudang();
   }, [token]);
 
   const handleChange = (e) => {
@@ -65,10 +65,10 @@ const AddPage = ({ handleBackClick }) => {
   };
 
   const handleSave = async () => {
-    if (!formData.nama_bagian || !formData.id_departemen) {
+    if (!formData.nama_unit || !formData.id_gudang) {
       Swal.fire({
         title: "Peringatan",
-        text: "Nama Unit dan Departemen tidak boleh kosong",
+        text: "Nama Unit dan Gudang tidak boleh kosong",
         icon: "warning",
         timer: 2000,
         showConfirmButton: false,
@@ -76,8 +76,8 @@ const AddPage = ({ handleBackClick }) => {
       return;
     }
     const payload = {
-      id_departemen: formData.id_departemen,
-      nama_bagian: formData.nama_bagian,
+      id_gudang: formData.id_gudang,
+      nama_unit: formData.nama_unit,
       created_by: id_user,
     };
     let loadingTimeout;
@@ -94,7 +94,7 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.post(`${API_BASE_URL}/bagian`, payload, {
+      const response = await axios.post(`${API_BASE_URL}/unit`, payload, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
@@ -141,33 +141,33 @@ const AddPage = ({ handleBackClick }) => {
       </div>
 
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_departemen" className="form-label">
-          Departemen
+        <label htmlFor="id_gudang" className="form-label">
+          Gudang
         </label>
         <Select
-          id="id_departemen"
-          options={optionsDepartemen}
-          value={optionsDepartemen.find(
-            (option) => option.value === formData.id_departemen
+          id="id_gudang"
+          options={optionsGudang}
+          value={optionsGudang.find(
+            (option) => option.value === formData.id_gudang
           )}
           onChange={(selected) => {
-            setSelectedOptionDepartemen(selected);
+            setSelectedOptionGudang(selected);
             setFormData((prev) => ({
               ...prev,
-              id_departemen: selected?.value || null,
+              id_gudang: selected?.value || null,
             }));
           }}
-          placeholder="Pilih Departemen"
+          placeholder="Pilih Gudang"
         />
       </div>
       <div className="col-lg-6 col-md-6 col-sm-12 mb-3">
-        <label htmlFor="nama_bagian" className="form-label">
+        <label htmlFor="nama_unit" className="form-label">
           Nama Unit
         </label>
         <input
           type="text"
           className="form-control"
-          id="nama_bagian"
+          id="nama_unit"
           placeholder="NAMA UNIT"
           onChange={handleChange}
         />
