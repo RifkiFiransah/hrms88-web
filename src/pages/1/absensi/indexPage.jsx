@@ -384,12 +384,21 @@ const IndexPage = () => {
                     <td>
                       {dataJadwal?.jam_masuk && dataAbsensiHariIni?.jam_masuk
                         ? (() => {
-                            const toSeconds = (time) => {
-                              const [h, m, s] = time.split(":").map(Number);
-                              return h * 3600 + m * 60 + s;
-                            };
-                            return toSeconds(dataAbsensiHariIni.jam_masuk) >
-                              toSeconds(dataJadwal.jam_masuk)
+                            // const toSeconds = (time) => {
+                            //   const [h, m, s] = time.split(":").map(Number);
+                            //   return h * 3600 + m * 60 + s;
+                            // };
+                            const toHours = (time) => {
+                              const [h, m, s = "0"] = time.split(":").map(Number);
+                              return h + m / 60 + s / 3600;
+                            }
+                            const toMinutes = (time) => {
+                              const [h, m, s = "0"] = time.split(":").map(Number);
+                              return h * 60 + m + s / 60;
+                            }
+                            return toMinutes(dataAbsensiHariIni.jam_masuk) < toMinutes(dataJadwal.jam_masuk) && toHours(dataJadwal.jam_masuk) < toHours(dataAbsensiHariIni.jam_masuk) ?
+                              "Tepat Waktu"
+                              : toMinutes(dataJadwal.jam_masuk) && toHours(dataJadwal.jam_masuk) < toHours(dataAbsensiHariIni.jam_masuk)
                               ? "Terlambat"
                               : "Tepat Waktu";
                           })()
@@ -447,19 +456,35 @@ const IndexPage = () => {
                     <td>
                       {dataJadwal?.jam_pulang && dataAbsensiHariIni?.jam_pulang
                         ? (() => {
-                            const toSeconds = (time) => {
-                              const [h, m, s] = time.split(":").map(Number);
-                              return h * 3600 + m * 60 + s;
-                            };
+                            // const toSeconds = (time) => {
+                            //   const [h, m, s] = time.split(":").map(Number);
+                            //   return h * 3600 + m * 60 + s;
+                            // };
 
-                            const jadwalSec = toSeconds(dataJadwal.jam_pulang);
-                            const absenSec = toSeconds(
+                            // const jadwalSec = toSeconds(dataJadwal.jam_pulang);
+                            // const absenSec = toSeconds(
+                            //   dataAbsensiHariIni.jam_pulang
+                            // );
+                            const toHours = (time) => {
+                              const [h, m, s = "0"] = time.split(":").map(Number);
+                              return h + m / 60 + s / 3600;
+                            }
+                            const toMinutes = (time) => {
+                              const [h, m, s = "0"] = time.split(":").map(Number);
+                              return h * 60 + m + s / 60;
+                            }
+                            const jadwalHours = toHours(dataJadwal.jam_pulang);
+                            const absenHours = toHours(
+                              dataAbsensiHariIni.jam_pulang
+                            );
+                            const jadwalMinutes = toMinutes(dataJadwal.jam_pulang);
+                            const absenMinutes = toMinutes(
                               dataAbsensiHariIni.jam_pulang
                             );
 
-                            if (absenSec < jadwalSec) {
+                            if (absenHours < jadwalHours && absenMinutes < jadwalMinutes) {
                               return "Pulang Cepat";
-                            } else if (absenSec - jadwalSec > 7200) {
+                            } else if (absenHours > jadwalHours && absenMinutes > jadwalMinutes) {
                               return "Overtime";
                             } else {
                               return "Sesuai Jadwal";

@@ -11,15 +11,18 @@ import { saveAs } from "file-saver";
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const [data, setData] = useState([]);
   const [currentView, setCurrentView] = useState("index");
   const [optionsGudang, setOptionsGudang] = useState([]);
-  const [selectedOptionGudang, setSelectedOptionGudang] =
-    useState(null);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [optionsKaryawan, setOptionsKaryawan] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionsKaryawan, setSelectedOptionsKaryawan] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [detailData, setDetailData] = useState({
@@ -55,7 +58,7 @@ const IndexPage = () => {
     "DESEMBER",
   ];
 
-  const handleAddClick = () => setCurrentView("add");
+  // const handleAddClick = () => setCurrentView("add");
 
   const handleTemplateClick = () => setCurrentView("template");
 
@@ -269,6 +272,7 @@ const IndexPage = () => {
     fetchGudang();
     fetchGajiKaryawan();
     fetchUnit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   useEffect(() => {
@@ -277,6 +281,7 @@ const IndexPage = () => {
     } else {
       setOptionsUnit([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tempFilters.id_gudang]);
 
   useEffect(() => {
@@ -288,6 +293,7 @@ const IndexPage = () => {
     } else {
       setOptionsKaryawan([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tempFilters.id_unit, tempFilters.id_gudang]);
 
   useEffect(() => {
@@ -301,6 +307,7 @@ const IndexPage = () => {
 
   useEffect(() => {
     fetchGajiKaryawan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
   const handleDownload = async () => {
@@ -712,7 +719,7 @@ const IndexPage = () => {
                 </div>
               </div>
             </div>
-            <div className="col-lg-12 mb-3">
+            {/* <div className="col-lg-12 mb-3">
               <div className="">
                 Klik{" "}
                 <button
@@ -723,13 +730,13 @@ const IndexPage = () => {
                 </button>{" "}
                 untuk download template pembuatan Penggajian Karyawan.
               </div>
-            </div>
+            </div> */}
             <div className="col-lg-12 mb-3">
               <div className="">
                 Klik{" "}
                 <button
                   className="fw-bold btn btn-link p-0"
-                  onClick={() => handleAddClick()}
+                  onClick={() => handleTemplateClick()}
                 >
                   disini
                 </button>{" "}
@@ -1028,12 +1035,12 @@ const IndexPage = () => {
           handleBackClick={handleBackClick}
         />
       )}
-      {currentView === "add" && (
+      {/* {currentView === "add" && (
         <AddPage
           handlePageChange={handlePageChange}
           handleBackClick={handleBackClick}
         />
-      )}
+      )} */}
       {currentView === "template" && (
         <TemplatePage handleBackClick={handleBackClick} />
       )}

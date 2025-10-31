@@ -740,7 +740,7 @@ const TemplatePage = ({ handleBackClick }) => {
             <div className="divider text-start fw-bold">
               <div className="divider-text">
                 <span className="menu-header-text fs-6">
-                  Template Penggajian Karyawan
+                  Tambah Data Penggajian Karyawan
                 </span>
               </div>
             </div>

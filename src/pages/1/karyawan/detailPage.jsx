@@ -424,7 +424,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
             },
           });
         }, 1000);
-        const response = await axios.delete(
+        await axios.delete(
           `${API_BASE_URL}/karyawan/${detailId}`,
           {
             headers: { Authorization: token },
@@ -523,7 +523,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }, 1000);
 
-      const response = await axios.put(
+      await axios.put(
         `${API_BASE_URL}/karyawan/${detailId}`,
         payload,
         {
@@ -566,10 +566,12 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     fetchKantor();
     fetchStatusKaryawan();
     fetchUnit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   useEffect(() => {
     fetchProfile(detailId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, detailId]);
 
   // useEffect(() => {

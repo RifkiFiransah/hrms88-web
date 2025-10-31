@@ -7,7 +7,9 @@ import Swal from "sweetalert2";
 const AddPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_karyawan = localStorage.getItem("id_karyawan");
+  // eslint-disable-next-line no-unused-vars
   const id_role = localStorage.getItem("id_role");
   const id_user = localStorage.getItem("id_user");
   const [formData, setFormData] = useState({
@@ -38,6 +40,7 @@ const AddPage = ({ handleBackClick }) => {
     { value: "Perempuan", label: "Perempuan" },
   ];
   const [optionJenisKelamin, setOptionJenisKelamin] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionJenisKelamin, setSelectedOptionJenisKelamin] =useState(null);
 
   const status_pernikahanOptions = [
@@ -45,15 +48,18 @@ const AddPage = ({ handleBackClick }) => {
     { value: "Menikah", label: "Menikah" },
   ];
   const [optionsStatusPernikahan, setOptionsStatusPernikahan] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionStatusPernikahan, setSelectedOptionStatusPernikahan] = useState(null);
 
   const [optionsGudang, setOptionsGudang] = useState([]);
   const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
 
   const [optionsUnit, setOptionsUnit] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
 
   const [optionsKantor, setOptionsKantor] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionKantor, setSelectedOptionKantor] = useState(null);
 
   const status_options = [
@@ -61,6 +67,7 @@ const AddPage = ({ handleBackClick }) => {
     { value: "Tidak Aktif", label: "Tidak Aktif" },
   ];
   const [optionsStatus, setOptionsStatus] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionStatus, setSelectedOptionStatus] = useState(null);
 
   const status_karyawan_options = [
@@ -70,6 +77,7 @@ const AddPage = ({ handleBackClick }) => {
     { value: 4, label: "Karyawan" },
   ];
   const [optionsStatusKaryawan, setOptionsStatusKaryawan] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionStatusKaryawan, setSelectedOptionStatusKaryawan] = useState(null);
 
   const fetchJenisKelamin = async () => {
@@ -431,7 +439,7 @@ const AddPage = ({ handleBackClick }) => {
         });
       }, 1000);
 
-      const response = await axios.post(`${API_BASE_URL}/karyawan`, payload, {
+     await axios.post(`${API_BASE_URL}/karyawan`, payload, {
         headers: { Authorization: token },
       });
 
@@ -469,12 +477,14 @@ const AddPage = ({ handleBackClick }) => {
     fetchKantor();
     fetchStatus();
     fetchStatusKaryawan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   useEffect(() => {
     if (selectedOptionGudang) {
       fetchUnit(selectedOptionGudang.value);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOptionGudang]);
 
   return (
@@ -686,13 +696,16 @@ const AddPage = ({ handleBackClick }) => {
           id="status_karyawan"
           options={optionsStatusKaryawan}
           value={optionsStatusKaryawan.find(
-            (option) => option.value === formData.status_karyawan
+            // (option) => option.value === formData.status_karyawan
+            (option) => option.value === parseInt(formData.role)
           )}
           onChange={(selected) => {
             setSelectedOptionStatusKaryawan(selected);
             setFormData((prev) => ({
               ...prev,
+              // status_karyawan: selected?.value || null,
               status_karyawan: selected?.value || null,
+              role: selected?.value || null,
             }));
           }}
           placeholder="Pilih Status Karyawan"
