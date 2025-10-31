@@ -11,8 +11,8 @@ const PulangPage = ({ handleBackClick }) => {
   const id_karyawan = localStorage.getItem("id_karyawan");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
   const nama_kantor = localStorage.getItem("nama_kantor");
-  const nama_departemen = localStorage.getItem("nama_departemen");
-  const nama_bagian = localStorage.getItem("nama_bagian");
+  const nama_gudang = localStorage.getItem("nama_gudang");
+  const nama_unit = localStorage.getItem("nama_unit");
 
   const [dataJadwal, setDataJadwal] = useState(null);
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
@@ -28,8 +28,8 @@ const PulangPage = ({ handleBackClick }) => {
   const [finalBlob, setFinalBlob] = useState(null);
 
   const videoConstraints = {
-    width: 400,
-    height: 600,
+    // width: 400,
+    // height: 600,
     facingMode: "user",
   };
 
@@ -84,8 +84,8 @@ const PulangPage = ({ handleBackClick }) => {
     const metadata = {
       kategori: "Pulang",
       nama_lengkap,
-      nama_departemen,
-      nama_bagian,
+      nama_gudang,
+      nama_unit,
       nama_kantor,
       tanggal: new Date(),
       jam: new Date().toLocaleTimeString("id-ID"),
@@ -144,7 +144,7 @@ const PulangPage = ({ handleBackClick }) => {
               baseY
             );
             ctx.fillText(
-              `${metadata.nama_departemen} (${metadata.nama_bagian})`,
+              `${metadata.nama_gudang} (${metadata.nama_unit})`,
               10,
               baseY + 20
             );
@@ -192,30 +192,32 @@ const PulangPage = ({ handleBackClick }) => {
   };
 
   const handleSubmit = async () => {
+    if (!finalBlob) {
+      Swal.fire("Error", "Silakan ambil foto dulu", "error");
+      return;
+    }
+
+    const processedFile = new File([finalBlob], "absensi-pulang.jpg", {
+      type: "image/jpeg",
+    });
+
+    const now = new Date();
+    const tanggalFormatted = now.toISOString().split("T")[0];
+    const jam = now.toTimeString().split(" ")[0];
+
+    const formData = new FormData();
+    formData.append("foto_pulang", processedFile);
+    formData.append("id_karyawan", id_karyawan || "");
+    formData.append("tanggal_pulang", tanggalFormatted);
+    formData.append("jam_pulang", jam);
+    formData.append("lokasi_pulang_lat", userPosition?.lat || "");
+    formData.append("lokasi_pulang_long", userPosition?.lng || "");
+    formData.append("keterangan_pulang", canAbsen ? "" : keterangan.trim());
+    formData.append("updated_by", id_karyawan || "");
+
+    console.log("id_absensi : ", dataAbsensiHariIni?.id_absensi);
+    console.log("formData : ", formData.forEach((v, k) => console.log(k, v)));
     try {
-      if (!finalBlob) {
-        Swal.fire("Error", "Silakan ambil foto dulu", "error");
-        return;
-      }
-
-      const processedFile = new File([finalBlob], "absensi-pulang.jpg", {
-        type: "image/jpeg",
-      });
-
-      const now = new Date();
-      const tanggalFormatted = now.toISOString().split("T")[0];
-      const jam = now.toTimeString().split(" ")[0];
-
-      const formData = new FormData();
-      formData.append("foto_pulang", processedFile);
-      formData.append("id_karyawan", id_karyawan || "");
-      formData.append("tanggal_pulang", tanggalFormatted);
-      formData.append("jam_pulang", jam);
-      formData.append("lokasi_pulang_lat", userPosition?.lat || "");
-      formData.append("lokasi_pulang_long", userPosition?.lng || "");
-      formData.append("keterangan_pulang", canAbsen ? "" : keterangan.trim());
-      formData.append("updated_by", id_karyawan || "");
-
       const response = await fetch(
         `${API_BASE_URL}/absensi-pulang/${dataAbsensiHariIni?.id_absensi}`,
         {
@@ -242,6 +244,7 @@ const PulangPage = ({ handleBackClick }) => {
       setFinalBlob(null); // reset biar bersih
     } catch (err) {
       Swal.fire("Error", "Gagal menyimpan absensi pulang", "error");
+
       console.error(err);
     }
   };
@@ -253,6 +256,8 @@ const PulangPage = ({ handleBackClick }) => {
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
         { headers: { Authorization: token } }
       );
+      // console.log("data absensi hari karyawan", res);
+
       setDataAbsensiHariIni(res.data?.data || null);
     } catch (err) {
       console.error(err);
@@ -266,6 +271,8 @@ const PulangPage = ({ handleBackClick }) => {
         `${API_BASE_URL}/kinerja/hari-ini/${id_karyawan}/${formattedDate}`,
         { headers: { Authorization: token } }
       );
+      // console.log("data kinerja", res);
+
       setDataKinerjaHariIni(res.data || null);
     } catch (err) {
       console.error("Error fetchKinerjaHariIni:", err);
@@ -284,6 +291,8 @@ const PulangPage = ({ handleBackClick }) => {
           `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
           { headers: { Authorization: token } }
         );
+        // console.log("data jadwal:", res);
+
         setDataJadwal(res.data?.data || null);
       } catch (err) {
         console.error(err);
@@ -361,13 +370,33 @@ const PulangPage = ({ handleBackClick }) => {
             Tidak bisa absen pulang karena belum mengisi kinerja hari ini.
           </div>
         ) : dataAbsensiHariIni?.jam_pulang ? (
-          <div className="text-center">
-            <img
-              src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_pulang}`}
-              alt="Foto Absen Pulang"
-              className="img-fluid rounded border"
-              style={{ maxWidth: "400px" }}
-            />
+          <div className="">
+            <div className="text-center">
+              <img
+                src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_pulang}`}
+                alt="Foto Absen Pulang"
+                className="img-fluid rounded border"
+                style={{ maxWidth: "350px" }}
+              />
+            </div>
+            {
+              dataAbsensiHariIni.keterangan_pulang && (
+                <div className="text-center m-auto mt-3" style={{ maxWidth: "800px" }}>
+                  <div className="mb-2">
+                    <label className="form-label">
+                      Keterangan (wajib diisi):
+                    </label>
+                    <textarea
+                        className="form-control"
+                        rows="2"
+                        value={dataAbsensiHariIni.keterangan_pulang || ""}
+                        // onChange={(e) => setKeterangan(e.target.value)}
+                        readOnly
+                      ></textarea>
+                    </div>
+                </div>
+              )
+            }
           </div>
         ) : (
           <>
@@ -378,7 +407,7 @@ const PulangPage = ({ handleBackClick }) => {
                   ref={webcamRef}
                   screenshotFormat="image/jpeg"
                   videoConstraints={videoConstraints}
-                  className="w-100 rounded border"
+                  className="w-100 rounded border" // biar lebar penuh
                   style={{ maxWidth: "500px", aspectRatio: "3/4" }}
                 />
               ) : (

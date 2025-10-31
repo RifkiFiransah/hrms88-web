@@ -14,6 +14,7 @@ const formatDateLocal = (date) => {
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const [previewImage, setPreviewImage] = useState(null);
@@ -62,6 +63,8 @@ const IndexPage = () => {
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       setDataJadwal(response.data.data);
+      console.log("data: ", response.data.data);
+      
     } catch (error) {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
@@ -155,6 +158,8 @@ const IndexPage = () => {
 
       if (response.data && response.data.data) {
         setAbsensiData(response.data.data); // sesuai state kamu di kalender
+        console.log("Absensi Bulan: ", response.data.data);
+        
       } else {
         setAbsensiData([]);
       }
@@ -182,6 +187,9 @@ const IndexPage = () => {
 
     data.forEach((item) => {
       const status = item.status.toLowerCase();
+      // console.log(item.jam_masuk);
+      
+      // const status = item.status;
 
       if (status === "telat") {
         hasil.telat++;
@@ -264,7 +272,8 @@ const IndexPage = () => {
                   (item) => item.tanggal === formatted
                 );
                 if (found) {
-                  const statusLower = found.status.toLowerCase();
+                  const statusLower = found.status;
+                  // const statusLower = found.status.toLowerCase();
                   if (statusLower === "hadir") return "absen-hadir";
                   if (["izin", "cuti", "cuti/izin"].includes(statusLower))
                     return "absen-izin";
@@ -351,25 +360,29 @@ const IndexPage = () => {
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_masuk
+                      {dataJadwal?.jam_masuk
                         ? (() => {
-                            const [hours, minutes, seconds] =
+                            const [hours, minutes, seconds = "00"] =
+                            // const [hours, minutes] =
                               dataJadwal.jam_masuk.split(":");
                             return `${hours}:${minutes}:${seconds} WIB`;
+                            // return `${hours}:${minutes} WIB`;
                           })()
                         : "-"}
                     </td>
                     <td>
-                      {dataAbsensiHariIni.jam_masuk
+                      {dataAbsensiHariIni?.jam_masuk
                         ? (() => {
                             const [hours, minutes, seconds] =
+                            // const [hours, minutes] =
                               dataAbsensiHariIni.jam_masuk.split(":");
                             return `${hours}:${minutes}:${seconds} WIB`;
+                            // return `${hours}:${minutes} WIB`;
                           })()
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_masuk && dataAbsensiHariIni?.jam_masuk
+                      {dataJadwal?.jam_masuk && dataAbsensiHariIni?.jam_masuk
                         ? (() => {
                             const toSeconds = (time) => {
                               const [h, m, s] = time.split(":").map(Number);
@@ -388,7 +401,7 @@ const IndexPage = () => {
                           className="btn btn-link"
                           onClick={() => {
                             setPreviewImage(
-                              `https://api.ptlebah.com/${dataAbsensiHariIni.foto_masuk}`
+                              `${FILE_BASE_URL}/${dataAbsensiHariIni.foto_masuk}`
                             );
                             setShowModalAbsensiMasuk(true);
                           }}
@@ -414,16 +427,16 @@ const IndexPage = () => {
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_pulang
+                      {dataJadwal?.jam_pulang
                         ? (() => {
-                            const [hours, minutes, seconds] =
+                            const [hours, minutes, seconds = "00"] =
                               dataJadwal.jam_pulang.split(":");
                             return `${hours}:${minutes}:${seconds} WIB`;
                           })()
                         : "-"}
                     </td>
                     <td>
-                      {dataAbsensiHariIni.jam_pulang
+                      {dataAbsensiHariIni?.jam_pulang
                         ? (() => {
                             const [hours, minutes, seconds] =
                               dataAbsensiHariIni.jam_pulang.split(":");
@@ -432,7 +445,7 @@ const IndexPage = () => {
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_pulang && dataAbsensiHariIni?.jam_pulang
+                      {dataJadwal?.jam_pulang && dataAbsensiHariIni?.jam_pulang
                         ? (() => {
                             const toSeconds = (time) => {
                               const [h, m, s] = time.split(":").map(Number);
@@ -460,7 +473,7 @@ const IndexPage = () => {
                           className="btn btn-link"
                           onClick={() => {
                             setPreviewImage(
-                              `https://api.ptlebah.com/${dataAbsensiHariIni.foto_pulang}`
+                              `${FILE_BASE_URL}/${dataAbsensiHariIni.foto_pulang}`
                             );
                             setShowModalAbsensiPulang(true);
                           }}

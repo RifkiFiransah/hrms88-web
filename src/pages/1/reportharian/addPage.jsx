@@ -10,6 +10,7 @@ const AddPage = ({ handleBackClick }) => {
   const token = localStorage.getItem("token");
   const id_user = localStorage.getItem("id_user");
   const id_karyawan = localStorage.getItem("id_karyawan");
+  const id_kantor = localStorage.getItem("id_kantor");
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -17,6 +18,7 @@ const AddPage = ({ handleBackClick }) => {
     id_karyawan: id_karyawan,
     kegiatan: null,
     tanggal: today,
+    id_kantor: id_kantor,
     created_by: id_user,
     updated_by: id_user,
   });

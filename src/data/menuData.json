@@ -68,6 +68,13 @@
         "available": true,
         "link": "/1/gaji",
         "roles": ["1"]
+      },
+      {
+        "text": "Penggajian Karyawan",
+        "icon": "bx bx-dock-top",
+        "available": true,
+        "link": "/1/gaji-karyawan",
+        "roles": ["1"]
       }
     ]
   },

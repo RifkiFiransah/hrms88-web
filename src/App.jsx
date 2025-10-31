@@ -2,6 +2,7 @@ import { useLocation } from "react-router-dom";
 import Layout from "./layouts/Layout";
 import AppRoutes from "./router/AppRoutes";
 import { Blank } from "./layouts/Blank";
+import RedirectComponent from "./pages/RedirectPage";
 
 function App() {
   const location = useLocation();
@@ -37,10 +38,12 @@ function App() {
     <>
       {useLayout ? (
         <Layout>
+          <RedirectComponent />
           <AppRoutes />
         </Layout>
       ) : (
         <Blank>
+          <RedirectComponent />
           <AppRoutes />
         </Blank>
       )}

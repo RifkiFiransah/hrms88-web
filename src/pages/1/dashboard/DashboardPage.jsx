@@ -318,7 +318,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="col-sm-2 text-center">
-                    <div className="card-body pb-0 px-0 px-md-4">
+                    {/* <div className="card-body pb-0 px-0 px-md-4">
                       <img
                         aria-label="dsahboard icon image"
                         src="/assets/img/illustrations/joni5.png"
@@ -327,7 +327,7 @@ export default function DashboardPage() {
                         data-app-dark-img="illustrations/joni5.png"
                         data-app-light-img="illustrations/joni5.png"
                       />
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

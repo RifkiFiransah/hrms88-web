@@ -94,7 +94,7 @@ const DetailPage = ({ detailData, handleBackClick }) => {
                 <th style={{ width: "5px" }}>No</th>
                 <th style={{ width: "10px" }}>Tanggal</th>
                 <th>Nama Karyawan</th>
-                <th>Departemen</th>
+                <th>Gudang</th>
                 <th>Unit</th>
                 <th>Kode Shift</th>
                 <th>Jam</th>
@@ -112,8 +112,8 @@ const DetailPage = ({ detailData, handleBackClick }) => {
                     {item.tanggal}/{item.bulan}/{item.tahun}
                   </td>
                   <td>{item.nama}</td>
-                  <td>{item.nama_departemen}</td>
-                  <td>{item.nama_bagian}</td>
+                  <td>{item.nama_gudang}</td>
+                  <td>{item.nama_unit}</td>
                   <td>{item.nama_shift}</td>
                   <td>
                     {item.jam_masuk} - {item.jam_pulang}

@@ -19,6 +19,7 @@ import Role1Jadwal from "../pages/1/jadwal/indexPage";
 import Role1JadwalPribadi from "../pages/1/jadwalpribadi/indexPage";
 import Role1Reimbusment from "../pages/1/reimbusment/indexPage";
 import Role1Pengumuman from "../pages/1/pengumuman/indexPage";
+import Role1GajiKaryawan from "../pages/1/gajikaryawan/indexPage";
 
 import Role2Dashboard from "../pages/2/dashboard/DashboardPage";
 import Role2Profile from "../pages/2/profile/indexPage";
@@ -77,11 +78,12 @@ import Role5Pengumuman from "../pages/5/pengumuman/indexPage";
 
 const AppRoutes = () => {
   const id_role = localStorage.getItem("id_role");
+  
   return (
     <Routes>
       <Route path="/" element={<LoginPage />} />
       <Route path="/login" element={<LoginPage />} />
-      {id_role == "1" && (
+      {id_role == "1"  && (
         <>
           <Route path="/1/dashboard" element={<Role1Dashboard />} />
           <Route path="/1/absensi" element={<Role1Absensi />} />
@@ -98,9 +100,10 @@ const AppRoutes = () => {
           <Route path="/1/jadwal" element={<Role1JadwalPribadi />} />
           <Route path="/1/reimbusment" element={<Role1Reimbusment />} />
           <Route path="/1/pengumuman" element={<Role1Pengumuman />} />
+          <Route path="/1/gaji-karyawan" element={<Role1GajiKaryawan />} />
         </>
       )}
-      {id_role == "2" && (
+      {id_role == "2"  && (
         <>
           <Route path="/2/dashboard" element={<Role2Dashboard />} />
           <Route path="/2/profile" element={<Role2Profile />} />
@@ -183,7 +186,7 @@ const AppRoutes = () => {
         </>
       )}
 
-      <Route path="*" element={<MaintenancePage />} />
+      <Route path="*" element={<MaintenancePage id_role={id_role} />} />
     </Routes>
   );
 };

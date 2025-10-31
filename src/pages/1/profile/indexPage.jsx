@@ -10,21 +10,28 @@ const IndexPage = () => {
   const id_role = localStorage.getItem("id_role");
   const id_user = localStorage.getItem("id_user");
 
+  const jenisKelamins = [
+    { value: "Laki-laki", label: "Laki-laki" },
+    { value: "Perempuan", label: "Perempuan" },
+  ];
   const [optionJenisKelamin, setOptionJenisKelamin] = useState([]);
-  const [selectedOptionJenisKelamin, setSelectedOptionJenisKelamin] =useState(null);
+  const [selectedOptionJenisKelamin, setSelectedOptionJenisKelamin] = useState(null);
+
+  // const statusPernikahans = [
+  //   { value: "Belum Menikah", label: "Belum Menikah" },
+  //   { value: "Menikah", label: "Menikah" },
+  // ];
   const [optionsStatusPernikahan, setOptionsStatusPernikahan] = useState([]);
-  const [selectedOptionStatusPernikahan, setSelectedOptionStatusPernikahan] =
-    useState(null);
+  const [selectedOptionStatusPernikahan, setSelectedOptionStatusPernikahan] = useState(null);
+
   const [optionsKantor, setOptionsKantor] = useState([]);
-  const [selectedOptionKantor, setSelectedOptionKantor] =
-    useState(null);
+  const [selectedOptionKantor, setSelectedOptionKantor] = useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [optionsGudang, setOptionsGudang] = useState([]);
   const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
   const [optionsStatusKaryawan, setOptionsStatusKaryawan] = useState([]);
-  const [selectedOptionStatusKaryawan, setSelectedOptionStatusKaryawan] =
-    useState(null);
+  const [selectedOptionStatusKaryawan, setSelectedOptionStatusKaryawan] = useState(null);
 
   const [passwordForm, setPasswordForm] = useState({
     oldPassword: "",
@@ -71,11 +78,6 @@ const IndexPage = () => {
     status_karyawan: null,
     karyawan_sejak: null,
   });
-
-  const jenisKelamins = [
-    { value: "Laki-laki", label: "Laki-laki" },
-    { value: "Perempuan", label: "Perempuan" },
-  ];
 
   const fetchJenisKelamin = async () => {
     let loadingTimeout;
@@ -673,20 +675,20 @@ const IndexPage = () => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="status_karyawan" className="form-label">
+        <label htmlFor="status" className="form-label">
           Status Karyawan
         </label>
         <Select
-          id="status_karyawan"
+          id="status"
           options={optionsStatusKaryawan}
           value={optionsStatusKaryawan.find(
-            (option) => option.value === formData.status_karyawan
+            (option) => option.value === formData.status
           )}
           onChange={(selected) => {
             setSelectedOptionKantor(selected);
             setFormData((prev) => ({
               ...prev,
-              status_karyawan: selected?.value || null,
+              status: selected?.value || null,
             }));
           }}
           placeholder="Pilih Status Karyawan"

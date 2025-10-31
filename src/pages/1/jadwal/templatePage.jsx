@@ -344,7 +344,7 @@ const TemplatePage = ({ handleBackClick }) => {
         item.nama,
         item.nama_gudang,
         item.nama_unit,
-        `${item.keterangan_status_karyawan} (${item.kode_status_karyawan})`,
+        `${item.status} (${item.karyawan_sejak})`,
         item.nama_kantor,
         ...Array(31).fill(""),
       ];

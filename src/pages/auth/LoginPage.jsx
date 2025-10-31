@@ -34,24 +34,28 @@ const LoginPage = () => {
       const token = response.data.token;
       const id_user = response.data.data.id_user;
       const id_role = response.data.data.role;
-      // const id_bagian = response.data.data.id_bagian;
+      const id_kantor = response.data.data.id_kantor;
       const id_karyawan = response.data.data.id_karyawan;
       const nama = response.data.data.nama;
       const kantor_latitude = response.data.data.latitude;
       const kantor_longitude = response.data.data.longitude;
       const nama_kantor = response.data.data.nama_kantor;
       const nama_gudang = response.data.data.nama_gudang;
-      // const nama_bagian = response.data.data.nama_bagian;
+      const nama_unit = response.data.data.nama_unit;
+      const id_unit = response.data.data.id_unit;
+      const id_gudang = response.data.data.id_gudang;
       localStorage.setItem("id_role", id_role);
       localStorage.setItem("id_user", id_user);
-      // localStorage.setItem("id_bagian", id_bagian);
+      localStorage.setItem("id_kantor", id_kantor);
+      localStorage.setItem("id_gudang", id_gudang);
+      localStorage.setItem("id_unit", id_unit);
       localStorage.setItem("id_karyawan", id_karyawan);
       localStorage.setItem("nama_lengkap", nama);
       localStorage.setItem("kantor_latitude", kantor_latitude);
       localStorage.setItem("kantor_longitude", kantor_longitude);
       localStorage.setItem("nama_kantor", nama_kantor);
       localStorage.setItem("nama_gudang", nama_gudang);
-      // localStorage.setItem("nama_bagian", nama_bagian);
+      localStorage.setItem("nama_unit", nama_unit);
       localStorage.setItem("token", token);
       Swal.fire({
         title: "Login",

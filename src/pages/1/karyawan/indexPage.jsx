@@ -8,20 +8,23 @@ import Swal from "sweetalert2";
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const [data, setData] = useState([]);
   const [detailId, setDetailId] = useState(null);
   const [currentView, setCurrentView] = useState("index");
   const [optionsKantor, setOptionsKantor] = useState([]);
-  const [selectedOptionKantor, setSelectedOptionKantor] =useState(null);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionKantor, setSelectedOptionKantor] = useState(null);
   // const [optionsGudang, setOptionsGudang] = useState([]);
   // const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
-    id_kantor: null,
-    id_unit: null,
+    id_kantor: localStorage.getItem("id_kantor") ? [parseInt(localStorage.getItem("id_kantor"))] : [],
+    id_unit: localStorage.getItem("id_unit") ? [parseInt(localStorage.getItem("id_unit"))] : [],
   });
   const [tempFilters, setTempFilters] = useState({
     ...filters,
@@ -198,6 +201,9 @@ const IndexPage = () => {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       setData(response.data);
+      console.log(tempFilters.id_kantor);
+      console.log(tempFilters.id_unit);
+      
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -347,7 +353,7 @@ const IndexPage = () => {
                       <th style={{ width: "5px" }}>No</th>
                       <th>Nama Karyawan</th>
                       <th>Kantor</th>
-                      <th>Unit</th>
+                      <th>Status</th>
                       <th>Status Karyawan</th>
                       <th>Gudang</th>
                     </tr>
@@ -372,11 +378,19 @@ const IndexPage = () => {
                         <td>{item.nama_kantor}</td> */}
                         <td>{item.nama}</td>
                         <td>{item.nama_kantor}</td>
-                        <td>{item.nama_unit}</td>
                         <td>
                           {item.status} (
                           {item.karyawan_sejak})
                         </td>
+                        { item.role == "4" && (
+                          <td>Karyawan</td>
+                        ) || item.role == "3" && (
+                          <td>Personalia</td>
+                        ) || item.role == "2" && (
+                          <td>Manager</td>
+                        ) || (
+                          <td>IT Support</td>
+                        )}
                         <td>{item.nama_gudang}</td>
                       </tr>
                     ))}
