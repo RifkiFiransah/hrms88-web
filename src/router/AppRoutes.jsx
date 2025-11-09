@@ -8,6 +8,7 @@ import Role1Dashboard from "../pages/1/dashboard/DashboardPage";
 import Role1Profile from "../pages/1/profile/indexPage";
 import Role1Absensi from "../pages/1/absensi/indexPage";
 import Role1CutiIzin from "../pages/1/cutiizin/indexPage";
+import Role1CutiKaryawan from "../pages/1/cutiizinkaryawan/indexPage";
 import Role1Gaji from "../pages/1/gaji/indexPage";
 import Role1Gudang from "../pages/1/gudang/indexPage";
 import Role1Kantor from "../pages/1/kantor/indexPage";
@@ -90,6 +91,7 @@ const AppRoutes = () => {
           <Route path="/1/profile" element={<Role1Profile />} />
           <Route path="/1/cuti-izin" element={<Role1CutiIzin />} />
           <Route path="/1/gaji" element={<Role1Gaji />} />
+          <Route path="/1/cuti-izin-karyawan" element={<Role1CutiKaryawan />} />
           <Route path="/1/gudang" element={<Role1Gudang />} />
           <Route path="/1/kantor" element={<Role1Kantor />} />
           <Route path="/1/unit" element={<Role1Unit />} />

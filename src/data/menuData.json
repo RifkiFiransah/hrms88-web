@@ -24,6 +24,25 @@
     ]
   },
   {
+    "header": "Cuti & Izin",
+    "items": [
+      {
+        "text": "Cuti & Izin",
+        "icon": "bx bx-file",
+        "available": true,
+        "link": "/1/cuti-izin",
+        "roles": ["1"]
+      },
+      {
+        "text": "Cuti & Izin Karyawan",
+        "icon": "bx bx-file",
+        "available": true,
+        "link": "/1/cuti-izin-karyawan",
+        "roles": ["1"]
+      }
+    ]
+  },
+  {
     "header": "Jadwal Shift",
     "items": [
       {

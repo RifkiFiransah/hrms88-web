@@ -1,4 +1,4 @@
-import { React, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import axios from "axios";
 import MasukPage from "./masukPage";
@@ -8,17 +8,22 @@ import PulangPage from "./pulangPage";
 export default function DashboardPage() {
   // 🔐 Konstanta & konfigurasi awal
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  // eslint-disable-next-line no-unused-vars
   const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const id_role = localStorage.getItem("id_role");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
   const [currentView, setCurrentView] = useState("index");
+  // eslint-disable-next-line no-unused-vars
   const [time, setTime] = useState(new Date());
   const [dataJadwal, setDataJadwal] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [dataPengumuman, setDataPengumuman] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [absensiData, setAbsensiData] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [currentDate, setCurrentDate] = useState(new Date());
   const [countStatus, setCountStatus] = useState({
     telat: 0,
@@ -170,7 +175,7 @@ export default function DashboardPage() {
       fetchJadwalHariIni();
       fetchAbsensiHariIni();
       // fetchPengumuman();
-    }
+    } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
 
   // Update jam setiap detik
@@ -179,50 +184,50 @@ export default function DashboardPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // const fetchAbsensiBulan = async (date) => {
-  //   let loadingTimeout;
-  //   let loadingShown = false;
+  const fetchAbsensiBulan = async (date) => {
+    let loadingTimeout;
+    let loadingShown = false;
 
-  //   try {
-  //     loadingTimeout = setTimeout(() => {
-  //       loadingShown = true;
-  //       Swal.fire({
-  //         title: "Mohon tunggu...",
-  //         text: "Sedang memuat data absensi bulan ini",
-  //         allowOutsideClick: false,
-  //         didOpen: () => Swal.showLoading(),
-  //       });
-  //     }, 1000);
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memuat data absensi bulan ini",
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading(),
+        });
+      }, 1000);
 
-  //     const bulan = date.getMonth() + 1; // +1 karena getMonth() 0-based
-  //     const tahun = date.getFullYear();
+      const bulan = date.getMonth() + 1; // +1 karena getMonth() 0-based
+      const tahun = date.getFullYear();
 
-  //     const response = await axios.get(
-  //       `${API_BASE_URL}/absensi-bulan/${id_karyawan}/${bulan}/${tahun}`,
-  //       { headers: { Authorization: token } }
-  //     );
+      const response = await axios.get(
+        `${API_BASE_URL}/absensi-bulan/${id_karyawan}/${bulan}/${tahun}`,
+        { headers: { Authorization: token } }
+      );
 
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
 
-  //     if (response.data && response.data.data) {
-  //       setAbsensiData(response.data.data); // sesuai state kamu di kalender
-  //     } else {
-  //       setAbsensiData([]);
-  //     }
-  //   } catch (error) {
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
+      if (response.data && response.data.data) {
+        setAbsensiData(response.data.data); // sesuai state kamu di kalender
+      } else {
+        setAbsensiData([]);
+      }
+    } catch (error) {
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
 
-  //     Swal.fire({
-  //       title: "Gagal",
-  //       text: "Terjadi kesalahan saat memuat absensi bulan ini",
-  //       icon: "error",
-  //       timer: 2000,
-  //       showConfirmButton: false,
-  //     });
-  //   }
-  // };
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat memuat absensi bulan ini",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
 
   const hitungStatus = (data) => {
     const hasil = {
@@ -234,6 +239,7 @@ export default function DashboardPage() {
 
     data.forEach((item) => {
       const status = item.status.toLowerCase();
+      console.log("Status item:", status); // Debugging line
 
       if (status === "telat") {
         hasil.telat++;
@@ -249,11 +255,12 @@ export default function DashboardPage() {
     return hasil;
   };
 
-  // useEffect(() => {
-  //   if (id_karyawan && token) {
-  //     fetchAbsensiBulan(currentDate);
-  //   }
-  // }, [id_karyawan, token, currentDate]);
+  useEffect(() => {
+    if (id_karyawan && token) {
+      fetchAbsensiBulan(currentDate);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id_karyawan, token, currentDate]);
 
   useEffect(() => {
     if (absensiData.length > 0) {
@@ -333,7 +340,7 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-          <div className="row d-block d-md-block">
+          {/* <div className="row d-block d-md-block">
             <div className="col-12 col-md-12 col-lg-12">
               <div className="card">
                 <div className="card-body">
@@ -439,7 +446,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="d-block d-sm-none mt-4">
             <div className="col-12">
               <div className="card">
@@ -568,8 +575,8 @@ export default function DashboardPage() {
                               localStorage.removeItem("id_user");
                               localStorage.removeItem("kantor_latitude");
                               localStorage.removeItem("kantor_longitude");
-                              localStorage.removeItem("nama_bagian");
-                              localStorage.removeItem("nama_departemen");
+                              localStorage.removeItem("nama_unit");
+                              localStorage.removeItem("nama_gudang");
                               localStorage.removeItem("nama_kantor");
                               localStorage.removeItem("nama_lengkap");
                               window.location.href = "/login";

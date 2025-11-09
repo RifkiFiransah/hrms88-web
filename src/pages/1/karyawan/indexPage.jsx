@@ -222,6 +222,7 @@ const IndexPage = () => {
     fetchKantor();
     fetchKaryawan();
     fetchUnit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   // useEffect(() => {
@@ -238,6 +239,7 @@ const IndexPage = () => {
 
   useEffect(() => {
     fetchKaryawan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
   return (

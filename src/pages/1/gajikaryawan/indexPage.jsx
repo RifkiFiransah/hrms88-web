@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+// eslint-disable-next-line no-unused-vars
 import AddPage from "./addPage";
 import DetailPage from "./detailPage";
 import TemplatePage from "./templatePage";
@@ -996,7 +997,8 @@ const IndexPage = () => {
                           })()}
                         </td>
                         <td>
-                          {(Number(item.gaji_pokok) + Number(item.gaji_bonus) + Number(item.gaji_lembur)).toLocaleString("id-ID", {
+                          {/* {(Number(item.gaji_pokok) + Number(item.gaji_bonus) + Number(item.gaji_lembur)). */}
+                          {Number(item.total_pemasukan).toLocaleString("id-ID", {
                             style: "currency",
                             currency: "IDR",
                             minimumFractionDigits: 0,
@@ -1004,7 +1006,7 @@ const IndexPage = () => {
                           })}
                         </td>
                         <td>
-                          {Number(item.potongan_telat).toLocaleString("id-ID", {
+                          {Number(item.total_potongan).toLocaleString("id-ID", {
                             style: "currency",
                             currency: "IDR",
                             minimumFractionDigits: 0,

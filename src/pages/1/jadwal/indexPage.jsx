@@ -9,14 +9,18 @@ import Swal from "sweetalert2";
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const [data, setData] = useState([]);
   const [currentView, setCurrentView] = useState("index");
   const [optionsGudang, setOptionsGudang] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [optionsKaryawan, setOptionsKaryawan] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionsKaryawan, setSelectedOptionsKaryawan] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [detailData, setDetailData] = useState({
@@ -265,6 +269,7 @@ const IndexPage = () => {
     fetchGudang();
     fetchJadwalShift();
     fetchUnit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   useEffect(() => {
@@ -274,6 +279,7 @@ const IndexPage = () => {
     } else {
       setOptionsUnit([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tempFilters.id_gudang]);
 
   useEffect(() => {
@@ -285,6 +291,7 @@ const IndexPage = () => {
     } else {
       setOptionsKaryawan([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tempFilters.id_unit, tempFilters.id_gudang]);
 
   useEffect(() => {
@@ -297,6 +304,7 @@ const IndexPage = () => {
 
   useEffect(() => {
     fetchJadwalShift();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
   return (

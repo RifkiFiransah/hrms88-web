@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import menuData from "../data/menuData.json";
 import Swal from "sweetalert2";
 
+// eslint-disable-next-line react/prop-types
 const Sidebar = ({ userRole }) => {
   const location = useLocation();
   const path = location.pathname;

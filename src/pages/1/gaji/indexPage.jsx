@@ -254,6 +254,8 @@ const IndexPage = () => {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       setData(response.data.data);
+      console.log("Gaji Karyawan: ", response.data.data);
+      
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -972,7 +974,8 @@ const IndexPage = () => {
                           })()}
                         </td>
                         <td>
-                          {(Number(item.gaji_pokok) + Number(item.gaji_bonus) + Number(item.gaji_lembur)).toLocaleString("id-ID", {
+                          {(Number(item.gaji_pokok) + Number(item.gaji_bonus) + Number(item.gaji_lembur)).
+                          toLocaleString("id-ID", {
                             style: "currency",
                             currency: "IDR",
                             minimumFractionDigits: 0,
@@ -980,7 +983,7 @@ const IndexPage = () => {
                           })}
                         </td>
                         <td>
-                          {Number(item.potongan_telat).toLocaleString("id-ID", {
+                          {(Number(item.potongan_telat) + Number(item.potongan_cuti) + Number(item.potongan_izin)).toLocaleString("id-ID", {
                             style: "currency",
                             currency: "IDR",
                             minimumFractionDigits: 0,

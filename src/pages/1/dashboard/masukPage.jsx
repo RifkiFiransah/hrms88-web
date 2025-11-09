@@ -8,6 +8,7 @@ const MasukPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
   const nama_kantor = localStorage.getItem("nama_kantor");
@@ -21,6 +22,7 @@ const MasukPage = ({ handleBackClick }) => {
   const webcamRef = useRef(null);
   const [image, setImage] = useState(null);
   const [userPosition, setUserPosition] = useState({});
+  // eslint-disable-next-line no-unused-vars
   const [distance, setDistance] = useState(null);
   const [canAbsen, setCanAbsen] = useState(false);
   const [address, setAddress] = useState("");

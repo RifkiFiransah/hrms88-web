@@ -13,6 +13,7 @@ const IndexPage = () => {
   const [detailId, setDetailId] = useState(null);
   const [currentView, setCurrentView] = useState("index");
   const [showFilters, setShowFilters] = useState(false);
+  const [cekKinerjaHariIni, setCekKinerjaHariIni] = useState(null);
 
   const [filters, setFilters] = useState({
     start_date: "",
@@ -46,6 +47,23 @@ const IndexPage = () => {
   const handleBackClick = () => {
     setCurrentView("index");
     fetchKinerja();
+  };
+
+  const fetchCekKinerjaHariIni = async () => {
+    const tanggal = new Date().toISOString().split("T")[0];
+    try {
+      const response = await axios.get(
+        `${API_BASE_URL}/kinerja/hari-ini/${id_karyawan}/${tanggal}`,
+        {
+          headers: {
+            Authorization: token,
+          },
+        }
+      );
+      setCekKinerjaHariIni(response.data);
+    } catch (error) {
+      console.error("Error fetching cek kinerja hari ini:", error);
+    }
   };
 
   const fetchKinerja = async () => {
@@ -103,7 +121,9 @@ const IndexPage = () => {
   useEffect(() => {
     if (token && id_karyawan) {
       fetchKinerja();
+      fetchCekKinerjaHariIni();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan, filters]);
 
   return (
@@ -122,14 +142,31 @@ const IndexPage = () => {
             </div>
 
             <div className="col-lg-12 mb-3">
-              Klik{" "}
-              <button
-                className="fw-bold btn btn-link p-0"
-                onClick={handleAddClick}
-              >
-                disini
-              </button>{" "}
-              untuk menambahkan data Laporan Harian.
+              {cekKinerjaHariIni ? (
+                <div>
+                  Klik{" "}
+                  <button
+                    className="fw-bold btn btn-link p-0"
+                    key={cekKinerjaHariIni.id_rekap}
+                        onClick={() => handlePageChange(cekKinerjaHariIni)}
+                        style={{ cursor: "pointer" }}
+                  >
+                    disini
+                  </button>{" "}
+                  anda sudah mengisi data Laporan Harian.
+                </div>
+              ) : (
+                <div>
+                  Klik{" "}
+                  <button
+                    className="fw-bold btn btn-link p-0"
+                    onClick={handleAddClick}
+                  >
+                    disini
+                  </button>{" "}
+                  untuk menambahkan data Laporan Harian.
+                </div>
+              )}
             </div>
 
             <div className="col-md-3 col-sm-12 mb-3">

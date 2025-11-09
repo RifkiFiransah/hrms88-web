@@ -80,6 +80,8 @@ const TemplatePage = ({ handleBackClick }) => {
     bonus: 0,
     telat: 0,
     lembur: 0,
+    cuti: 0,
+    izin: 0,
     total_gaji: 0,
     // Tambahkan id_karyawan dan nama untuk identifikasi
     id_karyawan: null,
@@ -187,6 +189,16 @@ const TemplatePage = ({ handleBackClick }) => {
               totalJamLembur += selisihJam;
             }
           }
+
+          // Hitung Cuti
+          if (h.status_masuk === "CUTI") {
+            countStatus["CUTI"]++;
+          }
+
+          // Hitung Izin
+          if (h.status_masuk === "IZIN") {
+            countStatus["IZIN"]++;
+          }
         }); // END histori_absensi.forEach
 
         // HITUNG BONUS
@@ -208,12 +220,27 @@ const TemplatePage = ({ handleBackClick }) => {
         let tunjanganPerJam = 10000;
         gajiKaryawan.lembur = totalJamLembur * tunjanganPerJam;
 
+        // HITUNG CUTI
+        // Misalnya cuti 1 hari = potongan 75000
+        if(countStatus["CUTI"] > 0) {
+          let potonganCuti = 75000;
+          gajiKaryawan.cuti = countStatus["CUTI"] * potonganCuti;
+          // gajiKaryawan.gaji_pokok -= countStatus["CUTI"] * potonganCuti;
+        }
+        // HITUNG IZIN
+        // Misalnya izin 1 hari = potongan 50000
+        if(countStatus["IZIN"] > 0) {
+          let potonganIzin = 50000;
+          gajiKaryawan.izin = countStatus["IZIN"] * potonganIzin;
+          // gajiKaryawan.gaji_pokok -= countStatus["IZIN"] * potonganIzin;
+        }
+
         // Anda bisa tambahkan perhitungan total gaji di sini
         gajiKaryawan.total_gaji =
           gajiKaryawan.gaji_pokok +
           gajiKaryawan.bonus +
           gajiKaryawan.lembur -
-          gajiKaryawan.telat;
+          gajiKaryawan.telat - gajiKaryawan.cuti - gajiKaryawan.izin;
 
         return gajiKaryawan; // Mengembalikan objek gaji yang sudah dihitung
       }); // END data.map
@@ -251,6 +278,8 @@ const TemplatePage = ({ handleBackClick }) => {
 
       // Asumsi model Anda memiliki properti total_gaji, yang sudah dihitung di frontend
       total_gaji: gaji.total_gaji,
+      potongan_cuti: gaji.cuti,
+      potongan_izin: gaji.izin,
 
       // Anda perlu menambahkan semua kolom IN/OUT lain (in_3, in_4, out_2, etc.) dengan nilai 0
       // agar sesuai dengan 'const keys = Object.keys(dataArray[0]);' di backend.
@@ -345,8 +374,8 @@ const TemplatePage = ({ handleBackClick }) => {
         "TELAT",
         "ALFA",
         "LIBUR",
-        // "CUTI",
-        // "IZIN"
+        "CUTI",
+        "IZIN"
       );
 
       const headerRowMasuk = wsMasuk.addRow(headersMasuk);
@@ -389,8 +418,8 @@ const TemplatePage = ({ handleBackClick }) => {
           TELAT: 0,
           ALFA: 0,
           LIBUR: 0,
-          // CUTI: 0,
-          // IZIN: 0,
+          CUTI: 0,
+          IZIN: 0,
         };
         karyawan.histori_absensi.forEach((h) => {
           if (countStatus[h.status_masuk] !== undefined)
@@ -402,8 +431,8 @@ const TemplatePage = ({ handleBackClick }) => {
           countStatus["TELAT"],
           countStatus["ALFA"],
           countStatus["LIBUR"],
-          // countStatus["CUTI"],
-          // countStatus["IZIN"]
+          countStatus["CUTI"],
+          countStatus["IZIN"]
         );
 
         const addedRow = wsMasuk.addRow(row);
@@ -440,18 +469,18 @@ const TemplatePage = ({ handleBackClick }) => {
                 pattern: "solid",
                 fgColor: { argb: "FFD3D3D3" },
               };
-            // else if (v.includes("CUTI"))
-            //   cell.fill = {
-            //     type: "pattern",
-            //     pattern: "solid",
-            //     fgColor: { argb: "FF90EE90" },
-            //   };
-            // else if (v.includes("IZIN"))
-            //   cell.fill = {
-            //     type: "pattern",
-            //     pattern: "solid",
-            //     fgColor: { argb: "FFADD8E6" },
-            //   };
+            else if (v.includes("CUTI"))
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF90EE90" },
+              };
+            else if (v.includes("IZIN"))
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FFADD8E6" },
+              };
           }
         });
       });
@@ -478,8 +507,8 @@ const TemplatePage = ({ handleBackClick }) => {
         "PULANG CEPAT",
         "TIDAK ABSEN PULANG",
         "LIBUR",
-        // "CUTI",
-        // "IZIN"
+        "CUTI",
+        "IZIN"
       );
 
       const headerRowPulang = wsPulang.addRow(headersPulang);
@@ -522,8 +551,8 @@ const TemplatePage = ({ handleBackClick }) => {
           "PULANG CEPAT": 0,
           "TIDAK ABSEN PULANG": 0,
           LIBUR: 0,
-          // CUTI: 0,
-          // IZIN: 0,
+          CUTI: 0,
+          IZIN: 0,
         };
 
         karyawan.histori_absensi.forEach((h) => {
@@ -538,8 +567,8 @@ const TemplatePage = ({ handleBackClick }) => {
           countStatus["PULANG CEPAT"],
           countStatus["TIDAK ABSEN PULANG"],
           countStatus["LIBUR"],
-          // countStatus["CUTI"],
-          // countStatus["IZIN"]
+          countStatus["CUTI"],
+          countStatus["IZIN"]
         );
 
         const addedRow = wsPulang.addRow(row);
@@ -576,18 +605,18 @@ const TemplatePage = ({ handleBackClick }) => {
                 pattern: "solid",
                 fgColor: { argb: "FFD3D3D3" },
               };
-            // else if (v.includes("CUTI"))
-            //   cell.fill = {
-            //     type: "pattern",
-            //     pattern: "solid",
-            //     fgColor: { argb: "FF90EE90" },
-            //   };
-            // else if (v.includes("IZIN"))
-            //   cell.fill = {
-            //     type: "pattern",
-            //     pattern: "solid",
-            //     fgColor: { argb: "FFADD8E6" },
-            //   };
+            else if (v.includes("CUTI"))
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF90EE90" },
+              };
+            else if (v.includes("IZIN"))
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FFADD8E6" },
+              };
           }
         });
       });
@@ -624,7 +653,9 @@ const TemplatePage = ({ handleBackClick }) => {
         "Gaji Bonus",
         "Gaji Lembur",
         "Potongan Telat",
-        "Total Gaji"
+        "Potongan Cuti",
+        "Potongan Izin",
+        "Total Gaji",
       ];
 
       const headerRowGaji = wsGaji.addRow(headersGaji);
@@ -658,7 +689,9 @@ const TemplatePage = ({ handleBackClick }) => {
           karyawan.bonus, // F
           karyawan.telat, // H
           karyawan.lembur, // G
-          karyawan.total_gaji, // I
+          karyawan.cuti, // H
+          karyawan.izin, // I
+          karyawan.total_gaji, // J
         ];
 
         const addedRow = wsGaji.addRow(row);
@@ -679,8 +712,8 @@ const TemplatePage = ({ handleBackClick }) => {
         //   formula: `S${idx}-AC${idx}`,
         // };
 
-        // ✅ Format Accounting untuk kolom D sampai I
-        for (let col = 4; col <= 9; col++) {
+        // ✅ Format Accounting untuk kolom D sampai J
+        for (let col = 4; col <= 11; col++) {
           const cell = wsGaji.getCell(idx, col);
           cell.numFmt = '"Rp "#,##0;[Red]-"Rp "#,##0';
         }
@@ -961,15 +994,15 @@ const TemplatePage = ({ handleBackClick }) => {
                   onClick={handleSave}
                   disabled={dataGaji.length === 0} // Nonaktifkan jika data kosong
                 >
-                  <i className="fas fa-save me-2"></i> SIMPAN DATA GAJI 
-                  ({dataGaji.length} Karyawan)
+                  <i className="fas fa-save me-2"></i> SIMPAN DATA GAJI (
+                  {dataGaji.length} Karyawan)
                 </button>
                 <button
                   className="btn btn-success ms-3"
                   onClick={handleDownload}
                   disabled={dataGaji.length === 0} // Nonaktifkan jika data kosong
                 >
-                  <i className="fas fa-save me-2"></i> DOWNLOAD FILE EXCEL 
+                  <i className="fas fa-save me-2"></i> DOWNLOAD FILE EXCEL
                   {/* ({dataGaji.length} Karyawan) */}
                 </button>
               </div>
@@ -983,9 +1016,15 @@ const TemplatePage = ({ handleBackClick }) => {
                         <th className="text-white">Nama Karyawan</th>
                         <th className="text-end text-white">Gaji Pokok</th>
                         <th className="text-end text-white">Bonus</th>
+                        <th className="text-end text-white">Potongan Cuti</th>
+                        <th className="text-end text-white">Potongan Izin</th>
                         <th className="text-end text-white">Potongan Telat</th>
-                        <th className="text-end text-white">Tunjangan Lembur</th>
-                        <th className="text-end text-white">Total Gaji Diterima</th>
+                        <th className="text-end text-white">
+                          Tunjangan Lembur
+                        </th>
+                        <th className="text-end text-white">
+                          Total Gaji Diterima
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -999,6 +1038,12 @@ const TemplatePage = ({ handleBackClick }) => {
                           </td>
                           <td className="text-end text-success">
                             {gaji.bonus.toLocaleString("id-ID")}
+                          </td>
+                          <td className="text-end text-danger">
+                            {gaji.cuti.toLocaleString("id-ID")}
+                          </td>
+                          <td className="text-end text-danger">
+                            {gaji.izin.toLocaleString("id-ID")}
                           </td>
                           <td className="text-end text-danger">
                             {gaji.telat.toLocaleString("id-ID")}

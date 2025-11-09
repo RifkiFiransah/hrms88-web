@@ -14,6 +14,7 @@ const AddPage = ({ handleBackClick }) => {
   const id_kantor = localStorage.getItem("id_kantor");
 
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
   const today = new Date().toISOString().split("T")[0];
@@ -40,9 +41,11 @@ const AddPage = ({ handleBackClick }) => {
       );
       console.log("data absensi hari karyawan", res.data);
 
-      setDataAbsensiHariIni(res.data?.data || null);
+      setDataAbsensiHariIni(res.data.data || null);
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -191,13 +194,15 @@ const AddPage = ({ handleBackClick }) => {
         </button>{" "}
         untuk kembali ke menu utama Report Harian.
       </div>
-      {!dataAbsensiHariIni ? (
-        <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
-          <div className="alert alert-danger text-center">
-            Tidak bisa mengisi kinerja harian karena belum melakukan absensi masuk.
+      {isLoading ? (
+        // Tampilkan Loading Spinner/Pesan saat menunggu API
+        <div className="col-12 text-center my-5">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
           </div>
+          <p className="mt-2">Mengecek status absensi...</p>
         </div>
-      ) : (
+      ) : dataAbsensiHariIni ? (
         <div className="">
           <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
             <label className="form-label">Report Harian</label>
@@ -221,6 +226,13 @@ const AddPage = ({ handleBackClick }) => {
             </button>
           </div>
         </div>
+      ) : (
+        <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
+          <div className="alert alert-danger text-center">
+            Tidak bisa mengisi kinerja harian karena belum melakukan absensi
+            masuk.
+          </div>
+        </div>
       )}
     </div>
   );
@@ -229,6 +241,5 @@ const AddPage = ({ handleBackClick }) => {
 AddPage.propTypes = {
   handleBackClick: PropTypes.func.isRequired,
 };
-
 
 export default AddPage;

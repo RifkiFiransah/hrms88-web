@@ -50,7 +50,7 @@ const PulangPage = ({ handleBackClick }) => {
             userLng,
             kantorLat,
             kantorLng
-          ) <= 10
+          ) <= 60
         );
       },
       (err) => Swal.fire("Error", err.message, "error")
@@ -303,6 +303,7 @@ const PulangPage = ({ handleBackClick }) => {
       fetchAbsensiHariIni();
       fetchKinerjaHariIni();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
 
   const isWithinAbsenRange = (jamString, beforeHours, afterHours) => {

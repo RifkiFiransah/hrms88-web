@@ -52,6 +52,7 @@ const DetailPage = ({ detailData, handleBackClick }) => {
 
       if (response.status === 200) {
         setData(response.data);
+        console.log("Detail Gaji Karyawan: ", response.data);
       } else {
         Swal.fire({
           icon: "error",
