@@ -38,7 +38,7 @@ export default function DashboardPage() {
 
   const handleBackClick = () => {
     setCurrentView("index");
-    fetchDepartemen();
+    // fetchDepartemen();
   };
 
   // Fetch data jadwal
@@ -125,51 +125,51 @@ export default function DashboardPage() {
   };
 
   // Fetch data pengumuman
-  const fetchPengumuman = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
+  // const fetchPengumuman = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
 
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memuat pengumuman",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       Swal.fire({
+  //         title: "Mohon tunggu...",
+  //         text: "Sedang memuat pengumuman",
+  //         allowOutsideClick: false,
+  //         didOpen: () => {
+  //           Swal.showLoading();
+  //         },
+  //       });
+  //     }, 1000);
 
-      const response = await axios.get(
-        `${API_BASE_URL}/pengumuman/get6latest`,
-        { headers: { Authorization: token } }
-      );
+  //     const response = await axios.get(
+  //       `${API_BASE_URL}/pengumuman/get6latest`,
+  //       { headers: { Authorization: token } }
+  //     );
 
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      setDataPengumuman(response.data);
-      console.log(response.data);
-    } catch (error) {
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat memuat pengumuman",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     setDataPengumuman(response.data);
+  //     console.log(response.data);
+  //   } catch (error) {
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat memuat pengumuman",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   }
+  // };
 
   // Ambil jadwal saat login
   useEffect(() => {
     if (token && id_karyawan) {
       fetchJadwalHariIni();
       fetchAbsensiHariIni();
-      fetchPengumuman();
+      // fetchPengumuman();
     }
   }, [token, id_karyawan]);
 
@@ -318,7 +318,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="col-sm-2 text-center">
-                    <div className="card-body pb-0 px-0 px-md-4">
+                    {/* <div className="card-body pb-0 px-0 px-md-4">
                       <img
                         aria-label="dsahboard icon image"
                         src="/assets/img/illustrations/joni5.png"
@@ -327,13 +327,13 @@ export default function DashboardPage() {
                         data-app-dark-img="illustrations/joni5.png"
                         data-app-light-img="illustrations/joni5.png"
                       />
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          <div className="row d-block d-md-block">
+          {/* <div className="row d-block d-md-block">
             <div className="col-12 col-md-12 col-lg-12">
               <div className="card">
                 <div className="card-body">
@@ -439,7 +439,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="d-block d-sm-none mt-4">
             <div className="col-12">
               <div className="card">
