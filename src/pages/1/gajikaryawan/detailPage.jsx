@@ -12,6 +12,7 @@ const DetailPage = ({ detailData, handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const [data, setData] = useState([]);
+  const [dataAbsensi, setDataAbsensi] = useState(null);
 
   const getNamaBulan = (bulan) => {
     const namaBulan = [
@@ -73,12 +74,154 @@ const DetailPage = ({ detailData, handleBackClick }) => {
     }
   };
 
+  const fetchAbsensiKaryawan = async (id_karyawan, bulan, tahun) => {
+    if (!id_karyawan || !bulan || !tahun) return;
+    try {
+      // Ubah endpoint sesuai dengan API yang tersedia
+      // Coba gunakan endpoint yang sama dengan templatePage.jsx
+      const response = await axios.get(
+        `${API_BASE_URL}/absensi-periode-riwayat/${bulan}/${tahun}`,
+        { headers: { Authorization: token } }
+      );
+
+      // Filter data absensi berdasarkan id_karyawan dari response
+      const absensiKaryawan = response.data.data.find(
+        (item) => item.id_karyawan === id_karyawan
+      );
+
+      if (absensiKaryawan && absensiKaryawan.histori_absensi) {
+        // Hitung rekapan sesuai
+        const countStatus = {
+          "TEPAT WAKTU": 0,
+          TELAT: 0,
+          ALFA: 0,
+          LIBUR: 0,
+          CUTI: 0,
+          IZIN: 0,
+        };
+
+        let totalJamTelat = 0;
+        let totalJamLembur = 0;
+
+        absensiKaryawan.histori_absensi.forEach((absensi) => {
+          if (countStatus[absensi.status_masuk] !== undefined) {
+            countStatus[absensi.status_masuk]++;
+          }
+
+          // Hitung Jam Telat
+          if (
+            absensi.status_masuk === "TELAT" &&
+            absensi.absensi_jam_masuk &&
+            absensi.jadwal_jam_masuk
+          ) {
+            let absensiMasuk = parseInt(
+              absensi.absensi_jam_masuk.split(":")[0],
+              10
+            );
+            let jadwalMasuk = parseInt(
+              absensi.jadwal_jam_masuk.split(":")[0],
+              10
+            );
+
+            if (jadwalMasuk === 0) jadwalMasuk = 24;
+
+            const selisihJam = absensiMasuk - jadwalMasuk;
+            if (selisihJam > 0) {
+              totalJamTelat += selisihJam;
+            }
+          }
+
+          // Hitung Jam Lembur
+          if (
+            absensi.status_pulang === "LEMBUR" &&
+            absensi.absensi_jam_pulang &&
+            absensi.jadwal_jam_pulang
+          ) {
+            let absensiPulang = parseInt(
+              absensi.absensi_jam_pulang.split(":")[0],
+              10
+            );
+            let jadwalPulang = parseInt(
+              absensi.jadwal_jam_pulang.split(":")[0],
+              10
+            );
+            let jadwalMasuk = parseInt(
+              absensi.jadwal_jam_masuk.split(":")[0],
+              10
+            );
+
+            if (jadwalPulang < jadwalMasuk) jadwalPulang += 24;
+            if (absensiPulang < jadwalMasuk) absensiPulang += 24;
+
+            const selisihJam = absensiPulang - jadwalPulang;
+            if (selisihJam > 0) {
+              totalJamLembur += selisihJam;
+            }
+          }
+        });
+
+        setDataAbsensi({
+          tepat_waktu: countStatus["TEPAT WAKTU"],
+          telat: countStatus["TELAT"],
+          alfa: countStatus["ALFA"],
+          libur: countStatus["LIBUR"],
+          cuti: countStatus["CUTI"],
+          izin: countStatus["IZIN"],
+          total_jam_telat: totalJamTelat,
+          total_jam_lembur: totalJamLembur,
+        });
+
+        console.log("Data Absensi:", {
+          tepat_waktu: countStatus["TEPAT WAKTU"],
+          telat: countStatus["TELAT"],
+          alfa: countStatus["ALFA"],
+          libur: countStatus["LIBUR"],
+          cuti: countStatus["CUTI"],
+          izin: countStatus["IZIN"],
+          total_jam_telat: totalJamTelat,
+          total_jam_lembur: totalJamLembur,
+        });
+      } else {
+        console.warn("Data absensi karyawan tidak ditemukan");
+        setDataAbsensi(null);
+      }
+
+      Swal.close();
+    } catch (error) {
+      Swal.close();
+      console.error("Error fetching absensi karyawan:", error);
+      console.error(
+        "Endpoint yang dicoba:",
+        `${API_BASE_URL}/absensi-periode-riwayat/${bulan}/${tahun}`
+      );
+
+      // Set default data absensi agar tidak stuck di loading
+      setDataAbsensi({
+        tepat_waktu: 0,
+        telat: 0,
+        alfa: 0,
+        libur: 0,
+        cuti: 0,
+        izin: 0,
+        total_jam_telat: 0,
+        total_jam_lembur: 0,
+      });
+    }
+  };
+
   useEffect(() => {
     if (token && id_gaji) {
       fetchDetailGaji(id_gaji);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_gaji]);
+
+  useEffect(() => {
+    if (data.id_karyawan && data.bulan_gaji && data.tahun_gaji) {
+      fetchAbsensiKaryawan(data.id_karyawan, data.bulan_gaji, data.tahun_gaji);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.id_karyawan, data.bulan_gaji, data.tahun_gaji]);
 
   const handleDownloadSlip = async () => {
     let loadingTimeout;
@@ -482,6 +625,68 @@ const DetailPage = ({ detailData, handleBackClick }) => {
         <button className="btn btn-primary w-100" onClick={handleDownloadSlip}>
           DOWNLOAD SLIP GAJI
         </button>
+      </div>
+
+      {/* TABEL REKAPAN ABSENSI */}
+      <div className="col-lg-12 mt-5">
+        <div className="mb-3">
+          <div className="divider text-start fw-bold">
+            <div className="divider-text">
+              <span className="menu-header-text fs-6">
+                Rekapan Absensi Karyawan
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="col-lg-12">
+        {dataAbsensi ? (
+          <div className="table-responsive">
+            <table className="table table-bordered table-striped table-hover">
+              <thead className="table-dark">
+                <tr>
+                  <th className="text-center text-white bg-info">Tepat Waktu</th>
+                  <th className="text-center text-white bg-warning">Telat</th>
+                  <th className="text-center text-white bg-danger">Alfa</th>
+                  <th className="text-center text-white bg-secondary">Libur</th>
+                  <th className="text-center text-white bg-success">Cuti</th>
+                  <th className="text-center text-white bg-primary">Izin</th>
+                  <th className="text-center text-white bg-info">Jam Telat</th>
+                  <th className="text-center text-white bg-success">
+                    Jam Lembur
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="text-center bg-light">
+                    <strong>{dataAbsensi.tepat_waktu}</strong>
+                  </td>
+                  <td className="text-center bg-light">{dataAbsensi.telat}</td>
+                  <td className="text-center bg-light">{dataAbsensi.alfa}</td>
+                  <td className="text-center bg-light">{dataAbsensi.libur}</td>
+                  <td className="text-center bg-light">
+                    <span className="badge bg-success">{dataAbsensi.cuti}</span>
+                  </td>
+                  <td className="text-center bg-light">
+                    <span className="badge bg-primary">{dataAbsensi.izin}</span>
+                  </td>
+                  <td className="text-center bg-light">
+                    <strong>{dataAbsensi.total_jam_telat} jam</strong>
+                  </td>
+                  <td className="text-center bg-light">
+                    <strong>{dataAbsensi.total_jam_lembur} jam</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="alert alert-info text-center">
+            Memuat data absensi...
+          </div>
+        )}
       </div>
     </div>
   );

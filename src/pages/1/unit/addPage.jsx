@@ -8,6 +8,7 @@ const AddPage = ({ handleBackClick }) => {
   const token = localStorage.getItem("token");
   const id_user = localStorage.getItem("id_user");
   const [optionsGudang, setOptionsGudang] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionGudang, setSelectedOptionGudang] =
     useState(null);
   const [formData, setFormData] = useState({
@@ -36,7 +37,7 @@ const AddPage = ({ handleBackClick }) => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.gudang.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -57,6 +58,7 @@ const AddPage = ({ handleBackClick }) => {
 
   useEffect(() => {
     fetchGudang();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const handleChange = (e) => {
@@ -94,7 +96,7 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.post(`${API_BASE_URL}/unit`, payload, {
+      await axios.post(`${API_BASE_URL}/unit`, payload, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);

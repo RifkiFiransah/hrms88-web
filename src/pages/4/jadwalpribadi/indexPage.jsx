@@ -54,10 +54,16 @@ const IndexPage = () => {
     }
   };
 
+  const handlePageChange = (item) => {
+    // Logic untuk navigasi ke halaman detail atau edit
+    console.log("Navigasi ke halaman detail/edit untuk item:", item);
+  };
+
   useEffect(() => {
     if (token) {
       fetchDetailJadwal(id_karyawan);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   return (

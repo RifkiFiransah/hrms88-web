@@ -74,6 +74,9 @@ const TemplatePage = ({ handleBackClick }) => {
   const [selectedTahun, setSelectedTahun] = useState(currentYear);
   const [selectedBulan, setSelectedBulan] = useState(currentMonth);
 
+  const [dataGaji, setDataGaji] = useState([]);
+  const [dataAbsensi, setDataAbsensi] = useState([]);
+
   // eslint-disable-next-line no-unused-vars
   const dataKomponenGajiTemplate = {
     gaji_pokok: 3000000,
@@ -89,7 +92,6 @@ const TemplatePage = ({ handleBackClick }) => {
     nama_unit: "",
     nama_gudang: "",
   };
-  const [dataGaji, setDataGaji] = useState([]);
 
   const handleReset = () => {
     // setDataGaji([]);
@@ -110,6 +112,9 @@ const TemplatePage = ({ handleBackClick }) => {
 
       const data = response.data.data;
       console.log("Data Absensi:", data);
+
+      // simpan data absensi dalam object untuk referensi nanti
+      let absensiMap = {};
 
       // 1. Buat array baru untuk menyimpan semua hasil gaji
       const hasilGajiPerKaryawan = data.map((karyawan) => {
@@ -147,14 +152,11 @@ const TemplatePage = ({ handleBackClick }) => {
             h.absensi_jam_masuk &&
             h.jadwal_jam_masuk
           ) {
-            // Ambil jam integer saja
             let absensiMasuk = parseInt(h.absensi_jam_masuk.split(":")[0], 10);
             let jadwalMasuk = parseInt(h.jadwal_jam_masuk.split(":")[0], 10);
 
-            // Cek jika jam masuk jadwal adalah 00 (shift malam), tambahkan 24 jam untuk perhitungan yang benar
             if (jadwalMasuk === 0) jadwalMasuk = 24;
 
-            // Hitung selisih jam. Asumsi jadwal Masuk lebih kecil dari Absensi Masuk
             const selisihJam = absensiMasuk - jadwalMasuk;
 
             if (selisihJam > 0) {
@@ -163,13 +165,11 @@ const TemplatePage = ({ handleBackClick }) => {
           }
 
           // 3. Hitung Jam Lembur (akumulasi)
-          // Gunakan h.status_pulang (misalnya 'LEMBUR') sebagai pemicu
           if (
             h.status_pulang === "LEMBUR" &&
             h.absensi_jam_pulang &&
             h.jadwal_jam_pulang
           ) {
-            // Ambil jam integer saja
             let absensiPulang = parseInt(
               h.absensi_jam_pulang.split(":")[0],
               10
@@ -177,35 +177,34 @@ const TemplatePage = ({ handleBackClick }) => {
             let jadwalPulang = parseInt(h.jadwal_jam_pulang.split(":")[0], 10);
             let jadwalMasuk = parseInt(h.jadwal_jam_masuk.split(":")[0], 10);
 
-            // Kasus shift malam (pulang 00:00 atau 08:00)
-            // Jika pulang jam 00, kita bisa anggap 24 jam untuk selisih yang benar
             if (jadwalPulang < jadwalMasuk) jadwalPulang += 24;
             if (absensiPulang < jadwalMasuk) absensiPulang += 24;
 
-            // Hitung selisih jam. Asumsi absensi Pulang lebih besar dari jadwal Pulang
             const selisihJam = absensiPulang - jadwalPulang;
 
             if (selisihJam > 0) {
               totalJamLembur += selisihJam;
             }
           }
-
-          // Hitung Cuti
-          if (h.status_masuk === "CUTI") {
-            countStatus["CUTI"]++;
-          }
-
-          // Hitung Izin
-          if (h.status_masuk === "IZIN") {
-            countStatus["IZIN"]++;
-          }
         }); // END histori_absensi.forEach
+
+        // simpan data absensi per karyawan
+        absensiMap[karyawan.id_karyawan] = {
+          tepat_waktu: countStatus["TEPAT WAKTU"],
+          telat: countStatus["TELAT"],
+          cuti: countStatus["CUTI"],
+          izin: countStatus["IZIN"],
+          alfa: countStatus["ALFA"],
+          libur: countStatus["LIBUR"],
+          total_jam_telat: totalJamTelat,
+          total_jam_lembur: totalJamLembur,
+        };
 
         // HITUNG BONUS
         if (countStatus["TEPAT WAKTU"] > 27) {
           gajiKaryawan.bonus = 100000;
         } else {
-          gajiKaryawan.bonus = 0; // Setel ke 0 jika tidak memenuhi syarat
+          gajiKaryawan.bonus = 0;
         }
 
         let potonganPerJam = 10000;
@@ -213,41 +212,35 @@ const TemplatePage = ({ handleBackClick }) => {
 
         let totalPotonganTelat = totalJamTelat * potonganPerJam;
 
-        // Batasi total potongan telat
         gajiKaryawan.telat = Math.min(totalPotonganTelat, potonganMaksimal);
 
         // HITUNG LEMBUR
         let tunjanganPerJam = 10000;
         gajiKaryawan.lembur = totalJamLembur * tunjanganPerJam;
 
-        // HITUNG CUTI
-        // Misalnya cuti 1 hari = potongan 75000
-        if(countStatus["CUTI"] > 0) {
-          let potonganCuti = 75000;
-          gajiKaryawan.cuti = countStatus["CUTI"] * potonganCuti;
-          // gajiKaryawan.gaji_pokok -= countStatus["CUTI"] * potonganCuti;
-        }
-        // HITUNG IZIN
-        // Misalnya izin 1 hari = potongan 50000
-        if(countStatus["IZIN"] > 0) {
-          let potonganIzin = 50000;
-          gajiKaryawan.izin = countStatus["IZIN"] * potonganIzin;
-          // gajiKaryawan.gaji_pokok -= countStatus["IZIN"] * potonganIzin;
-        }
+        // HITUNG CUTI - Gunakan countStatus yang sudah dihitung di atas
+        gajiKaryawan.cuti = countStatus["CUTI"] * 75000;
+
+        // HITUNG IZIN - Gunakan countStatus yang sudah dihitung di atas
+        gajiKaryawan.izin = countStatus["IZIN"] * 50000;
 
         // Anda bisa tambahkan perhitungan total gaji di sini
         gajiKaryawan.total_gaji =
           gajiKaryawan.gaji_pokok +
           gajiKaryawan.bonus +
           gajiKaryawan.lembur -
-          gajiKaryawan.telat - gajiKaryawan.cuti - gajiKaryawan.izin;
+          gajiKaryawan.telat -
+          gajiKaryawan.cuti -
+          gajiKaryawan.izin;
 
-        return gajiKaryawan; // Mengembalikan objek gaji yang sudah dihitung
+        return gajiKaryawan;
       }); // END data.map
 
       // 3. SET STATE HANYA SEKALI dengan array baru
       setDataGaji(hasilGajiPerKaryawan);
+      setDataAbsensi(absensiMap);
       console.log("Hasil Gaji Akhir:", hasilGajiPerKaryawan);
+      console.log("Data Absensi Map:", absensiMap);
     } catch (error) {
       console.error("Error fetching data:", error);
       Swal.fire({
@@ -791,17 +784,6 @@ const TemplatePage = ({ handleBackClick }) => {
             untuk kembali ke menu Penggajian Karyawan.
           </div>
         </div>
-        {/* <div className="col-md-3 col-sm-12 mb-3">
-          <label htmlFor="" className="form-label">
-            FILTER
-          </label>
-          <button
-            className="btn btn-primary w-100"
-            onClick={() => setShowFilters((prev) => !prev)}
-          >
-            {showFilters ? "SEMBUNYIKAN FILTER" : "TAMPILKAN FILTER"}
-          </button>
-        </div> */}
 
         {/* {showFilters && ( */}
         <>
@@ -870,119 +852,9 @@ const TemplatePage = ({ handleBackClick }) => {
                   </button>
                 </div>
               )}
-              {/* <div className="col-md-3 col-sm-12 mb-3">
-                  <label htmlFor="" className="form-label">
-                    Proses
-                  </label>
-                  <button
-                    className="btn btn-success w-100"
-                    onClick={handleDownload}
-                  >
-                    DOWNLOAD TEMPLATE
-                  </button>
-                </div> */}
             </div>
           </div>
 
-          {/* {showGenerate && (
-            <div className="col-lg-12 mb-3">
-              <div className="row">
-                <div className="col-md-2 mb-3">
-                  <label htmlFor="gaji_pokok" className="form-label">
-                    Gaji Pokok
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={
-                      dataGaji.length > 0
-                        ? dataGaji[0].gaji_pokok.toLocaleString("id-ID")
-                        : "0" // Nilai default saat array kosong
-                    }
-                    id="gaji_pokok"
-                    placeholder="Gaji Pokok"
-                    readOnly
-                  />
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label htmlFor="bonus" className="form-label">
-                    Bonus
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={
-                      dataGaji.length > 0
-                        ? dataGaji[0].bonus.toLocaleString("id-ID")
-                        : "0" // Nilai default saat array kosong
-                    }
-                    id="bonus"
-                    placeholder="Bonus"
-                    readOnly
-                  />
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label htmlFor="telat" className="form-label">
-                    Potongan Telat
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={
-                      dataGaji.length > 0
-                        ? dataGaji[0].telat.toLocaleString("id-ID")
-                        : "0" // Nilai default saat array kosong
-                    }
-                    id="telat"
-                    placeholder="Potongan Telat"
-                    readOnly
-                  />
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label htmlFor="lembur" className="form-label">
-                    Tunjangan Lembur
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={
-                      dataGaji.length > 0
-                        ? dataGaji[0].lembur.toLocaleString("id-ID")
-                        : "0" // Nilai default saat array kosong
-                    }
-                    id="lembur"
-                    placeholder="Tunjangan Lembur"
-                    readOnly
-                  />
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label htmlFor="total_gaji" className="form-label">
-                    Total Gaji
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={
-                      dataGaji.length > 0
-                        ? dataGaji[0].total_gaji.toLocaleString("id-ID")
-                        : "0" // Nilai default saat array kosong
-                    }
-                    id="total_gaji"
-                    placeholder="Total Gaji"
-                    readOnly
-                  />
-                </div>
-                <div className="col-md-2 mb-3 d-flex align-items-end">
-                  <button
-                    className="btn btn-primary w-100"
-                    onClick={handleSave}
-                  >
-                    SIMPAN DATA GAJI
-                  </button>
-                </div>
-              </div>
-            </div>
-          )} */}
           {showGenerate && (
             <div className="col-lg-12">
               <h4 className="mb-3">Rekapitulasi Gaji Karyawan</h4>
@@ -992,7 +864,7 @@ const TemplatePage = ({ handleBackClick }) => {
                 <button
                   className="btn btn-primary ms-3"
                   onClick={handleSave}
-                  disabled={dataGaji.length === 0} // Nonaktifkan jika data kosong
+                  disabled={dataGaji.length === 0}
                 >
                   <i className="fas fa-save me-2"></i> SIMPAN DATA GAJI (
                   {dataGaji.length} Karyawan)
@@ -1000,39 +872,96 @@ const TemplatePage = ({ handleBackClick }) => {
                 <button
                   className="btn btn-success ms-3"
                   onClick={handleDownload}
-                  disabled={dataGaji.length === 0} // Nonaktifkan jika data kosong
+                  disabled={dataGaji.length === 0}
                 >
                   <i className="fas fa-save me-2"></i> DOWNLOAD FILE EXCEL
-                  {/* ({dataGaji.length} Karyawan) */}
                 </button>
               </div>
 
               {dataGaji.length > 0 ? (
                 <div className="table-responsive">
-                  <table className="table table-bordered table-striped table-hover">
-                    <thead className="table-dark">
-                      <tr>
-                        <th className="text-white text-center">#</th>
-                        <th className="text-white">Nama Karyawan</th>
-                        <th className="text-end text-white">Gaji Pokok</th>
-                        <th className="text-end text-white">Bonus</th>
-                        <th className="text-end text-white">Potongan Cuti</th>
-                        <th className="text-end text-white">Potongan Izin</th>
-                        <th className="text-end text-white">Potongan Telat</th>
-                        <th className="text-end text-white">
-                          Tunjangan Lembur
-                        </th>
-                        <th className="text-end text-white">
-                          Total Gaji Diterima
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {/* LOOPING DATA GAJI */}
-                      {dataGaji.map((gaji, index) => (
+                <table className="table table-bordered table-striped table-hover">
+                  <thead className="table-dark">
+                    <tr>
+                      <th className="text-white text-center">#</th>
+                      <th className="text-white">Nama Karyawan</th>
+                      {/* Kolom Rekapan Absensi */}
+                      <th className="text-center text-white bg-info">
+                        Tepat Waktu
+                      </th>
+                      <th className="text-center text-white bg-warning">
+                        Telat
+                      </th>
+                      <th className="text-center text-white bg-danger">
+                        Alfa
+                      </th>
+                      <th className="text-center text-white bg-secondary">
+                        Libur
+                      </th>
+                      <th className="text-center text-white bg-success">
+                        Cuti
+                      </th>
+                      <th className="text-center text-white bg-primary">
+                        Izin
+                      </th>
+                      <th className="text-center text-white bg-info">
+                        Jam Telat
+                      </th>
+                      <th className="text-center text-white bg-success">
+                        Jam Lembur
+                      </th>
+                      {/* Kolom Gaji */}
+                      <th className="text-end text-white">Gaji Pokok</th>
+                      <th className="text-end text-white">Bonus</th>
+                      <th className="text-end text-white">Potongan Cuti</th>
+                      <th className="text-end text-white">Potongan Izin</th>
+                      <th className="text-end text-white">Potongan Telat</th>
+                      <th className="text-end text-white">
+                        Tunjangan Lembur
+                      </th>
+                      <th className="text-end text-white">
+                        Total Gaji Diterima
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* LOOPING DATA GAJI */}
+                    {dataGaji.map((gaji, index) => {
+                      const absensiDetail = dataAbsensi[gaji.id_karyawan] || {};
+                      return (
                         <tr key={gaji.id_karyawan}>
                           <td className="text-center">{index + 1}</td>
                           <td>{gaji.nama}</td>
+                          {/* Rekapan Absensi */}
+                          <td className="text-center bg-light">
+                            <strong>{absensiDetail.tepat_waktu || 0}</strong>
+                          </td>
+                          <td className="text-center bg-light">
+                            {absensiDetail.telat || 0}
+                          </td>
+                          <td className="text-center bg-light">
+                            {absensiDetail.alfa || 0}
+                          </td>
+                          <td className="text-center bg-light">
+                            {absensiDetail.libur || 0}
+                          </td>
+                          <td className="text-center bg-light">
+                            <span className="badge bg-success">
+                              {absensiDetail.cuti || 0}
+                            </span>
+                          </td>
+                          <td className="text-center bg-light">
+                            <span className="badge bg-primary">
+                              {absensiDetail.izin || 0}
+                            </span>
+                          </td>
+                          <td className="text-center bg-light">
+                            <strong>{absensiDetail.total_jam_telat || 0} jam</strong>
+                          </td>
+                          <td className="text-center bg-light">
+                            <strong>{absensiDetail.total_jam_lembur || 0} jam</strong>
+                          </td>
+                          {/* Gaji */}
                           <td className="text-end">
                             {gaji.gaji_pokok.toLocaleString("id-ID")}
                           </td>
@@ -1055,10 +984,74 @@ const TemplatePage = ({ handleBackClick }) => {
                             {gaji.total_gaji.toLocaleString("id-ID")}
                           </td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      );
+                    })}
+                    <tr>
+                      <td colSpan="10" rowSpan="2" className="text-center fw-bold">
+                        <strong>GRAND TOTAL</strong>
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL GAJI POKOK
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL BONUS
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL GAJI CUTI
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL GAJI IZIN
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL GAJI TELAT
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL GAJI LEMBUR
+                      </td>
+                      <td colSpan="" className="text-center fw-bold">
+                        TOTAL GAJI BERSIH
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.gaji_pokok, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.bonus, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.cuti, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.izin, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.telat, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.lembur, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {dataGaji
+                          .reduce((sum, gaji) => sum + gaji.total_gaji, 0)
+                          .toLocaleString("id-ID")}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
               ) : (
                 <div className="alert alert-info text-center">
                   Data gaji siap di-generate.

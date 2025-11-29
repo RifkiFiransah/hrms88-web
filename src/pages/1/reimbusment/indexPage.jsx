@@ -4,6 +4,7 @@ import DetailPage from "./detailPage";
 import axios from "axios";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import DataTable from "react-data-table-component";
 
 const optionStatusReimbusment = [
   { value: "MENUNGGU APPROVAL", label: "MENUNGGU APPROVAL" },
@@ -123,6 +124,72 @@ const IndexPage = () => {
     setFilters(tempFilters);
   };
 
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Tanggal",
+      selector: (row) => new Date(row.tanggal).toLocaleDateString("id-ID"),
+      sortable: true,
+      width: "120px",
+    },
+    {
+      name: "Kegiatan",
+      selector: (row) => row.kegiatan,
+      sortable: true,
+      width: "200px",
+    },
+    {
+      name: "Nominal",
+      selector: (row) => `Rp ${Number(row.nominal || 0).toLocaleString("id-ID")}`,
+      sortable: true,
+      width: "150px",
+    },
+    {
+      name: "Status",
+      selector: (row) => row.status_reimbusment,
+      sortable: true,
+      width: "150px",
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
+  };
+
   return (
     <div>
       {currentView === "index" && (
@@ -222,42 +289,29 @@ const IndexPage = () => {
               </>
             )}
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr
-                      onClick={() => handlePageChange()}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <th style={{ width: "5px" }}>No</th>
-                      <th style={{ width: "20px" }}>Tanggal</th>
-                      <th style={{ width: "20px" }}>Reimbusment</th>
-                      <th style={{ width: "20px" }}>Nominal</th>
-                      <th>Keterangan</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_cuti_izin || index}
-                        onClick={() => handlePageChange(item)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <td>
-                          <span>{index + 1}</span>
-                        </td>
-                        <td>
-                          {new Date(item.tanggal).toLocaleDateString("id-ID")}
-                        </td>
-                        <td>{item.kegiatan}</td>
-                        <td>{`Rp ${Number(item.nominal || 0).toLocaleString(
-                          "id-ID"
-                        )}`}</td>
-                        <td>{item.status_reimbusment}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-wallet fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data reimbusment
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

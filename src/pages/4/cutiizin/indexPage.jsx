@@ -19,26 +19,25 @@ const optionStatusCutiIzin = [
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  const id_karyawan_local = localStorage.getItem("id_karyawan");
+  // eslint-disable-next-line no-unused-vars
+  const id_karyawan = [id_karyawan_local];
+  const [data, setData] = useState([]);
+  const [detailId, setDetailId] = useState(null);
+  const [currentView, setCurrentView] = useState("index");
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedOptionJenisCutiIzin, setSelectedOptionJenisCutiIzin] =
-    useState(null);
-  const [selectedOptionStatusCutiIzin, setSelectedOptionStatusCutiIzin] =
-    useState(null);
-  const id_karyawan_local = localStorage.getItem("id_karyawan") || "";
-
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionJenisCutiIzin, setSelectedOptionJenisCutiIzin] = useState(null);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionStatusCutiIzin, setSelectedOptionStatusCutiIzin] = useState(null);
   const [filters, setFilters] = useState({
     jenis: [],
     status: [],
-    id_karyawan: id_karyawan_local ? [id_karyawan_local] : [],
+    id_karyawan: id_karyawan,
   });
-
   const [tempFilters, setTempFilters] = useState({
     ...filters,
   });
-
-  const [data, setData] = useState([]);
-  const [currentView, setCurrentView] = useState("index");
-  const [detailId, setDetailId] = useState(null);
 
   const fetchCutiIzin = async ({
     jenis = [],
@@ -93,23 +92,24 @@ const IndexPage = () => {
     }
   };
 
-  // Fetch data pertama kali saat token atau id_karyawan_local berubah
   useEffect(() => {
-    if (token && id_karyawan_local) {
-      fetchCutiIzin({
-        jenis: [],
-        status: [],
-        id_karyawan: [id_karyawan_local],
-      });
-    }
-  }, [token, id_karyawan_local]);
+    fetchCutiIzin({
+      jenis: [],
+      status: [],
+      id_karyawan: id_karyawan,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
-  // Fetch data kalau filters berubah
   useEffect(() => {
-    if (token) {
-      fetchCutiIzin(filters);
-    }
-  }, [filters, token]);
+    const payload = {
+      jenis: filters.jenis || [],
+      status: filters.status || [],
+      id_karyawan: filters.id_karyawan || [],
+    };
+    fetchCutiIzin(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
 
   const handleAddClick = () => setCurrentView("add");
 
@@ -123,17 +123,7 @@ const IndexPage = () => {
     fetchCutiIzin({
       jenis: [],
       status: [],
-      id_karyawan: id_karyawan_local ? [id_karyawan_local] : [],
-    });
-    setFilters({
-      jenis: [],
-      status: [],
-      id_karyawan: id_karyawan_local ? [id_karyawan_local] : [],
-    });
-    setTempFilters({
-      jenis: [],
-      status: [],
-      id_karyawan: id_karyawan_local ? [id_karyawan_local] : [],
+      id_karyawan: id_karyawan,
     });
   };
 

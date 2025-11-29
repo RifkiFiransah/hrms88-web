@@ -8,11 +8,12 @@ const MasukPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
   const nama_kantor = localStorage.getItem("nama_kantor");
-  const nama_departemen = localStorage.getItem("nama_departemen");
-  const nama_bagian = localStorage.getItem("nama_bagian");
+  const nama_gudang = localStorage.getItem("nama_gudang");
+  const nama_unit = localStorage.getItem("nama_unit");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const [dataJadwal, setDataJadwal] = useState(null);
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
@@ -21,6 +22,7 @@ const MasukPage = ({ handleBackClick }) => {
   const webcamRef = useRef(null);
   const [image, setImage] = useState(null);
   const [userPosition, setUserPosition] = useState({});
+  // eslint-disable-next-line no-unused-vars
   const [distance, setDistance] = useState(null);
   const [canAbsen, setCanAbsen] = useState(false);
   const [address, setAddress] = useState("");
@@ -68,7 +70,7 @@ const MasukPage = ({ handleBackClick }) => {
         );
 
         setDistance(calculatedDistance);
-        setCanAbsen(calculatedDistance <= 10); // 10 meter radius
+        setCanAbsen(calculatedDistance <= 60); // 60 meter radius
       },
       (error) => {
         Swal.fire({
@@ -106,8 +108,8 @@ const MasukPage = ({ handleBackClick }) => {
     const metadata = {
       kategori: "Masuk",
       nama_lengkap,
-      nama_departemen,
-      nama_bagian,
+      nama_gudang,
+      nama_unit,
       nama_kantor,
       tanggal: new Date(),
       jam: new Date().toLocaleTimeString("id-ID"),
@@ -189,7 +191,7 @@ const MasukPage = ({ handleBackClick }) => {
               baseY
             );
             ctx.fillText(
-              `${metadata.nama_departemen} (${metadata.nama_bagian})`,
+              `${metadata.nama_gudang} (${metadata.nama_unit})`,
               10,
               baseY + 20
             );
@@ -451,13 +453,34 @@ const MasukPage = ({ handleBackClick }) => {
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
         {dataAbsensiHariIni ? (
           // ✅ Sudah absen → tampilkan foto
-          <div className="text-center">
-            <img
-              src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_masuk}`}
-              alt="Foto Absen Masuk"
-              className="img-fluid rounded border"
-              style={{ maxWidth: "400px" }}
-            />
+          <div className="">
+            <div className="text-center">
+              <img
+                src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_masuk}`}
+                alt="Foto Absen Masuk"
+                className="img-fluid rounded border"
+                style={{ maxWidth: "800px" }}
+              />
+            </div>
+            {dataAbsensiHariIni.keterangan_masuk && (
+              <div
+                className="text-center m-auto mt-3"
+                style={{ maxWidth: "800px" }}
+              >
+                <div className="mb-2">
+                  <label className="form-label">
+                    Keterangan (wajib diisi):
+                  </label>
+                  <textarea
+                    className="form-control"
+                    rows="2"
+                    value={dataAbsensiHariIni.keterangan_masuk}
+                    // onChange={(e) => setKeterangan(e.target.value)}
+                    readOnly
+                  ></textarea>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           // ✅ Belum absen → kamera & tombol

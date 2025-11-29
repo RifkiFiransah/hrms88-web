@@ -1,4 +1,4 @@
-import { React, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import axios from "axios";
 import MasukPage from "./masukPage";
@@ -8,17 +8,22 @@ import PulangPage from "./pulangPage";
 export default function DashboardPage() {
   // 🔐 Konstanta & konfigurasi awal
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  // eslint-disable-next-line no-unused-vars
   const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const id_role = localStorage.getItem("id_role");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
   const [currentView, setCurrentView] = useState("index");
+  // eslint-disable-next-line no-unused-vars
   const [time, setTime] = useState(new Date());
   const [dataJadwal, setDataJadwal] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [dataPengumuman, setDataPengumuman] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [absensiData, setAbsensiData] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [currentDate, setCurrentDate] = useState(new Date());
   const [countStatus, setCountStatus] = useState({
     telat: 0,
@@ -38,7 +43,7 @@ export default function DashboardPage() {
 
   const handleBackClick = () => {
     setCurrentView("index");
-    fetchDepartemen();
+    // fetchDepartemen();
   };
 
   // Fetch data jadwal
@@ -125,52 +130,52 @@ export default function DashboardPage() {
   };
 
   // Fetch data pengumuman
-  const fetchPengumuman = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
+  // const fetchPengumuman = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
 
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memuat pengumuman",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       Swal.fire({
+  //         title: "Mohon tunggu...",
+  //         text: "Sedang memuat pengumuman",
+  //         allowOutsideClick: false,
+  //         didOpen: () => {
+  //           Swal.showLoading();
+  //         },
+  //       });
+  //     }, 1000);
 
-      const response = await axios.get(
-        `${API_BASE_URL}/pengumuman/get6latest`,
-        { headers: { Authorization: token } }
-      );
+  //     const response = await axios.get(
+  //       `${API_BASE_URL}/pengumuman/get6latest`,
+  //       { headers: { Authorization: token } }
+  //     );
 
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      setDataPengumuman(response.data);
-      console.log(response.data);
-    } catch (error) {
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat memuat pengumuman",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     setDataPengumuman(response.data);
+  //     console.log(response.data);
+  //   } catch (error) {
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat memuat pengumuman",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   }
+  // };
 
   // Ambil jadwal saat login
   useEffect(() => {
     if (token && id_karyawan) {
       fetchJadwalHariIni();
       fetchAbsensiHariIni();
-      fetchPengumuman();
-    }
+      // fetchPengumuman();
+    } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
 
   // Update jam setiap detik
@@ -234,6 +239,7 @@ export default function DashboardPage() {
 
     data.forEach((item) => {
       const status = item.status.toLowerCase();
+      console.log("Status item:", status); // Debugging line
 
       if (status === "telat") {
         hasil.telat++;
@@ -253,6 +259,7 @@ export default function DashboardPage() {
     if (id_karyawan && token) {
       fetchAbsensiBulan(currentDate);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id_karyawan, token, currentDate]);
 
   useEffect(() => {
@@ -318,7 +325,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="col-sm-2 text-center">
-                    <div className="card-body pb-0 px-0 px-md-4">
+                    {/* <div className="card-body pb-0 px-0 px-md-4">
                       <img
                         aria-label="dsahboard icon image"
                         src="/assets/img/illustrations/joni5.png"
@@ -327,13 +334,13 @@ export default function DashboardPage() {
                         data-app-dark-img="illustrations/joni5.png"
                         data-app-light-img="illustrations/joni5.png"
                       />
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          <div className="row d-block d-md-block">
+          {/* <div className="row d-block d-md-block">
             <div className="col-12 col-md-12 col-lg-12">
               <div className="card">
                 <div className="card-body">
@@ -439,7 +446,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="d-block d-sm-none mt-4">
             <div className="col-12">
               <div className="card">
@@ -448,7 +455,7 @@ export default function DashboardPage() {
                     className="overflow-auto"
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(5, 90px)", //
+                      gridTemplateColumns: "repeat(8, 90px)", //
                       gridAutoRows: "auto",
                     }}
                   >
@@ -478,7 +485,7 @@ export default function DashboardPage() {
                         link: "cuti-izin",
                       },
                       {
-                        label: "Laporan Harian",
+                        label: "Laporan",
                         icon: "bx bx-file",
                         color: "text-info",
                         link: "report",
@@ -500,6 +507,42 @@ export default function DashboardPage() {
                         icon: "bx bx-clipboard",
                         color: "text-primary",
                         link: "pengumuman",
+                      },
+                      {
+                        label: "Kantor",
+                        icon: "bx bx-building-house",
+                        color: "text-warning",
+                        link: "kantor",
+                      },
+                      {
+                        label: "Dept",
+                        icon: "fa-solid fa-sitemap",
+                        color: "text-info",
+                        link: "departemen",
+                      },
+                      {
+                        label: "Unit",
+                        icon: "bx bx-cube",
+                        color: "text-danger",
+                        link: "unit",
+                      },
+                      {
+                        label: "Kelola Shift",
+                        icon: "bx bx-alarm",
+                        color: "text-success",
+                        link: "shift",
+                      },
+                      {
+                        label: "Kelola Jadwal",
+                        icon: "bx bx-calendar-check",
+                        color: "text-warning",
+                        link: "data-jadwal",
+                      },
+                      {
+                        label: "Karyawan",
+                        icon: "bx bx-group",
+                        color: "text-info",
+                        link: "karyawan",
                       },
                       {
                         label: "Logout",
@@ -532,8 +575,8 @@ export default function DashboardPage() {
                               localStorage.removeItem("id_user");
                               localStorage.removeItem("kantor_latitude");
                               localStorage.removeItem("kantor_longitude");
-                              localStorage.removeItem("nama_bagian");
-                              localStorage.removeItem("nama_departemen");
+                              localStorage.removeItem("nama_unit");
+                              localStorage.removeItem("nama_gudang");
                               localStorage.removeItem("nama_kantor");
                               localStorage.removeItem("nama_lengkap");
                               window.location.href = "/login";

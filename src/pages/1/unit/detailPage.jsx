@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Swal from "sweetalert2";
 import Select from "react-select";
@@ -15,6 +15,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     id_gudang: null,
   });
   const [optionsGudang, setOptionsGudang] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionGudang, setSelectedOptionGudang] =
     useState(null);
 
@@ -55,6 +56,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
 
   useEffect(() => {
     fetchunit(detailId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, detailId]);
 
   const fetchGudang = async () => {
@@ -77,7 +79,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.gudang.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -98,6 +100,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
 
   useEffect(() => {
     fetchGudang();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const handleChange = (e) => {
@@ -132,7 +135,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
             },
           });
         }, 1000);
-        const response = await axios.delete(
+        await axios.delete(
           `${API_BASE_URL}/unit/${detailId}`,
           {
             headers: { Authorization: token },
@@ -195,7 +198,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.put(
+      await axios.put(
         `${API_BASE_URL}/unit/${detailId}`,
         payload,
         {

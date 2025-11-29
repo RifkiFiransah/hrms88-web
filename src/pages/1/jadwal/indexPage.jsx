@@ -5,6 +5,7 @@ import TemplatePage from "./templatePage";
 import axios from "axios";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import DataTable from "react-data-table-component";
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -92,7 +93,7 @@ const IndexPage = () => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.gudang.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -145,7 +146,7 @@ const IndexPage = () => {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
-      const options = response.data.map((data) => ({
+      const options = response.data.unit.map((data) => ({
         value: data.id_unit,
         label: data.nama_unit,
       }));
@@ -196,7 +197,7 @@ const IndexPage = () => {
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       // map response data ke format React Select
-      const options = response.data.map((karyawan) => ({
+      const options = response.data.karyawan.map((karyawan) => ({
         value: karyawan.id_karyawan,
         label: karyawan.nama,
       }));
@@ -306,6 +307,73 @@ const IndexPage = () => {
     fetchJadwalShift();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
+
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Nama Karyawan",
+      selector: (row) => row.nama,
+      sortable: true,
+    },
+    {
+      name: "Gudang",
+      selector: (row) => row.nama_gudang,
+      sortable: true,
+    },
+    {
+      name: "Unit",
+      selector: (row) => row.nama_unit,
+      sortable: true,
+    },
+    {
+      name: "Status",
+      selector: (row) => row.status,
+      sortable: true,
+    },
+    {
+      name: "Kantor",
+      selector: (row) => row.nama_kantor,
+      sortable: true,
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
+  };
 
   return (
     <div>
@@ -536,43 +604,29 @@ const IndexPage = () => {
               </>
             )}
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr
-                      style={{ cursor: "pointer" }}
-                      onClick={() => handlePageChange()}
-                    >
-                      <th style={{ width: "5px" }}>No</th>
-                      <th>Nama Karyawan</th>
-                      <th>Gudang</th>
-                      <th>Unit</th>
-                      <th>Status Karyawan</th>
-                      <th>Kantor</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_karyawan}
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handlePageChange(item)}
-                      >
-                        <td>{index + 1}</td>
-                        <td>{item.nama}</td>
-                        <td>{item.nama_gudang}</td>
-                        <td>{item.nama_unit}</td>
-                        <td>
-                          {item.status} (
-                          {item.karyawan_sejak})
-                          {/* {item.keterangan_status_karyawan} (
-                          {item.kode_status_karyawan}) */}
-                        </td>
-                        <td>{item.nama_kantor}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-calendar fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data jadwal
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

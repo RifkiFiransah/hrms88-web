@@ -21,6 +21,9 @@ import Role1JadwalPribadi from "../pages/1/jadwalpribadi/indexPage";
 import Role1Reimbusment from "../pages/1/reimbusment/indexPage";
 import Role1Pengumuman from "../pages/1/pengumuman/indexPage";
 import Role1GajiKaryawan from "../pages/1/gajikaryawan/indexPage";
+import Role1AbsensiKaryawan from "../pages/1/riwayatabsensikaryawan/indexPage";
+import Role1JadwalKaryawan from "../pages/1/jadwalKaryawan/indexPage";
+import Role1RekapKaryawan from "../pages/1/rekapKinerjaKaryawan/indexPage";
 
 import Role2Dashboard from "../pages/2/dashboard/DashboardPage";
 import Role2Profile from "../pages/2/profile/indexPage";
@@ -103,6 +106,12 @@ const AppRoutes = () => {
           <Route path="/1/reimbusment" element={<Role1Reimbusment />} />
           <Route path="/1/pengumuman" element={<Role1Pengumuman />} />
           <Route path="/1/gaji-karyawan" element={<Role1GajiKaryawan />} />
+          <Route
+            path="/1/absensi-karyawan"
+            element={<Role1AbsensiKaryawan />}
+          />
+          <Route path="/1/jadwal-karyawan" element={<Role1JadwalKaryawan />} />
+          <Route path="/1/report-karyawan" element={<Role1RekapKaryawan />} />
         </>
       )}
       {id_role == "2"  && (

@@ -34,6 +34,10 @@ const AddPage = ({ handleBackClick }) => {
     id_kantor: null,
     status: null,
     karyawan_sejak: null,
+    provinsi: null,
+    kabupaten_kota: null,
+    kecamatan: null,
+    desa_kelurahan: null,
   });
   const jenis_kelaminOptions = [
     { value: "Laki-laki", label: "Laki-laki" },
@@ -61,6 +65,188 @@ const AddPage = ({ handleBackClick }) => {
   const [optionsKantor, setOptionsKantor] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [selectedOptionKantor, setSelectedOptionKantor] = useState(null);
+
+  const [optionsProvinsi, setOptionsProvinsi] = useState([]);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionProvinsi, setSelectedOptionProvinsi] = useState(null);
+
+  const fetchProvinsi = async () => {
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+      const response = await axios.get(`${API_BASE_URL}/provinsi`, {
+        headers: { Authorization: token },
+      });
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      const options = response.data.provinsi.map((data) => ({
+        value: data.kode_provinsi,
+        label: data.nama_provinsi,
+      }));
+      setOptionsProvinsi(options);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
+
+  const [optionsKabupaten, setOptionsKabupaten] = useState([]);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionKabupaten, setSelectedOptionKabupaten] = useState(null);
+
+  const fetchKabupaten = async (kode_provinsi) => {
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+
+      const response = await axios.get(
+        `${API_BASE_URL}/kabupaten-kota/${kode_provinsi}`,
+        {
+          headers: { Authorization: token },
+        }
+      );
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      const options = response.data.kabupatenKota.map((data) => ({
+        value: data.kode_kabupaten_kota,
+        label: data.nama_kabupaten_kota,
+      }));
+      setOptionsKabupaten(options);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
+
+  const [optionsKecamatan, setOptionsKecamatan] = useState([]);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionKecamatan, setSelectedOptionKecamatan] = useState(null);
+  const fetchKecamatan = async (kode_kabupaten) => {
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+
+      const response = await axios.get(
+        `${API_BASE_URL}/kecamatan/${kode_kabupaten}`,
+        {
+          headers: { Authorization: token },
+        }
+      );
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      const options = response.data.kecamatan.map((data) => ({
+        value: data.kode_kecamatan,
+        label: data.nama_kecamatan,
+      }));
+      setOptionsKecamatan(options);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
+
+  const [optionsDesa, setOptionsDesa] = useState([]);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionDesa, setSelectedOptionDesa] = useState(null);
+  const fetchDesa = async (kode_kecamatan) => {
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+
+      const response = await axios.get(
+        `${API_BASE_URL}/desa-kelurahan/${kode_kecamatan}`,
+        {
+          headers: { Authorization: token },
+        }
+      );
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      const options = response.data.desaKelurahan.map((data) => ({
+        value: data.kode_desa_kelurahan,
+        label: data.nama_desa_kelurahan,
+      }));
+      setOptionsDesa(options);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
 
   const status_options = [
     { value: "Aktif", label: "Aktif" },
@@ -178,7 +364,7 @@ const AddPage = ({ handleBackClick }) => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.gudang.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -227,11 +413,13 @@ const AddPage = ({ handleBackClick }) => {
       // );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.unit.map((data) => ({
         value: data.id_unit,
         label: data.nama_unit,
       }));
       setOptionsUnit(options);
+      console.log(options);
+      
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -266,7 +454,7 @@ const AddPage = ({ handleBackClick }) => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.kantor.map((data) => ({
         value: data.id_kantor,
         label: data.nama_kantor,
       }));
@@ -477,6 +665,7 @@ const AddPage = ({ handleBackClick }) => {
     fetchKantor();
     fetchStatus();
     fetchStatusKaryawan();
+    fetchProvinsi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
@@ -484,8 +673,17 @@ const AddPage = ({ handleBackClick }) => {
     if (selectedOptionGudang) {
       fetchUnit(selectedOptionGudang.value);
     }
+    if (selectedOptionProvinsi) {
+      fetchKabupaten(selectedOptionProvinsi.value);
+    }
+    if (selectedOptionKabupaten) {
+      fetchKecamatan(selectedOptionKabupaten.value);
+    }
+    if (selectedOptionKecamatan) {
+      fetchDesa(selectedOptionKecamatan.value);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedOptionGudang]);
+  }, [selectedOptionGudang, selectedOptionProvinsi, selectedOptionKabupaten, selectedOptionKecamatan]);
 
   return (
     <div className="row">
@@ -593,7 +791,7 @@ const AddPage = ({ handleBackClick }) => {
           Status Pernikahan
         </label>
         <Select
-          id="agama"
+          id="status_pernikahan"
           options={optionsStatusPernikahan}
           value={optionsStatusPernikahan.find(
             (option) => option.value === formData.status_pernikahan
@@ -782,6 +980,125 @@ const AddPage = ({ handleBackClick }) => {
           type="text"
           placeholder="0000000000000"
           value={formData.no_hp || ""}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="provinsi" className="form-label">
+          Provinsi
+        </label>
+        <Select
+          id="provinsi"
+          options={optionsProvinsi}
+          value={optionsProvinsi.find(
+            (option) => option.value === formData.provinsi
+          )}
+          onChange={(selected) => {
+            setSelectedOptionProvinsi(selected);
+            setFormData((prev) => ({
+              ...prev,
+              provinsi: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Provinsi"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="kabupaten_kota" className="form-label">
+          Kabupaten/Kota
+        </label>
+        <Select
+          id="kabupaten_kota"
+          options={optionsKabupaten}
+          value={optionsKabupaten.find(
+            (option) => option.value === formData.kabupaten_kota
+          )}
+          onChange={(selected) => {
+            setSelectedOptionKabupaten(selected);
+            setFormData((prev) => ({
+              ...prev,
+              kabupaten_kota: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Kabupaten/Kota"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="kecamatan" className="form-label">
+          Kecamatan
+        </label>
+        <Select
+          id="kecamatan"
+          options={optionsKecamatan}
+          value={optionsKecamatan.find(
+            (option) => option.value === formData.kecamatan
+          )}
+          onChange={(selected) => {
+            setSelectedOptionKecamatan(selected);
+            setFormData((prev) => ({
+              ...prev,
+              kecamatan: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Kecamatan"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="desa_kelurahan" className="form-label">
+          Desa/Kelurahan
+        </label>
+        <Select
+          id="desa_kelurahan"
+          options={optionsDesa}
+          value={optionsDesa.find(
+            (option) => option.value === formData.desa_kelurahan
+          )}
+          onChange={(selected) => {
+            setSelectedOptionDesa(selected);
+            setFormData((prev) => ({
+              ...prev,
+              desa_kelurahan: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Desa/Kelurahan"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="dusun" className="form-label">
+          Dusun
+        </label>
+        <input
+          id="dusun"
+          type="text"
+          className="form-control"
+          placeholder="Dusun Desa/Kelurahan"
+          value={formData.dusun || ""}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="rw" className="form-label">
+          RW
+        </label>
+        <input
+          id="rw"
+          type="text"
+          className="form-control"
+          placeholder="RW Desa/Kelurahan"
+          value={formData.rw || ""}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="rt" className="form-label">
+          RT
+        </label>
+        <input
+          id="rt"
+          type="text"
+          className="form-control"
+          placeholder="RT Desa/Kelurahan"
+          value={formData.rt || ""}
           onChange={handleChange}
         />
       </div>

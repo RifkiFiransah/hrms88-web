@@ -7,10 +7,36 @@ import Swal from "sweetalert2";
 const AddPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
-  const id_user = localStorage.getItem("id_user");
+  // const id_user = localStorage.getItem("id_user");
+
+  const [optionsKantor, setOptionsKantor] = useState([]);
+  const [selectedKantor, setSelectedKantor] = useState(null);
+
+  const fetchKantor = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/kantor`, {
+        headers: { Authorization: token },
+      });
+      const kantorData = response.data;
+      const options = kantorData.map((kantor) => ({
+        value: kantor.id_kantor,
+        label: kantor.nama_kantor,
+      }));
+      console.log("Kantor :", options);
+      
+      setOptionsKantor(options);
+    } catch (error) {
+      console.error("Error fetching kantor data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchKantor();
+  }, []);
 
   const [formData, setFormData] = useState({
     nama_gudang: "",
+    id_kantor: "",
     latitude: "",
     longitude: "",
   });
@@ -33,6 +59,7 @@ const AddPage = ({ handleBackClick }) => {
     }
     const payload = {
       nama_gudang: formData.nama_gudang,
+      id_kantor: formData.id_kantor,
       latitude: formData.latitude,
       longitude: formData.longitude,
     };
@@ -50,7 +77,7 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.post(`${API_BASE_URL}/gudang`, payload, {
+     await axios.post(`${API_BASE_URL}/gudang`, payload, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
@@ -94,6 +121,24 @@ const AddPage = ({ handleBackClick }) => {
           disini
         </button>{" "}
         untuk kembali ke menu utama Gudang.
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="id_gudang" className="form-label">
+          Nama Kantor
+        </label>
+        <Select
+          id="id_kantor"
+          options={optionsKantor}
+          value={selectedKantor}
+          onChange={(selectedOption) => {
+            setSelectedKantor(selectedOption);
+            setFormData((prev) => ({
+              ...prev,
+              id_kantor: selectedOption ? selectedOption.value : "",
+            }));
+          }}
+          placeholder="PILIH KANTOR"
+        />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
         <label htmlFor="nama_gudang" className="form-label">

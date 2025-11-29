@@ -4,6 +4,7 @@ import DetailPage from "./detailPage";
 import axios from "axios";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import DataTable from "react-data-table-component";
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -110,6 +111,60 @@ const IndexPage = () => {
 
   const handleAddClick = () => setCurrentView("add");
 
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Tanggal",
+      selector: (row) => new Date(row.tanggal).toLocaleDateString("id-ID"),
+      sortable: true,
+      width: "120px",
+    },
+    {
+      name: "Kegiatan",
+      selector: (row) => row.kegiatan,
+      sortable: true,
+      grow: 1,
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
+  };
+
   return (
     <div>
       {currentView === "index" && (
@@ -188,31 +243,29 @@ const IndexPage = () => {
             )}
 
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: "5px" }}>No</th>
-                      <th style={{ width: "50px" }}>Tanggal</th>
-                      <th>Kegiatan</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_pengumuman}
-                        onClick={() => handlePageChange(item)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <td>{index + 1}</td>
-                        <td>
-                          {new Date(item.tanggal).toLocaleDateString("id-ID")}
-                        </td>
-                        <td>{item.kegiatan}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-mail-send fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data pengumuman
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

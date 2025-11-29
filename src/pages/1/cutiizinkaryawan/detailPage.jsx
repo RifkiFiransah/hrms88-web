@@ -210,6 +210,94 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     }
   };
 
+  const handleTolak = async () => {
+    if (!formData) {
+      Swal.fire({
+        title: "Peringatan",
+        text: "Data tidak boleh kosong",
+        icon: "warning",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+      return;
+    }
+
+    const form = new FormData();
+    form.append("id_karyawan", formData.id_karyawan);
+    form.append("tanggal_mulai", formData.tanggal_mulai);
+    form.append("tanggal_selesai", formData.tanggal_selesai);
+    form.append("jenis", formData.jenis);
+    form.append("alasan", formData.alasan);
+    form.append("status", "DITOLAK");
+    form.append("created_by", formData.created_by);
+    form.append("updated_by", formData.updated_by);
+    form.append("is_deleted", formData.is_deleted);
+
+    if (formData.disetujui_oleh) {
+      form.append("disetujui_oleh", formData.disetujui_oleh);
+    }
+
+    // lampiran cuma ditambahkan kalau ada file baru
+    if (formData.lampiran_cuti_izin instanceof File) {
+      form.append("lampiran_cuti_izin", formData.lampiran_cuti_izin);
+    }
+
+    let loadingTimeout;
+    let loadingShown = false;
+
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+
+      const response = await axios.put(
+        `${API_BASE_URL}/cuti-izin/${detailId}`,
+        form,
+        {
+          headers: {
+            Authorization: token,
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.log("Response Update Data:", response.data);
+
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+
+      Swal.fire({
+        title: "Berhasil",
+        text: "Data Cuti/Izin berhasil diperbarui",
+        icon: "success",
+        timer: 2000,
+        showConfirmButton: false,
+      }).then(() => {
+        handleBackClick();
+      });
+    } catch (error) {
+      console.error("Error update data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat memperbarui data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
+
   return (
     <>
       <div className="row">
@@ -336,14 +424,24 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           </button>
         </div>
         {formData.status == "MENUNGGU APPROVAL" && (
-          <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-            <label htmlFor="proses" className="form-label">
-              Proses
-            </label>
-            <button className="btn btn-success w-100" onClick={handleSave}>
-              SETUJUI
-            </button>
-          </div>
+          <>
+            <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+              <label htmlFor="proses" className="form-label">
+                Proses
+              </label>
+              <button className="btn btn-success w-100" onClick={handleSave}>
+                SETUJUI
+              </button>
+            </div>
+            <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+              <label htmlFor="proses" className="form-label">
+                Proses
+              </label>
+              <button className="btn btn-danger w-100" onClick={handleTolak}>
+                TOLAK
+              </button>
+            </div>
+          </>
         )}
       </div>
       {showModalLampiran && (

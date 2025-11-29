@@ -4,6 +4,7 @@ import DetailPage from "./detailPage";
 import axios from "axios";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import DataTable from "react-data-table-component";
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -62,7 +63,7 @@ const IndexPage = () => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.kantor.map((data) => ({
         value: data.id_kantor,
         label: data.nama_kantor,
       }));
@@ -101,7 +102,7 @@ const IndexPage = () => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.unit.map((data) => ({
         value: data.id_unit,
         label: data.nama_unit,
       }));
@@ -120,57 +121,6 @@ const IndexPage = () => {
     }
   };
 
-  // const fetchUnit = async () => {
-  //   let loadingTimeout;
-  //   let loadingShown = false;
-
-  //   try {
-  //     loadingTimeout = setTimeout(() => {
-  //       loadingShown = true;
-  //       Swal.fire({
-  //         title: "Mohon tunggu...",
-  //         text: "Sedang memproses data",
-  //         allowOutsideClick: false,
-  //         didOpen: () => {
-  //           Swal.showLoading();
-  //         },
-  //       });
-  //     }, 1000);
-
-  //     // const response = await axios.post(
-  //     //   `${API_BASE_URL}/bagian/by-departemen`,
-  //     //   { id_departemen: id_departemenList }, // dikirim sebagai array di body
-  //     //   {
-  //     //     headers: { Authorization: token },
-  //     //   }
-  //     // );
-  //     const response = await axios.get(`${API_BASE_URL}/unit`, {
-  //       headers: { Authorization: token },
-  //     });
-
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-  //     console.log(response);
-
-  //     const options = response.data.map((data) => ({
-  //       value: data.id_unit,
-  //       label: data.nama_unit,
-  //     }));
-  //     setOptionsUnit(options);
-  //   } catch (error) {
-  //     console.error("Error fetching unit:", error);
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-
-  //     Swal.fire({
-  //       title: "Gagal",
-  //       text: "Terjadi kesalahan saat menampilkan data unit/bagian",
-  //       icon: "error",
-  //       timer: 2000,
-  //       showConfirmButton: false,
-  //     });
-  //   }
-  // };
 
   const fetchKaryawan = async () => {
     let loadingTimeout;
@@ -200,7 +150,7 @@ const IndexPage = () => {
       );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      setData(response.data);
+      setData(response.data.karyawan);
       console.log(tempFilters.id_kantor);
       console.log(tempFilters.id_unit);
       
@@ -241,6 +191,79 @@ const IndexPage = () => {
     fetchKaryawan();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
+
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Nama Karyawan",
+      selector: (row) => row.nama,
+      sortable: true,
+      grow: 1,
+    },
+    {
+      name: "Kantor",
+      selector: (row) => row.nama_kantor,
+      sortable: true,
+    },
+    {
+      name: "Status",
+      selector: (row) => `${row.status} (${row.karyawan_sejak})`,
+      sortable: true,
+    },
+    {
+      name: "Status Karyawan",
+      selector: (row) => {
+        if (row.role == "4") return "Karyawan";
+        else if (row.role == "3") return "Personalia";
+        else if (row.role == "2") return "Manager";
+        else return "IT Support";
+      },
+      sortable: true,
+    },
+    {
+      name: "Gudang",
+      selector: (row) => row.nama_gudang,
+      sortable: true,
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
+  };
 
   return (
     <div>
@@ -345,59 +368,29 @@ const IndexPage = () => {
               </>
             )}
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr
-                      onClick={() => handlePageChange()}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <th style={{ width: "5px" }}>No</th>
-                      <th>Nama Karyawan</th>
-                      <th>Kantor</th>
-                      <th>Status</th>
-                      <th>Status Karyawan</th>
-                      <th>Gudang</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_karyawan}
-                        onClick={() => handlePageChange(item.id_karyawan)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <td>
-                          <span>{index + 1}</span>
-                        </td>
-                        {/* <td>{item.nama}</td>
-                        <td>{item.nama_kantor}</td>
-                        <td>{item.nama_bagian}</td>
-                        <td>
-                          {item.keterangan_status_karyawan} (
-                          {item.kode_status_karyawan})
-                        </td>
-                        <td>{item.nama_kantor}</td> */}
-                        <td>{item.nama}</td>
-                        <td>{item.nama_kantor}</td>
-                        <td>
-                          {item.status} (
-                          {item.karyawan_sejak})
-                        </td>
-                        { item.role == "4" && (
-                          <td>Karyawan</td>
-                        ) || item.role == "3" && (
-                          <td>Personalia</td>
-                        ) || item.role == "2" && (
-                          <td>Manager</td>
-                        ) || (
-                          <td>IT Support</td>
-                        )}
-                        <td>{item.nama_gudang}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-user fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data karyawan
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -51,6 +51,13 @@
         "available": true,
         "link": "/1/jadwal",
         "roles": ["1"]
+      },
+      {
+        "text": "Jadwal Karyawan",
+        "icon": "bx bx-calendar-check",
+        "available": true,
+        "link": "/1/jadwal-karyawan",
+        "roles": ["1"]
       }
     ]
   },
@@ -63,6 +70,13 @@
         "available": true,
         "link": "/1/absensi",
         "roles": ["1"]
+      },
+      {
+        "text": "Riwayat Absensi Karyawan",
+        "icon": "bx bx-id-card",
+        "available": true,
+        "link": "/1/absensi-karyawan",
+        "roles": ["1"]
       }
     ]
   },
@@ -74,6 +88,13 @@
         "icon": "bx bx-file",
         "available": true,
         "link": "/1/report",
+        "roles": ["1"]
+      },
+      {
+        "text": "Laporan Harian Karyawan",
+        "icon": "bx bx-file",
+        "available": true,
+        "link": "/1/report-karyawan",
         "roles": ["1"]
       }
     ]
@@ -579,25 +600,13 @@
     ]
   },
   {
-    "header": "Reimbusement",
+    "header": "Slip Gaji",
     "items": [
       {
-        "text": "Reimbusement",
-        "icon": "bx bx-wallet",
+        "text": "Slip Gaji",
+        "icon": "bx bx-money",
         "available": true,
-        "link": "/4/reimbusment",
-        "roles": ["4"]
-      }
-    ]
-  },
-    {
-    "header": "Pengumuman",
-    "items": [
-      {
-        "text": "Pengumuman",
-        "icon": "bx bx-clipboard",
-        "available": true,
-        "link": "/4/pengumuman",
+        "link": "/4/gaji",
         "roles": ["4"]
       }
     ]

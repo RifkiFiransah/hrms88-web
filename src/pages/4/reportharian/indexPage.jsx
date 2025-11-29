@@ -13,6 +13,7 @@ const IndexPage = () => {
   const [detailId, setDetailId] = useState(null);
   const [currentView, setCurrentView] = useState("index");
   const [showFilters, setShowFilters] = useState(false);
+  const [cekKinerjaHariIni, setCekKinerjaHariIni] = useState([]);
 
   const [filters, setFilters] = useState({
     start_date: "",
@@ -46,6 +47,25 @@ const IndexPage = () => {
   const handleBackClick = () => {
     setCurrentView("index");
     fetchKinerja();
+  };
+
+  const fetchCekKinerjaHariIni = async () => {
+    const tanggal = new Date().toISOString().split("T")[0];
+    try {
+      const response = await axios.get(
+        `${API_BASE_URL}/kinerja/hari-ini/${id_karyawan}/${tanggal}`,
+        {
+          headers: {
+            Authorization: token,
+          },
+        }
+      );
+      setCekKinerjaHariIni(response.data);
+      console.log("Cek Kinerja: ", response.data);
+      
+    } catch (error) {
+      console.error("Error fetching cek kinerja hari ini:", error);
+    }
   };
 
   const fetchKinerja = async () => {
@@ -103,7 +123,9 @@ const IndexPage = () => {
   useEffect(() => {
     if (token && id_karyawan) {
       fetchKinerja();
+      fetchCekKinerjaHariIni();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan, filters]);
 
   return (
@@ -111,25 +133,42 @@ const IndexPage = () => {
       {currentView === "index" && (
         <>
           <div className="row">
-            <div className="col-lg-12">
+            <div className="col-lg-12 mb-3">
               <div className="divider text-start fw-bold">
                 <div className="divider-text">
                   <span className="menu-header-text fs-6">
-                    Data Report Harian
+                    Data Laporan Harian
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="col-lg-12 mb-3">
-              Klik{" "}
-              <button
-                className="fw-bold btn btn-link p-0"
-                onClick={handleAddClick}
-              >
-                disini
-              </button>{" "}
-              untuk menambahkan data Report Harian.
+              {cekKinerjaHariIni ? (
+                <div>
+                  Klik{" "}
+                  <button
+                    className="fw-bold btn btn-link p-0"
+                    key={cekKinerjaHariIni.id_rekap}
+                        onClick={() => handlePageChange(cekKinerjaHariIni)}
+                        style={{ cursor: "pointer" }}
+                  >
+                    disini
+                  </button>{" "}
+                  anda sudah mengisi data Laporan Harian.
+                </div>
+              ) : (
+                <div>
+                  Klik{" "}
+                  <button
+                    className="fw-bold btn btn-link p-0"
+                    onClick={handleAddClick}
+                  >
+                    disini
+                  </button>{" "}
+                  untuk menambahkan data Laporan Harian.
+                </div>
+              )}
             </div>
 
             <div className="col-md-3 col-sm-12 mb-3">
@@ -193,7 +232,7 @@ const IndexPage = () => {
                     <tr>
                       <th style={{ width: "5px" }}>No</th>
                       <th style={{ width: "50px" }}>Tanggal</th>
-                      <th>Report Harian</th>
+                      <th>Laporan Harian</th>
                     </tr>
                   </thead>
                   <tbody className="table-border-bottom-0">

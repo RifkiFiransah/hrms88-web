@@ -18,10 +18,12 @@ const PulangPage = ({ handleBackClick }) => {
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [dataKinerjaHariIni, setDataKinerjaHariIni] = useState(null);
   const [bolehAbsen, setBolehAbsen] = useState(false);
+  const [isLembur, setIsLembur] = useState(false);
 
   const webcamRef = useRef(null);
   const [image, setImage] = useState(null);
   const [userPosition, setUserPosition] = useState({});
+  const [distance, setDistance] = useState(null);
   const [canAbsen, setCanAbsen] = useState(false);
   const [address, setAddress] = useState("");
   const [keterangan, setKeterangan] = useState("");
@@ -38,22 +40,62 @@ const PulangPage = ({ handleBackClick }) => {
     const kantorLat = parseFloat(localStorage.getItem("kantor_latitude"));
     const kantorLng = parseFloat(localStorage.getItem("kantor_longitude"));
 
-    if (!navigator.geolocation) return;
+    if (!kantorLat || !kantorLng) {
+      Swal.fire({
+        icon: "error",
+        title: "Lokasi kantor tidak ditemukan",
+        text: "Silakan atur lokasi kantor terlebih dahulu di pengaturan.",
+      });
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      Swal.fire({
+        icon: "error",
+        title: "Browser tidak mendukung geolocation",
+      });
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const userLat = pos.coords.latitude;
-        const userLng = pos.coords.longitude;
+      (position) => {
+        const userLat = position.coords.latitude;
+        const userLng = position.coords.longitude;
+
         setUserPosition({ lat: userLat, lng: userLng });
-        setCanAbsen(
-          getDistanceFromLatLonInMeters(
-            userLat,
-            userLng,
-            kantorLat,
-            kantorLng
-          ) <= 60
+
+        const calculatedDistance = getDistanceFromLatLonInMeters(
+          userLat,
+          userLng,
+          kantorLat,
+          kantorLng
         );
+
+        setDistance(calculatedDistance);
+        const inRange = calculatedDistance <= 60;
+        setCanAbsen(inRange);
+
+        // Alert jika di luar jangkauan
+        if (!inRange) {
+          Swal.fire({
+            icon: "warning",
+            title: "Di Luar Jangkauan",
+            html: `
+              <p>Anda berada <strong>${Math.round(calculatedDistance)} meter</strong> dari kantor/gudang.</p>
+              <p>Anda harus berada dalam radius <strong>60 meter</strong> untuk melakukan absensi.</p>
+            `,
+            confirmButtonText: "Mengerti",
+            confirmButtonColor: "#d33",
+          });
+        }
       },
-      (err) => Swal.fire("Error", err.message, "error")
+      (error) => {
+        Swal.fire({
+          icon: "error",
+          title: "Gagal mendapatkan lokasi",
+          text: error.message,
+        });
+      }
     );
   }, []);
 
@@ -76,6 +118,21 @@ const PulangPage = ({ handleBackClick }) => {
 
   // capture foto
   const capture = async () => {
+    // Validasi lokasi sebelum ambil foto
+    if (!canAbsen) {
+      Swal.fire({
+        icon: "error",
+        title: "Tidak Bisa Absen",
+        html: `
+          <p>Anda berada di luar jangkauan kantor/gudang.</p>
+          <p>Jarak Anda: <strong>${Math.round(distance)} meter</strong></p>
+          <p>Maksimal jarak: <strong>60 meter</strong></p>
+        `,
+        confirmButtonColor: "#d33",
+      });
+      return;
+    }
+
     const imageSrc = webcamRef.current.getScreenshot();
     const res = await fetch(imageSrc);
     const blob = await res.blob();
@@ -197,6 +254,16 @@ const PulangPage = ({ handleBackClick }) => {
       return;
     }
 
+    // Validasi keterangan jika lembur
+    if (isLembur && !keterangan.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Keterangan Wajib Diisi",
+        text: "Anda melakukan lembur, mohon isi keterangan lembur.",
+      });
+      return;
+    }
+
     const processedFile = new File([finalBlob], "absensi-pulang.jpg", {
       type: "image/jpeg",
     });
@@ -212,7 +279,7 @@ const PulangPage = ({ handleBackClick }) => {
     formData.append("jam_pulang", jam);
     formData.append("lokasi_pulang_lat", userPosition?.lat || "");
     formData.append("lokasi_pulang_long", userPosition?.lng || "");
-    formData.append("keterangan_pulang", canAbsen ? "" : keterangan.trim());
+    formData.append("keterangan_pulang", isLembur ? keterangan.trim() : "");
     formData.append("updated_by", id_karyawan || "");
 
     console.log("id_absensi : ", dataAbsensiHariIni?.id_absensi);
@@ -319,19 +386,52 @@ const PulangPage = ({ handleBackClick }) => {
     return now >= start && now <= end;
   };
 
+  const checkIfLembur = (jamPulangString) => {
+    if (!jamPulangString) return false;
+
+    const [jam, menit] = jamPulangString.split(":").map(Number);
+    const now = new Date();
+    const jamPulang = new Date();
+    jamPulang.setHours(jam, menit, 0, 0);
+
+    // Lembur jika melewati jam pulang + 2 jam
+    const batasLembur = new Date(jamPulang);
+    batasLembur.setHours(batasLembur.getHours() + 2);
+
+    return now > batasLembur;
+  };
+
   useEffect(() => {
     if (dataJadwal && dataJadwal.jam_pulang) {
       const cek = isWithinAbsenRange(dataJadwal.jam_pulang, 0, 4);
+      const lembur = checkIfLembur(dataJadwal.jam_pulang);
+      
       setBolehAbsen(cek);
+      setIsLembur(lembur);
+
       if (!cek) {
         Swal.fire({
           title: "Tidak Bisa Absen",
-          text: `Absen pulang hanya boleh dari ${
-            dataJadwal.jam_pulang
-          } - ${addHours(dataJadwal.jam_pulang, 4)}`,
+          html: `
+            <p>Absen pulang hanya boleh dilakukan antara:</p>
+            <p><strong>${dataJadwal.jam_pulang} - ${addHours(dataJadwal.jam_pulang, 4)}</strong></p>
+            <p class="text-muted small mt-2">Jam pulang shift: ${dataJadwal.jam_pulang}</p>
+          `,
           icon: "warning",
-          timer: 3000,
+          timer: 4000,
           showConfirmButton: false,
+        });
+      } else if (lembur) {
+        Swal.fire({
+          title: "Anda Lembur",
+          html: `
+            <p>Jam pulang shift: <strong>${dataJadwal.jam_pulang}</strong></p>
+            <p class="text-info">Anda pulang melewati jam shift + 2 jam.</p>
+            <p class="text-warning">Mohon isi keterangan lembur Anda.</p>
+          `,
+          icon: "info",
+          confirmButtonText: "Mengerti",
+          confirmButtonColor: "#696cff",
         });
       }
     }
@@ -361,6 +461,38 @@ const PulangPage = ({ handleBackClick }) => {
         </button>{" "}
         untuk kembali ke menu Utama.
       </div>
+
+      {/* Info Status */}
+      <div className="col-12 mb-3">
+        <div className="alert alert-info d-flex align-items-center" role="alert">
+          <i className="bx bx-info-circle fs-4 me-2"></i>
+          <div>
+            {dataJadwal && (
+              <div>
+                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} - {dataJadwal.jam_pulang}
+                <br />
+                <small className="text-muted">
+                  Waktu absensi pulang: {dataJadwal.jam_pulang} - {addHours(dataJadwal.jam_pulang, 4)}
+                </small>
+              </div>
+            )}
+            {distance !== null && (
+              <div className="mt-2">
+                <strong>Jarak Anda dari Kantor:</strong>{" "}
+                <span className={canAbsen ? "text-success" : "text-danger"}>
+                  {Math.round(distance)} meter
+                </span>
+                {!canAbsen && (
+                  <small className="d-block text-danger">
+                    Maksimal jarak: 60 meter
+                  </small>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
         {!dataAbsensiHariIni ? (
           <div className="alert alert-danger text-center">
@@ -421,45 +553,68 @@ const PulangPage = ({ handleBackClick }) => {
               )}
             </div>
 
-            <div className="col-12 mt-3 mb-3">
-              {!canAbsen && (
+            {/* Keterangan lembur */}
+            {isLembur && (
+              <div className="col-12 mt-3 mb-3">
+                <div className="alert alert-info" role="alert">
+                  <i className="bx bx-time fs-4 me-2"></i>
+                  <strong>Anda Lembur!</strong> Mohon isi keterangan lembur.
+                </div>
                 <div className="mb-2">
-                  <label className="form-label">
-                    Keterangan (wajib diisi):
+                  <label className="form-label text-info">
+                    Keterangan Lembur (wajib diisi) <span className="text-danger">*</span>
                   </label>
                   <textarea
                     className="form-control"
-                    rows="2"
+                    rows="3"
                     value={keterangan}
                     onChange={(e) => setKeterangan(e.target.value)}
-                  />
+                    placeholder="Tuliskan alasan lembur Anda..."
+                  ></textarea>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="text-center mt-3">
               {!image ? (
                 <button
                   className="btn btn-primary w-100 mt-3"
                   onClick={capture}
-                  disabled={!bolehAbsen}
+                  disabled={!bolehAbsen || !canAbsen}
                 >
-                  Ambil Foto
+                  {!canAbsen ? (
+                    <>
+                      <i className="bx bx-error-circle me-2"></i>
+                      Di Luar Jangkauan ({Math.round(distance)}m)
+                    </>
+                  ) : !bolehAbsen ? (
+                    <>
+                      <i className="bx bx-time me-2"></i>
+                      Belum Waktunya Absen
+                    </>
+                  ) : (
+                    <>
+                      <i className="bx bx-camera me-2"></i>
+                      Ambil Foto
+                    </>
+                  )}
                 </button>
               ) : (
                 <div className="d-grid gap-2">
                   <button
-                    className="btn btn-warning w-100 mt-3"
+                    className="btn btn-warning w-100"
                     onClick={resetCapture}
                   >
+                    <i className="bx bx-revision me-2"></i>
                     Ambil Ulang
                   </button>
                   <button
-                    className="btn btn-success w-100 mt-3"
+                    className="btn btn-success w-100"
                     onClick={handleSubmit}
-                    disabled={!canAbsen && !keterangan}
+                    disabled={isLembur && !keterangan.trim()}
                   >
-                    Submit Absensi Pulang
+                    <i className="bx bx-send me-2"></i>
+                    Kirim Absensi Pulang
                   </button>
                 </div>
               )}
