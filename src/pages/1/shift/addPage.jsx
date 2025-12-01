@@ -48,7 +48,7 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.post(`${API_BASE_URL}/shift`, payload, {
+      await axios.post(`${API_BASE_URL}/shift`, payload, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);

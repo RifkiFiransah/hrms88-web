@@ -33,14 +33,18 @@ const optionsBulan = [
 const TemplatePage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const [data, setData] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [detailId, setDetailId] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [currentView, setCurrentView] = useState("index");
   const [optionsGudang, setOptionsGudang] = useState([]);
-  const [selectedOptionGudang, setSelectedOptionGudang] =
-    useState(null);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
@@ -114,7 +118,7 @@ const TemplatePage = ({ handleBackClick }) => {
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
+      const options = response.data.gudang.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -167,7 +171,7 @@ const TemplatePage = ({ handleBackClick }) => {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
-      const options = response.data.map((data) => ({
+      const options = response.data.unit.map((data) => ({
         value: data.id_unit,
         label: data.nama_unit,
       }));
@@ -215,7 +219,7 @@ const TemplatePage = ({ handleBackClick }) => {
       );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      setData(response.data);
+      setData(response.data.karyawan);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -230,11 +234,17 @@ const TemplatePage = ({ handleBackClick }) => {
     }
   };
 
+  const handlePageChange = () => {
+    setDetailId(null);
+    setCurrentView("index");
+  };
+
   useEffect(() => {
     fetchGudang();
     fetchKaryawan();
     fetchshift();
     fetchUnit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   useEffect(() => {
@@ -243,6 +253,7 @@ const TemplatePage = ({ handleBackClick }) => {
     } else {
       setOptionsUnit([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tempFilters.id_gudang]);
 
   const handleApplyFilter = () => {
@@ -252,6 +263,7 @@ const TemplatePage = ({ handleBackClick }) => {
 
   useEffect(() => {
     fetchKaryawan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
   const handleCheckboxChange = (item) => {
@@ -291,8 +303,9 @@ const TemplatePage = ({ handleBackClick }) => {
 
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Jadwal Shift");
-
+    // eslint-disable-next-line no-unused-vars
     const namaBulan = "Agustus";
+    // eslint-disable-next-line no-unused-vars
     const namaTahun = "2025";
 
     // 1. Merge A1:AK1 dan atur judul
@@ -364,6 +377,7 @@ const TemplatePage = ({ handleBackClick }) => {
     });
 
     // 6.b Tambahkan dropdown shift di kolom G–AK, baris 4 ke bawah
+    // eslint-disable-next-line no-unused-vars
     const totalRows = currentRow - 1;
     const dropdownList = optionShift.map((opt) => opt.nama_shift).join(",");
     for (let rowIndex = 4; rowIndex < currentRow; rowIndex++) {

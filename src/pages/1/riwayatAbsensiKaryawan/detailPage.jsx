@@ -87,8 +87,8 @@ const DetailPage = ({ detailData, handleBackClick }) => {
           <table className="table">
             <thead>
               <tr
-                style={{ cursor: "pointer" }}
-                onClick={() => handlePageChange()}
+                // style={{ cursor: "pointer" }}
+                // onClick={() => handlePageChange()}
               >
                 <th style={{ width: "5px" }}>No</th>
                 <th style={{ width: "10px" }}>Tanggal</th>
@@ -102,8 +102,8 @@ const DetailPage = ({ detailData, handleBackClick }) => {
               {data.map((item, index) => (
                 <tr
                   key={item.id_jadwal_shift ?? index}
-                  style={{ cursor: "pointer" }}
-                  onClick={() => handlePageChange(item)}
+                  // style={{ cursor: "pointer" }}
+                  // onClick={() => handlePageChange(item)}
                 >
                   <td>{index + 1}</td>
                   <td>

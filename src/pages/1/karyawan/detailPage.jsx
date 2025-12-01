@@ -5,6 +5,8 @@ import Swal from "sweetalert2";
 import Select from "react-select";
 
 const DetailPage = ({ detailId, handleBackClick }) => {
+  console.log("Detail ID: ", detailId);
+  
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const id_user = localStorage.getItem("id_user");

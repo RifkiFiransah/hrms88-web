@@ -34,7 +34,9 @@ const IndexPage = () => {
   const handleAddClick = () => setCurrentView("add");
 
   const handlePageChange = (item) => {
-    setDetailId(item || data[0]?.id_karyawan);
+    console.log("Item: ", item);
+    
+    setDetailId(item.id_karyawan || data[0]?.id_karyawan);
     setCurrentView("detail");
   };
 
