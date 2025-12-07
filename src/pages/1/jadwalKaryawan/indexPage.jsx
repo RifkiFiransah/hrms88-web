@@ -83,10 +83,12 @@ const IndexPage = () => {
   // Fetch Gudang
   const fetchGudang = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/gudang`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang/kantor/${tempFilters.id_kantor}`, {
         headers: { Authorization: token },
       });
-      const options = response.data.gudang.map((data) => ({
+      console.log(`Data Gudang: ${response.data}`);
+      
+      const options = response.data.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -262,7 +264,7 @@ const IndexPage = () => {
   // Initial fetch
   useEffect(() => {
     fetchKantor();
-    fetchGudang();
+    // fetchGudang();
     fetchUnit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
@@ -280,6 +282,16 @@ const IndexPage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tempFilters.id_kantor, tempFilters.id_gudang, tempFilters.id_unit]);
+
+  // Fetch Gudang saat filter kantor berubah
+  useEffect(() => {
+    if (tempFilters.id_kantor?.length > 0) {
+      fetchGudang();
+    } else {
+      setOptionsGudang([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempFilters.id_kantor]);
 
   // Fetch jadwal saat filters berubah
   useEffect(() => {

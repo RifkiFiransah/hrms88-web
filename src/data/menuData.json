@@ -4,7 +4,7 @@
     "items": [
       {
         "text": "Dashboard",
-        "icon": "bx bx-home",
+        "icon": "bx bx-home-circle",
         "available": true,
         "link": "/1/dashboard",
         "roles": ["1"]
@@ -16,7 +16,7 @@
     "items": [
       {
         "text": "Nama Lengkap",
-        "icon": "bx bx-user",
+        "icon": "bx bx-user-circle",
         "available": true,
         "link": "/1/profile",
         "roles": ["1"]
@@ -28,14 +28,14 @@
     "items": [
       {
         "text": "Cuti & Izin",
-        "icon": "bx bx-file",
+        "icon": "bx bx-user-x",
         "available": true,
         "link": "/1/cuti-izin",
         "roles": ["1"]
       },
       {
         "text": "Cuti & Izin Karyawan",
-        "icon": "bx bx-file",
+        "icon": "bx bx-calendar-x",
         "available": true,
         "link": "/1/cuti-izin-karyawan",
         "roles": ["1"]
@@ -47,7 +47,7 @@
     "items": [
       {
         "text": "Jadwal Shift",
-        "icon": "bx bx-calendar",
+        "icon": "bx bx-time-five",
         "available": true,
         "link": "/1/jadwal",
         "roles": ["1"]
@@ -66,14 +66,14 @@
     "items": [
       {
         "text": "Riwayat Absensi",
-        "icon": "bx bx-id-card",
+        "icon": "bx bx-check-circle",
         "available": true,
         "link": "/1/absensi",
         "roles": ["1"]
       },
       {
         "text": "Riwayat Absensi Karyawan",
-        "icon": "bx bx-id-card",
+        "icon": "bx bx-check-double",
         "available": true,
         "link": "/1/absensi-karyawan",
         "roles": ["1"]
@@ -85,14 +85,14 @@
     "items": [
       {
         "text": "Laporan Harian",
-        "icon": "bx bx-file",
+        "icon": "bx bx-list-check",
         "available": true,
         "link": "/1/report",
         "roles": ["1"]
       },
       {
         "text": "Laporan Harian Karyawan",
-        "icon": "bx bx-file",
+        "icon": "bx bx-bar-chart-alt-2",
         "available": true,
         "link": "/1/report-karyawan",
         "roles": ["1"]
@@ -104,14 +104,14 @@
     "items": [
       {
         "text": "Slip Gaji",
-        "icon": "bx bx-money",
+        "icon": "bx bx-wallet",
         "available": true,
         "link": "/1/gaji",
         "roles": ["1"]
       },
       {
         "text": "Penggajian Karyawan",
-        "icon": "bx bx-dock-top",
+        "icon": "bx bx-money",
         "available": true,
         "link": "/1/gaji-karyawan",
         "roles": ["1"]
@@ -123,35 +123,35 @@
     "items": [
       {
         "text": "Kantor",
-        "icon": "bx bx-building-house",
+        "icon": "bx bx-building",
         "available": true,
         "link": "/1/kantor",
         "roles": ["1"]
       },
       {
         "text": "Gudang",
-        "icon": "bx bx-building-house",
+        "icon": "bx bx-package",
         "available": true,
         "link": "/1/gudang",
         "roles": ["1"]
       },
       {
         "text": "Unit",
-        "icon": "bx bx-cube",
+        "icon": "bx bx-grid-alt",
         "available": true,
         "link": "/1/unit",
         "roles": ["1"]
       },
       {
         "text": "Shift",
-        "icon": "bx bx-alarm",
+        "icon": "bx bx-time",
         "available": true,
         "link": "/1/shift",
         "roles": ["1"]
       },
        {
         "text": "Jadwal",
-        "icon": "bx bx-calendar-check",
+        "icon": "bx bx-calendar-alt",
         "available": true,
         "link": "/1/data-jadwal",
         "roles": ["1"]
@@ -166,11 +166,30 @@
     ]
   },
   {
+    "header": "About & Help",
+    "items": [
+      {
+        "text": "tentang",
+        "icon": "bx bx-info-circle",
+        "available": true,
+        "link": "/1/tentang",
+        "roles": ["1"]
+      },
+      {
+        "text": "Bantuan",
+        "icon": "bx bx-help-circle",
+        "available": true,
+        "link": "/1/bantuan",
+        "roles": ["1"]
+      }
+    ]
+  },
+  {
     "header": "Logout",
     "items": [
       {
         "text": "Logout",
-        "icon": "bx bx-key",
+        "icon": "bx bx-log-out",
         "available": true,
         "link": "/1/logout",
         "roles": ["1"]

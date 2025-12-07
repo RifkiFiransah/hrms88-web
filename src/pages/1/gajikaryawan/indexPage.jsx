@@ -705,6 +705,31 @@ const IndexPage = () => {
     }
   };
 
+  // Fungsi untuk menentukan warna badge
+  const getStatusBadge = (status) => {
+    let colorClass = "bg-label-secondary"; // Default color
+
+    // Tentukan warna berdasarkan status
+    switch (status.toLowerCase()) {
+      case "menunggu approval":
+        colorClass = "bg-label-warning"; // Kuning untuk Menunggu
+        break;
+      case "disetujui":
+        colorClass = "bg-label-success"; // Hijau untuk Disetujui
+        break;
+      case "ditolak":
+        colorClass = "bg-label-danger"; // Merah untuk Ditolak
+        break;
+      default:
+        colorClass = "bg-label-secondary";
+    }
+
+    // Menggunakan span dengan class badge Bootstrap (asumsi Anda menggunakan Bootstrap/template yang mendukung class ini)
+    return (
+      <span className={`badge ${colorClass} text-uppercase`}>{status}</span>
+    );
+  };
+
   // DataTable Columns
   const columns = [
     {
@@ -786,6 +811,12 @@ const IndexPage = () => {
       }),
       sortable: true,
     },
+    {
+      name: "Status",
+      selector: (row) => row.status_gaji,
+      sortable: true,
+      cell: (row) => getStatusBadge(row.status_gaji),
+    }
   ];
 
   // Custom styles untuk DataTable

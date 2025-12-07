@@ -189,9 +189,8 @@ const IndexPage = () => {
     },
     {
       name: "Tanggal",
-      selector: (row) => new Date(row.tanggal).toLocaleDateString("id-ID"),
-      width: "150px",
-      center: true,
+      selector: (row) => new Date(row.tanggal).toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
+      width: "300px",
       sortable: true,
     },
     {

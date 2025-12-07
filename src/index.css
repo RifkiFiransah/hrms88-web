@@ -84,3 +84,267 @@ body.auth {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE 10+ */
 }
+
+/* Fitur Card Hover Effect */
+.fitur-card {
+  transition: all 0.3s ease;
+  border: 1px solid #e0e0e0;
+}
+
+.fitur-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #696cff;
+}
+
+/* Button Group Styling */
+.btn-group .btn {
+  border-radius: 6px;
+  margin: 2px;
+  font-size: 13px;
+  transition: all 0.3s ease;
+}
+
+.btn-group .btn-outline-primary:hover {
+  background-color: #f3f5ff;
+  border-color: #696cff;
+}
+
+/* Card Styling */
+.card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* List Group Styling */
+.list-group-item {
+  background-color: transparent;
+  border-color: #e0e0e0;
+  padding: 0.75rem 0 !important;
+  font-size: 13px;
+}
+
+.list-group-item:last-child {
+  border-bottom: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .btn-group .btn {
+    flex: 1 1 auto;
+    min-width: 150px;
+  }
+
+  .fitur-card {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn-group .btn {
+    font-size: 12px;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  h5 {
+    font-size: 16px;
+  }
+}
+
+
+
+/* Fitur Card */
+.bantuan-fitur-card {
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.bantuan-fitur-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Steps */
+.bantuan-steps {
+  position: relative;
+  padding-left: 30px;
+}
+
+.bantuan-steps::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #696cff, #03c3ec, #10b981, #f97316);
+}
+
+.bantuan-step {
+  position: relative;
+  padding-left: 30px;
+}
+
+.step-number {
+  position: absolute;
+  left: -15px;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  background: white;
+  border: 2px solid #696cff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #696cff;
+  font-size: 14px;
+}
+
+.step-title {
+  color: #1a1a2e;
+  font-weight: 600;
+}
+
+.step-desc {
+  font-size: 13px;
+}
+
+/* Nav Tabs */
+.nav-tabs .nav-link {
+  border-bottom: 3px solid transparent;
+  padding: 12px 0;
+  margin-right: 20px;
+  transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+  color: #696cff;
+}
+
+/* Accordion */
+.accordion-button {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 12px 0;
+  font-weight: 500;
+  color: #1a1a2e;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: transparent;
+  color: #696cff;
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  border-color: #696cff;
+  box-shadow: 0 0 0 0.25rem rgba(105, 108, 255, 0.25);
+}
+
+.accordion-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+}
+
+.accordion-item .accordion-button {
+  padding: 12px 16px;
+}
+
+.accordion-item .accordion-body {
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+}
+
+/* Button Group */
+.btn-group .btn {
+  border-radius: 6px;
+  margin: 2px;
+  font-size: 13px;
+  transition: all 0.3s ease;
+}
+
+.btn-group .btn-outline-success:hover,
+.btn-group .btn-outline-info:hover,
+.btn-group .btn-outline-warning:hover,
+.btn-group .btn-outline-primary:hover {
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bantuan-steps {
+    padding-left: 20px;
+  }
+
+  .bantuan-steps::before {
+    left: -5px;
+  }
+
+  .step-number {
+    left: -20px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .bantuan-step {
+    padding-left: 20px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .btn-group .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+    margin: 4px 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-tabs {
+    font-size: 12px;
+  }
+
+  .nav-tabs .nav-link {
+    margin-right: 10px;
+    padding: 8px 0;
+  }
+
+  .bantuan-step {
+    margin-bottom: 20px;
+  }
+
+  .accordion-button {
+    font-size: 13px;
+  }
+
+  .step-title {
+    font-size: 14px;
+  }
+
+  .step-desc {
+    font-size: 12px;
+  }
+}

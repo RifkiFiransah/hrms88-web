@@ -315,6 +315,8 @@ const LoginPage = () => {
                     name="username"
                     onChange={handleChange}
                     placeholder="Masukkan username Anda"
+                    maxLength={20}
+                    minLength={3}
                     required
                     autoFocus
                   />
@@ -335,6 +337,8 @@ const LoginPage = () => {
                     className="form-input"
                     name="password"
                     placeholder="Masukkan password Anda"
+                    minLength={3}
+                    maxLength={20}
                     onChange={handleChange}
                     required
                   />
@@ -370,7 +374,7 @@ const LoginPage = () => {
 
             {/* Footer */}
             <div className="login-footer">
-              <p>© 2025 Delapan Delapan Logistics</p>
+              <p>© 2025 PT. Delapan Delapan Logistics</p>
             </div>
           </div>
         </div>

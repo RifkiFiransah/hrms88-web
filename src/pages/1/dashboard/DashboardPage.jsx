@@ -388,7 +388,7 @@ export default function DashboardPage() {
             <div className="col-lg-12 mb-1 order-0">
               <div className="card">
                 <div className="d-flex align-items-end row">
-                  <div className="col-sm-10">
+                  <div className="col-sm-9">
                     <div className="card-body">
                       <h5 className="card-title text-primary">
                         Good Afternoon,
@@ -423,7 +423,14 @@ export default function DashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="col-sm-2 text-center"></div>
+                  <div className="col-sm-2 text-end pb-3 ms-auto pe-10">
+                    <img
+                      src="/assets/img/illustrations/fkom-uniku.png"
+                      alt="Profile"
+                      className="text-end"
+                      style={{ maxWidth: "100%", height: "auto" }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

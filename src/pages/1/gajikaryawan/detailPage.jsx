@@ -3,12 +3,14 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Swal from "sweetalert2";
-// import Select from "react-select";
+import Select from "react-select";
 import jsPDF from "jspdf";
 
 const DetailPage = ({ detailData, handleBackClick }) => {
   // const { id_gaji, bulan, tahun } = detailData;
   const { id_gaji } = detailData;
+  console.log("id gaji:", id_gaji);
+  
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const [data, setData] = useState([]);
@@ -31,6 +33,14 @@ const DetailPage = ({ detailData, handleBackClick }) => {
     ];
     return namaBulan[bulan - 1] || "";
   };
+
+  const statusGajiOptions = [
+    { value: "DITOLAK", label: "DITOLAK" },
+    { value: "MENUNGGU APPROVAL", label: "MENUNGGU APPROVAL" },
+    { value: "DISETUJUI", label: "DISETUJUI" },
+  ];
+
+  const [selectedStatusGaji, setSelectedStatusGaji] = useState(null);
 
   const fetchDetailGaji = async (id_gaji) => {
     if (!id_gaji) return;
@@ -437,6 +447,38 @@ const DetailPage = ({ detailData, handleBackClick }) => {
     }
   };
 
+  const handleUpdateStatusGaji = async () => {
+    try {
+      await axios.put(
+        `${API_BASE_URL}/gaji/${id_gaji}/status`,
+        { status_gaji: selectedStatusGaji.value },
+        { headers: { Authorization: token } }
+      );
+      
+      Swal.fire({
+        title: "Berhasil",
+        text: "Status gaji berhasil diperbarui",
+        icon: "success",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+      
+      // Refresh data dari server
+      setSelectedStatusGaji(null);
+      fetchDetailGaji(id_gaji);
+      
+    } catch (error) {
+      console.error("Error updating status gaji:", error);
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat mengupdate status gaji",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
+
   return (
     <div className="row">
       <div className="col-lg-12">
@@ -619,12 +661,41 @@ const DetailPage = ({ detailData, handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="status_gaji" className="form-label">
+          Status Gaji
+        </label>
+        <Select 
+          id="status_gaji"
+          value={
+            selectedStatusGaji 
+              ? selectedStatusGaji 
+              : statusGajiOptions.find(
+                  (option) => option.value === data.status_gaji
+                )
+          }
+          onChange={(selectedOption) => setSelectedStatusGaji(selectedOption)}
+          options={statusGajiOptions}
+          placeholder="Pilih Status Gaji"
+          isDisabled={data.status_gaji === "DISETUJUI" || data.status_gaji === "DITOLAK"}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
         <label htmlFor="proses" className="form-label">
           Proses
         </label>
-        <button className="btn btn-primary w-100" onClick={handleDownloadSlip}>
-          DOWNLOAD SLIP GAJI
-        </button>
+        {data.status_gaji === "DISETUJUI" ? (
+          <button className="btn btn-primary w-100" onClick={handleDownloadSlip}>
+            DOWNLOAD SLIP GAJI
+          </button>
+        ) : data.status_gaji === "MENUNGGU APPROVAL" ? (
+          <button 
+            className="btn btn-secondary w-100" 
+            onClick={handleUpdateStatusGaji}
+            disabled={!selectedStatusGaji}
+          >
+            UPDATE STATUS GAJI
+          </button>
+        ) : null}
       </div>
 
       {/* TABEL REKAPAN ABSENSI */}
