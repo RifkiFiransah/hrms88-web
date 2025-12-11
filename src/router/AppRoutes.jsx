@@ -44,6 +44,13 @@ import Role2Unit from "../pages/2/unit/indexPage";
 import Role2Shift from "../pages/2/shift/indexPage";
 import Role2Karyawan from "../pages/2/karyawan/indexPage";
 import Role2Jadwal from "../pages/2/jadwal/indexPage";
+import Role2JadwalKaryawan from "../pages/2/jadwalKaryawan/indexPage";
+import Role2iwayatAbsensiKaryawan from "../pages/3/riwayatabsensikaryawan/indexPage";
+import Role2Tentang from "../pages/2/tentang/indexPage";
+import Role2Bantuan from "../pages/2/bantuan/indexPage";
+import Role2RekapKaryawan from "../pages/2/rekapKinerjaKaryawan/indexPage";
+import Role2Gudang from "../pages/2/gudang/indexPage";
+
 import Role2Reimbusment from "../pages/2/reimbusment/indexPage";
 import Role2ReimbusmentKaryawan from "../pages/2/reimbusmentkaryawan/indexPage";
 import Role2Pengumuman from "../pages/2/pengumuman/indexPage";
@@ -56,9 +63,18 @@ import Role3AbsensiKaryawan from "../pages/3/absensikaryawan/indexPage";
 import Role3Cuti from "../pages/3/cutiizin/indexPage";
 import Role3CutiKaryawan from "../pages/3/cutiizinkaryawan/indexPage";
 import Role3Report from "../pages/3/reportharian/indexPage";
+import Role3ReportKaryawan from "../pages/3/reporthariankaryawan/indexPage";
+import Role3RekapKaryawan from "../pages/3/rekapKinerjaKaryawan/indexPage";
 import Role3Gaji from "../pages/3/gaji/indexPage";
+import Role3GajiKaryawan from "../pages/3/gajiKaryawan/indexPage";
 import Role3Karyawan from "../pages/3/karyawan/indexPage";
 import Role3Jadwal from "../pages/3/jadwal/indexPage";
+import Role3JadwalKaryawan from "../pages/3/jadwalKaryawan/indexPage";
+import Role3RiwayatAbsensiKaryawan from "../pages/3/riwayatabsensikaryawan/indexPage";
+import Role3Shift from "../pages/3/shift/indexPage";
+import Role3Bantuan from "../pages/3/bantuan/indexPage";
+import Role3Tentang from "../pages/3/tentang/indexPage";
+
 import Role3Reimbusment from "../pages/3/reimbusment/indexPage";
 import Role3ReimbusmentKaryawan from "../pages/3/reimbusmentkaryawan/indexPage";
 import Role3Pengumuman from "../pages/3/pengumuman/indexPage";
@@ -70,8 +86,10 @@ import Role4Absensi from "../pages/4/absensi/indexPage";
 import Role4Cuti from "../pages/4/cutiizin/indexPage";
 import Role4Report from "../pages/4/reportharian/indexPage";
 import Role4Gaji from "../pages/4/gaji/indexPage";
-import Role4Reimbusment from "../pages/4/reimbusment/indexPage";
-import Role4Pengumuman from "../pages/4/pengumuman/indexPage";
+import Role4Tentang from "../pages/4/tentang/indexPage";
+import Role4Bantuan from "../pages/4/bantuan/indexPage";
+// import Role4Reimbusment from "../pages/4/reimbusment/indexPage";
+// import Role4Pengumuman from "../pages/4/pengumuman/indexPage";
 
 import Role5Dashboard from "../pages/5/dashboard/DashboardPage";
 import Role5AbsensiKaryawan from "../pages/5/absensikaryawan/indexPage";
@@ -140,6 +158,13 @@ const AppRoutes = () => {
           <Route path="/2/shift" element={<Role2Shift />} />
           <Route path="/2/karyawan" element={<Role2Karyawan />} />
           <Route path="/2/data-jadwal" element={<Role2Jadwal />} />
+          <Route path="/2/jadwal-karyawan" element={<Role2JadwalKaryawan />} />
+          <Route path="/2/riwayat-absensi-karyawan" element={<Role2iwayatAbsensiKaryawan />} />
+          <Route path="/2/tentang" element={<Role2Tentang />} />
+          <Route path="/2/bantuan" element={<Role2Bantuan />} />
+          <Route path="/2/rekap-report-karyawan" element={<Role2RekapKaryawan />} />
+          <Route path="/2/gudang" element={<Role2Gudang />} />
+
           <Route path="/2/reimbusment" element={<Role2Reimbusment />} />
           <Route
             path="/2/reimbusment-karyawan"
@@ -161,9 +186,18 @@ const AppRoutes = () => {
           <Route path="/3/cuti-izin" element={<Role3Cuti />} />
           <Route path="/3/cuti-izin-karyawan" element={<Role3CutiKaryawan />} />
           <Route path="/3/report" element={<Role3Report />} />
+          <Route path="/3/report-karyawan" element={<Role3ReportKaryawan />} />
+          <Route path="/3/rekap-report-karyawan" element={<Role3RekapKaryawan />} />
           <Route path="/3/gaji" element={<Role3Gaji />} />
+          <Route path="/3/gaji-karyawan" element={<Role3GajiKaryawan />} />
           <Route path="/3/karyawan" element={<Role3Karyawan />} />
           <Route path="/3/data-jadwal" element={<Role3Jadwal />} />
+          <Route path="/3/jadwal-karyawan" element={<Role3JadwalKaryawan />} />
+          <Route path="/3/riwayat-absensi-karyawan" element={<Role3RiwayatAbsensiKaryawan />} />
+          <Route path="/3/data-shift" element={<Role3Shift />} />
+          <Route path="/3/tentang" element={<Role3Tentang />} />
+          <Route path="/3/bantuan" element={<Role3Bantuan />} />
+
           <Route path="/3/reimbusment" element={<Role3Reimbusment />} />
           <Route
             path="/3/reimbusment-karyawan"
@@ -181,8 +215,11 @@ const AppRoutes = () => {
           <Route path="/4/cuti-izin" element={<Role4Cuti />} />
           <Route path="/4/report" element={<Role4Report />} />
           <Route path="/4/gaji" element={<Role4Gaji />} />
-          <Route path="/4/reimbusment" element={<Role4Reimbusment />} />
-          <Route path="/4/pengumuman" element={<Role4Pengumuman />} />
+          <Route path="/4/tentang" element={<Role4Tentang />} />
+          <Route path="/4/bantuan" element={<Role4Bantuan />} />
+
+          {/* <Route path="/4/reimbusment" element={<Role4Reimbusment />} />
+          <Route path="/4/pengumuman" element={<Role4Pengumuman />} /> */}
         </>
       )}
       {id_role == "5" && (

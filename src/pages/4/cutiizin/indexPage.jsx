@@ -4,6 +4,7 @@ import DetailPage from "./detailPage";
 import axios from "axios";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import DataTable from "react-data-table-component";
 
 const optionJenisCutiIzin = [
   { value: "CUTI", label: "CUTI" },
@@ -20,16 +21,17 @@ const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan_local = localStorage.getItem("id_karyawan");
-  // eslint-disable-next-line no-unused-vars
   const id_karyawan = [id_karyawan_local];
   const [data, setData] = useState([]);
   const [detailId, setDetailId] = useState(null);
   const [currentView, setCurrentView] = useState("index");
   const [showFilters, setShowFilters] = useState(false);
   // eslint-disable-next-line no-unused-vars
-  const [selectedOptionJenisCutiIzin, setSelectedOptionJenisCutiIzin] = useState(null);
+  const [selectedOptionJenisCutiIzin, setSelectedOptionJenisCutiIzin] =
+    useState(null);
   // eslint-disable-next-line no-unused-vars
-  const [selectedOptionStatusCutiIzin, setSelectedOptionStatusCutiIzin] = useState(null);
+  const [selectedOptionStatusCutiIzin, setSelectedOptionStatusCutiIzin] =
+    useState(null);
   const [filters, setFilters] = useState({
     jenis: [],
     status: [],
@@ -129,6 +131,124 @@ const IndexPage = () => {
 
   const handleApplyFilter = () => {
     setFilters(tempFilters);
+  };
+
+  // Fungsi untuk menentukan warna badge
+  const getStatusBadge = (status) => {
+    let colorClass = "bg-label-secondary"; // Default color
+
+    // Tentukan warna berdasarkan status
+    switch (status.toLowerCase()) {
+      case "menunggu approval":
+        colorClass = "bg-label-warning"; // Kuning untuk Menunggu
+        break;
+      case "disetujui":
+        colorClass = "bg-label-success"; // Hijau untuk Disetujui
+        break;
+      case "ditolak":
+        colorClass = "bg-label-danger"; // Merah untuk Ditolak
+        break;
+      default:
+        colorClass = "bg-label-secondary";
+    }
+
+    // Menggunakan span dengan class badge Bootstrap (asumsi Anda menggunakan Bootstrap/template yang mendukung class ini)
+    return (
+      <span className={`badge ${colorClass} text-uppercase`}>{status}</span>
+    );
+  };
+
+  const getJenisTextColor = (jenis) => {
+    let colorClass = "text-secondary"; // Default color
+
+    // Tentukan warna berdasarkan jenis
+    switch (jenis.toLowerCase()) {
+      case "cuti":
+        colorClass = "text-primary"; // Biru untuk Cuti
+        break;
+      case "izin":
+        colorClass = "text-success"; // Hijau untuk Izin
+        break;
+      default:
+        colorClass = "text-secondary";
+    }
+
+    // Mengembalikan elemen <span> dengan kelas warna yang ditentukan
+    return <span className={`fw-bold ${colorClass}`}>{jenis}</span>;
+  };
+
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Tanggal Mulai",
+      selector: (row) =>
+        new Date(row.tanggal_mulai).toLocaleDateString("id-ID"),
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Tanggal Selesai",
+      selector: (row) =>
+        new Date(row.tanggal_selesai).toLocaleDateString("id-ID"),
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Jenis",
+      selector: (row) => getJenisTextColor(row.jenis),
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Status",
+      selector: (row) => getStatusBadge(row.status),
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Keterangan",
+      selector: (row) => row.alasan,
+      sortable: true,
+      grow: 1,
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
   };
 
   return (
@@ -234,48 +354,29 @@ const IndexPage = () => {
               </>
             )}
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr
-                      onClick={() => handlePageChange()}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <th style={{ width: "5px" }}>No</th>
-                      <th style={{ width: "20px" }}>Tanggal Mulai</th>
-                      <th style={{ width: "20px" }}>Tanggal Selesai</th>
-                      <th style={{ width: "20px" }}>Jenis</th>
-                      <th style={{ width: "20px" }}>Status</th>
-                      <th>Keterangan</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_cuti_izin || index}
-                        onClick={() => handlePageChange(item)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <td>
-                          <span>{index + 1}</span>
-                        </td>
-                        <td>
-                          {new Date(item.tanggal_mulai).toLocaleDateString(
-                            "id-ID"
-                          )}
-                        </td>
-                        <td>
-                          {new Date(item.tanggal_selesai).toLocaleDateString(
-                            "id-ID"
-                          )}
-                        </td>
-                        <td>{item.jenis}</td>
-                        <td>{item.status}</td>
-                        <td>{item.alasan}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-calendar-x fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data cuti/izin
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

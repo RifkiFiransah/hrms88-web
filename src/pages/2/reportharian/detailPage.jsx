@@ -199,7 +199,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         <div className="divider text-start fw-bold">
           <div className="divider-text">
             <span className="menu-header-text fs-6">
-              Detail Data Laporan Harian
+              Detail Data Report Harian
             </span>
           </div>
         </div>
@@ -210,10 +210,10 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         <button className="fw-bold btn btn-link p-0" onClick={handleBackClick}>
           disini
         </button>{" "}
-        untuk kembali ke menu utama Laporan Harian.
+        untuk kembali ke menu utama Report Harian.
       </div>
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
-        <label className="form-label">Laporan Harian</label>
+        <label className="form-label">Report Harian</label>
         <ReactQuill
           ref={quillRef}
           theme="snow"

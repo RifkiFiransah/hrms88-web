@@ -24,8 +24,8 @@ const IndexPage = () => {
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
-    id_kantor: localStorage.getItem("id_kantor") ? [parseInt(localStorage.getItem("id_kantor"))] : [],
-    id_unit: localStorage.getItem("id_unit") ? [parseInt(localStorage.getItem("id_unit"))] : [],
+    // id_kantor: localStorage.getItem("id_kantor") ? [parseInt(localStorage.getItem("id_kantor"))] : [],
+    // id_unit: localStorage.getItem("id_unit") ? [parseInt(localStorage.getItem("id_unit"))] : [],
   });
   const [tempFilters, setTempFilters] = useState({
     ...filters,

@@ -8,11 +8,12 @@ const MasukPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
   const nama_kantor = localStorage.getItem("nama_kantor");
-  const nama_departemen = localStorage.getItem("nama_departemen");
-  const nama_bagian = localStorage.getItem("nama_bagian");
+  const nama_gudang = localStorage.getItem("nama_gudang");
+  const nama_unit = localStorage.getItem("nama_unit");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const [dataJadwal, setDataJadwal] = useState(null);
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
@@ -21,11 +22,13 @@ const MasukPage = ({ handleBackClick }) => {
   const webcamRef = useRef(null);
   const [image, setImage] = useState(null);
   const [userPosition, setUserPosition] = useState({});
+  // eslint-disable-next-line no-unused-vars
   const [distance, setDistance] = useState(null);
   const [canAbsen, setCanAbsen] = useState(false);
   const [address, setAddress] = useState("");
   const [keterangan, setKeterangan] = useState("");
   const [finalBlob, setFinalBlob] = useState(null);
+  const [isTelat, setIsTelat] = useState(false);
 
   const videoConstraints = {
     facingMode: "user",
@@ -68,7 +71,24 @@ const MasukPage = ({ handleBackClick }) => {
         );
 
         setDistance(calculatedDistance);
-        setCanAbsen(calculatedDistance <= 10); // 10 meter radius
+        const inRange = calculatedDistance <= 60;
+        setCanAbsen(inRange);
+
+        // Alert jika diluar radius jangkauan
+        if (!inRange) {
+          Swal.fire({
+            icon: "warning",
+            title: "Tidak Bisa Absen Masuk",
+            html: `
+            <p>Anda berada di luar radius jangkauan absensi (kantor/gudang).</p>
+            <p>Jarak Anda: ${Math.round(calculatedDistance)} meter.</p>
+            <p>Jarak Maksimal: 60 meter.</p>
+            `,
+            confirmButtonText: "Mengerti",
+            confirmButtonColor: "#d33",
+            // confirmButtonColor: "#3085d6",
+          });
+        }
       },
       (error) => {
         Swal.fire({
@@ -98,6 +118,21 @@ const MasukPage = ({ handleBackClick }) => {
   }, [userPosition]);
 
   const capture = async () => {
+    // validasi lokasi sebelum ambil foto
+    if (!canAbsen) {
+      Swal.fire({
+        icon: "error",
+        title: "Tidak Bisa Ambil Foto",
+        html: `
+        <p>Anda berada di luar radius jangkauan absensi (kantor/gudang).</p>
+        <p>Jarak Anda: ${Math.round(distance)} meter.</p>
+        <p>Jarak Maksimal: 60 meter.</p>
+        `,
+        confirmButtonColor: "#d33",
+      });
+      return;
+    }
+
     const imageSrc = webcamRef.current.getScreenshot();
     const res = await fetch(imageSrc);
     const blob = await res.blob();
@@ -106,8 +141,8 @@ const MasukPage = ({ handleBackClick }) => {
     const metadata = {
       kategori: "Masuk",
       nama_lengkap,
-      nama_departemen,
-      nama_bagian,
+      nama_gudang,
+      nama_unit,
       nama_kantor,
       tanggal: new Date(),
       jam: new Date().toLocaleTimeString("id-ID"),
@@ -129,6 +164,7 @@ const MasukPage = ({ handleBackClick }) => {
     setImage(null);
   };
 
+  // Perhitungan jarak antara 2 koordinat (Haversine formula)
   const getDistanceFromLatLonInMeters = (lat1, lon1, lat2, lon2) => {
     const R = 6371e3;
     const toRad = (deg) => (deg * Math.PI) / 180;
@@ -169,7 +205,7 @@ const MasukPage = ({ handleBackClick }) => {
             ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
 
             // area watermark
-            const watermarkHeight = 140;
+            const watermarkHeight = 150;
             ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
             ctx.fillRect(
               0,
@@ -184,12 +220,12 @@ const MasukPage = ({ handleBackClick }) => {
 
             const baseY = canvasHeight - watermarkHeight + 25;
             ctx.fillText(
-              `${metadata.kategori} ${metadata.nama_lengkap}`,
+              `ABSENSI: ${metadata.kategori} - NAMA: ${metadata.nama_lengkap}`,
               10,
               baseY
             );
             ctx.fillText(
-              `${metadata.nama_departemen} (${metadata.nama_bagian})`,
+              `${metadata.nama_gudang} - JABATAN (${metadata.nama_unit})`,
               10,
               baseY + 20
             );
@@ -211,6 +247,23 @@ const MasukPage = ({ handleBackClick }) => {
               18
             );
 
+            // RANGE JARAK DARI LOKASI KANTOR/GUDANG DENGAN LOKASI USER
+            const jarakText = distance
+              ? `Jarak dari kantor/gudang: ${Math.round(distance)} meter`
+              : "Jarak dari kantor/gudang: - meter";
+            ctx.fillText(jarakText, 10, baseY + 100);
+
+            // KETERANGAN MISALKAN "DALAM RADIUS" ATAU "LUAR RADIUS"
+            // TEXT BERWARNA MERAH JIKA LUAR RADIUS
+            ctx.fillStyle = canAbsen ? "white" : "red";
+            // TEXT BERWARNA HIJAU JIKA DALAM RADIUS
+            if (canAbsen) ctx.fillStyle = "green";
+            const ketText = canAbsen
+              ? "Status: DALAM RADIUS ABSENSI"
+              : "Status: LUAR RADIUS ABSENSI";
+            ctx.fillText(ketText, 10, baseY + 120);
+
+            // konversi ke blob
             canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.8);
           } catch (err) {
             reject(err);
@@ -245,6 +298,16 @@ const MasukPage = ({ handleBackClick }) => {
     try {
       if (!finalBlob) {
         Swal.fire("Error", "Foto belum diambil", "error");
+        return;
+      }
+
+      if (isTelat && keterangan.trim() === "") {
+        Swal.fire(
+          "Error",
+          "Keterangan wajib diisi jika absen terlambat.",
+          "Anda terlambat, mohon isi keterangan sebelum mengirim absensi.",
+          "error"
+        );
         return;
       }
 
@@ -289,6 +352,7 @@ const MasukPage = ({ handleBackClick }) => {
 
       setImage(null);
       setFinalBlob(null);
+      setKeterangan("");
     } catch (error) {
       Swal.fire("Error", "Gagal menyimpan absensi.", "error");
       console.error("Submit error:", error);
@@ -382,6 +446,7 @@ const MasukPage = ({ handleBackClick }) => {
       fetchJadwalHariIni();
       fetchAbsensiHariIni();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
 
   // Helper function
@@ -402,10 +467,22 @@ const MasukPage = ({ handleBackClick }) => {
     return now >= startTime && now <= endTime;
   };
 
+  const checkTelat = (jamMasukString) => {
+    if (!jamMasukString) return false;
+
+    const [jam, menit] = jamMasukString.split(":").map(Number);
+    const now = new Date();
+    const jamMasuk = new Date();
+    jamMasuk.setHours(jam, menit, 0, 0);
+    return now > jamMasuk;
+  };
+
   useEffect(() => {
     if (dataJadwal && dataJadwal.jam_masuk) {
       const cekBoleh = isWithinAbsenRange(dataJadwal.jam_masuk, 1, 4);
+      const telat = checkTelat(dataJadwal.jam_masuk);
       setBolehAbsen(cekBoleh);
+      setIsTelat(telat);
 
       if (!cekBoleh) {
         Swal.fire({
@@ -418,6 +495,17 @@ const MasukPage = ({ handleBackClick }) => {
           timer: 3000, // otomatis hilang
           showConfirmButton: false, // gaada tombol
         });
+      } else if (telat) {
+        Swal.fire({
+          title: "Anda Terlambat",
+          html: `
+          <p>Jam masuk shift: <strong>${dataJadwal.jam_masuk}</strong></p>
+          <p class="text-danger">Mohon isi keterangan pada form sebelum mengirim absensi.</p>
+          `,
+          icon: "warning",
+          confirmButtonText: "Mengerti",
+          confirmButtonColor: "#ff9800",
+        });
       }
     }
   }, [dataJadwal]);
@@ -428,6 +516,13 @@ const MasukPage = ({ handleBackClick }) => {
     const date = new Date();
     date.setHours(jam + hours, menit, 0, 0);
     return date.toTimeString().slice(0, 5); // format "HH:MM"
+  };
+
+  const subtractHours = (jamString, hours) => {
+    const [jam, menit] = jamString.split(":").map(Number);
+    const date = new Date();
+    date.setHours(jam - hours, menit, 0, 0);
+    return date.toTimeString().slice(0, 5);
   };
 
   return (
@@ -448,16 +543,68 @@ const MasukPage = ({ handleBackClick }) => {
         untuk kembali ke menu Utama.
       </div>
 
+      {/* Info Status */}
+      <div className="col-12 mb-3">
+        <div className="alert alert-info d-flex align-items-center" role="alert">
+          <i className="bx bx-info-circle fs-4 me-2"></i>
+          <div>
+            {dataJadwal && (
+              <div>
+                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} - {dataJadwal.jam_pulang}
+                <br />
+                <small className="text-muted">
+                  Waktu absensi: {subtractHours(dataJadwal.jam_masuk, 1)} - {addHours(dataJadwal.jam_masuk, 4)}
+                </small>
+              </div>
+            )}
+            {distance !== null && (
+              <div className="mt-2">
+                <strong>Jarak Anda dari Kantor:</strong>{" "}
+                <span className={canAbsen ? "text-success" : "text-danger"}>
+                  {Math.round(distance)} meter
+                </span>
+                {!canAbsen && (
+                  <small className="d-block text-danger">
+                    Maksimal jarak: 60 meter
+                  </small>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
         {dataAbsensiHariIni ? (
           // ✅ Sudah absen → tampilkan foto
-          <div className="text-center">
-            <img
-              src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_masuk}`}
-              alt="Foto Absen Masuk"
-              className="img-fluid rounded border"
-              style={{ maxWidth: "400px" }}
-            />
+          <div className="">
+            <div className="text-center">
+              <img
+                src={`${FILE_BASE_URL}/${dataAbsensiHariIni.foto_masuk}`}
+                alt="Foto Absen Masuk"
+                className="img-fluid rounded border"
+                style={{ maxWidth: "800px" }}
+              />
+            </div>
+            {dataAbsensiHariIni.keterangan_masuk && (
+              <div
+                className="text-center m-auto mt-3"
+                style={{ maxWidth: "800px" }}
+              >
+                <div className="mb-2">
+                  <label className="form-label">
+                    Keterangan (wajib diisi):
+                  </label>
+                  <textarea
+                    className="form-control"
+                    rows="2"
+                    value={dataAbsensiHariIni.keterangan_masuk}
+                    // onChange={(e) => setKeterangan(e.target.value)}
+                    readOnly
+                  ></textarea>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           // ✅ Belum absen → kamera & tombol
@@ -477,50 +624,73 @@ const MasukPage = ({ handleBackClick }) => {
                   src={image}
                   alt="Preview"
                   className="img-fluid rounded border"
-                  style={{ maxWidth: "400px" }}
+                  style={{ maxWidth: "1000px" }}
                 />
               )}
             </div>
 
-            <div className="col-12 mt-3 mb-3">
-              {!canAbsen && (
+            {/* Keterangan hanya muncul jika telat */}
+            {isTelat && (
+              <div className="col-12 mt-3 mb-3">
+                <div className="alert alert-warning" role="alert">
+                  <i className="bx bx-time fs-4 me-2"></i>
+                  <strong>Anda terlambat!</strong> Mohon isi keterangan keterlambatan.
+                </div>
                 <div className="mb-2">
-                  <label className="form-label">
-                    Keterangan (wajib diisi):
+                  <label className="form-label text-danger">
+                    Keterangan Keterlambatan (wajib diisi) <span className="text-danger">*</span>
                   </label>
                   <textarea
                     className="form-control"
-                    rows="2"
+                    rows="3"
                     value={keterangan}
                     onChange={(e) => setKeterangan(e.target.value)}
+                    placeholder="Tuliskan alasan keterlambatan Anda..."
                   ></textarea>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="text-center mt-3">
               {!image ? (
                 <button
                   className="btn btn-primary w-100 mt-3"
                   onClick={capture}
-                  disabled={!bolehAbsen}
+                  disabled={!bolehAbsen || !canAbsen}
                 >
-                  Ambil Foto
+                  {!canAbsen ? (
+                    <>
+                      <i className="bx bx-error-circle me-2"></i>
+                      Di Luar Jangkauan ({Math.round(distance)}m)
+                    </>
+                  ) : !bolehAbsen ? (
+                    <>
+                      <i className="bx bx-time me-2"></i>
+                      Belum Waktunya Absen
+                    </>
+                  ) : (
+                    <>
+                      <i className="bx bx-camera me-2"></i>
+                      Ambil Foto
+                    </>
+                  )}
                 </button>
               ) : (
                 <div className="d-grid gap-2">
                   <button
-                    className="btn btn-warning w-100 mt-3"
+                    className="btn btn-warning w-100"
                     onClick={resetCapture}
                   >
+                    <i className="bx bx-revision me-2"></i>
                     Ambil Ulang
                   </button>
                   <button
-                    className="btn btn-success w-100 mt-3"
+                    className="btn btn-success w-100"
                     onClick={handleSubmit}
-                    disabled={!canAbsen && !keterangan}
+                    disabled={isTelat && !keterangan.trim()}
                   >
-                    Submit Absensi
+                    <i className="bx bx-send me-2"></i>
+                    Kirim Absensi Masuk
                   </button>
                 </div>
               )}

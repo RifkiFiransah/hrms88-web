@@ -19,6 +19,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan_local = localStorage.getItem("id_karyawan");
+  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const id_karyawan = [id_karyawan_local];
   const [formData, setFormData] = useState({
     id_karyawan: id_karyawan_local,
@@ -80,6 +81,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
 
   useEffect(() => {
     fetchIzinCuti(detailId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, detailId]);
 
   const handleChange = (e) => {
@@ -162,7 +164,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }, 1000);
 
-      const response = await axios.put(
+     await axios.put(
         `${API_BASE_URL}/cuti-izin/${detailId}`,
         form,
         {
@@ -328,6 +330,62 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           role="dialog"
           style={{ background: "rgba(0,0,0,0.5)" }}
         >
+          <div
+            className="modal-dialog modal-dialog-centered modal-xl"
+            role="document"
+          >
+            <div className="modal-content">
+              <div className="modal-header">
+                <h6 className="modal-title fw-bold">Lampiran Cuti/Izin</h6>
+                <button
+                  type="button"
+                  className="close btn"
+                  onClick={() => setShowModalLampiran(false)}
+                >
+                  <span>&times;</span>
+                </button>
+              </div>
+              <div className="modal-body text-center mb-3">
+                {previewLampiran ? (
+                  typeof previewLampiran === "string" ? (
+                    <img
+                      src={`${FILE_BASE_URL}/${previewLampiran.replace(
+                        /\\/g,
+                        "/"
+                      )}`}
+                      alt="Lampiran"
+                      style={{
+                        width: "100%",
+                        maxHeight: "400px",
+                        objectFit: "contain",
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src={URL.createObjectURL(previewLampiran)}
+                      alt="Lampiran Preview"
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "600px",
+                        objectFit: "contain",
+                      }}
+                    />
+                  )
+                ) : (
+                  <p>Tidak ada lampiran.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* {showModalLampiran && (
+        <div
+          className="modal d-block"
+          tabIndex="-1"
+          role="dialog"
+          style={{ background: "rgba(0,0,0,0.5)" }}
+        >
           <div className="modal-dialog modal-dialog-centered" role="document">
             <div className="modal-content">
               <div className="modal-header">
@@ -373,7 +431,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </>
   );
 };

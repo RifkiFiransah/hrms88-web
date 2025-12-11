@@ -7,54 +7,64 @@ import Swal from "sweetalert2";
 const AddPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
-  const id_user = localStorage.getItem("id_user");
-  const id_karyawan = localStorage.getItem("id_karyawan");
-  const [formData, setFormData] = useState({
-    id_karyawan: id_karyawan,
-    kegiatan: null,
-    lampiran: null,
-    status_reimbusment: "MENUNGGU APPROVAL",
-    is_deleted: 0,
-    nominal: null,
-    tanggal: null,
-  });
+  // const id_user = localStorage.getItem("id_user");
 
-  const handleChange = (e) => {
-    const { id, value, files } = e.target;
-    if (id === "lampiran") {
-      setFormData((prev) => ({ ...prev, [id]: files[0] }));
-    } else {
-      setFormData((prev) => ({ ...prev, [id]: value }));
+  const [optionsKantor, setOptionsKantor] = useState([]);
+  const [selectedKantor, setSelectedKantor] = useState(null);
+
+  const fetchKantor = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/kantor`, {
+        headers: { Authorization: token },
+      });
+      const kantorData = response.data;
+      const options = kantorData.map((kantor) => ({
+        value: kantor.id_kantor,
+        label: kantor.nama_kantor,
+      }));
+      console.log("Kantor :", options);
+      
+      setOptionsKantor(options);
+    } catch (error) {
+      console.error("Error fetching kantor data:", error);
     }
   };
 
+  useEffect(() => {
+    fetchKantor();
+  }, []);
+
+  const [formData, setFormData] = useState({
+    nama_gudang: "",
+    id_kantor: "",
+    latitude: "",
+    longitude: "",
+  });
+
+  const handleChange = (e) => {
+    const { id, value } = e.target;
+    setFormData((prev) => ({ ...prev, [id]: value }));
+  };
+
   const handleSave = async () => {
-    if (!formData) {
+    if (!formData.nama_gudang) {
       Swal.fire({
         title: "Peringatan",
-        text: "Data tidak boleh kosong",
+        text: "Nama Gudang tidak boleh kosong",
         icon: "warning",
         timer: 2000,
         showConfirmButton: false,
       });
       return;
     }
-
-    const form = new FormData();
-    form.append("id_karyawan", formData.id_karyawan);
-    form.append("kegiatan", formData.kegiatan);
-    form.append("status_reimbusment", formData.status_reimbusment);
-    form.append("is_deleted", formData.is_deleted);
-    form.append("nominal", formData.nominal);
-    form.append("tanggal", formData.tanggal);
-
-    if (formData.lampiran) {
-      form.append("lampiran", formData.lampiran);
-    }
-
+    const payload = {
+      nama_gudang: formData.nama_gudang,
+      id_kantor: formData.id_kantor,
+      latitude: formData.latitude,
+      longitude: formData.longitude,
+    };
     let loadingTimeout;
     let loadingShown = false;
-
     try {
       loadingTimeout = setTimeout(() => {
         loadingShown = true;
@@ -67,20 +77,14 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-
-      const response = await axios.post(`${API_BASE_URL}/reimbusment`, form, {
-        headers: {
-          Authorization: token,
-          "Content-Type": "multipart/form-data",
-        },
+     await axios.post(`${API_BASE_URL}/gudang`, payload, {
+        headers: { Authorization: token },
       });
-
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-
       Swal.fire({
         title: "Berhasil",
-        text: "Data Reimbusment berhasil ditambahkan",
+        text: "Data gudang berhasil ditambahkan",
         icon: "success",
         timer: 2000,
         showConfirmButton: false,
@@ -91,7 +95,6 @@ const AddPage = ({ handleBackClick }) => {
       console.error("Error update data:", error);
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-
       Swal.fire({
         title: "Gagal",
         text: "Terjadi kesalahan saat menambahkan data",
@@ -107,9 +110,7 @@ const AddPage = ({ handleBackClick }) => {
       <div className="col-12">
         <div className="divider text-start fw-bold">
           <div className="divider-text">
-            <span className="menu-header-text fs-6">
-              Tambah Data Pengajuan Reimbusment
-            </span>
+            <span className="menu-header-text fs-6">Tambah Data Gudang</span>
           </div>
         </div>
       </div>
@@ -119,52 +120,59 @@ const AddPage = ({ handleBackClick }) => {
         <button className="fw-bold btn btn-link p-0" onClick={handleBackClick}>
           disini
         </button>{" "}
-        untuk kembali ke menu utama pengajuan Reimbusment.
+        untuk kembali ke menu utama Gudang.
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="tanggal" className="form-label">
-          Tanggal
+        <label htmlFor="id_gudang" className="form-label">
+          Nama Kantor
         </label>
-        <input
-          type="date"
-          className="form-control text-uppercase "
-          id="tanggal"
-          onChange={handleChange}
+        <Select
+          id="id_kantor"
+          options={optionsKantor}
+          value={selectedKantor}
+          onChange={(selectedOption) => {
+            setSelectedKantor(selectedOption);
+            setFormData((prev) => ({
+              ...prev,
+              id_kantor: selectedOption ? selectedOption.value : "",
+            }));
+          }}
+          placeholder="PILIH KANTOR"
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="kegiatan" className="form-label">
-          Kegiatan
+        <label htmlFor="nama_gudang" className="form-label">
+          Nama Gudang
         </label>
         <input
           type="text"
           className="form-control"
-          id="kegiatan"
-          placeholder="Kegiatan"
+          id="nama_gudang"
+          placeholder="NAMA GUDANG"
           onChange={handleChange}
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="nominal" className="form-label">
-          Nominal
+        <label htmlFor="latitude" className="form-label">
+          Latitude
         </label>
         <input
-          type="number"
+          type="text"
           className="form-control"
-          id="nominal"
+          id="latitude"
+          placeholder="-0"
+          onChange={handleChange}
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="longitude" className="form-label">
+          Longitude
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="longitude"
           placeholder="0"
-          onChange={handleChange}
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="lampiran" className="form-label">
-          File Lampiran
-        </label>
-        <input
-          type="file"
-          className="form-control"
-          id="lampiran"
-          placeholder=""
           onChange={handleChange}
         />
       </div>

@@ -7,7 +7,9 @@
         "icon": "bx bx-home-circle",
         "available": true,
         "link": "/1/dashboard",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -19,7 +21,9 @@
         "icon": "bx bx-user-circle",
         "available": true,
         "link": "/1/profile",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -31,14 +35,18 @@
         "icon": "bx bx-user-x",
         "available": true,
         "link": "/1/cuti-izin",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Cuti & Izin Karyawan",
         "icon": "bx bx-calendar-x",
         "available": true,
         "link": "/1/cuti-izin-karyawan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -50,14 +58,18 @@
         "icon": "bx bx-time-five",
         "available": true,
         "link": "/1/jadwal",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Jadwal Karyawan",
         "icon": "bx bx-calendar-check",
         "available": true,
         "link": "/1/jadwal-karyawan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -69,14 +81,18 @@
         "icon": "bx bx-check-circle",
         "available": true,
         "link": "/1/absensi",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Riwayat Absensi Karyawan",
         "icon": "bx bx-check-double",
         "available": true,
         "link": "/1/absensi-karyawan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -88,14 +104,18 @@
         "icon": "bx bx-list-check",
         "available": true,
         "link": "/1/report",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Laporan Harian Karyawan",
         "icon": "bx bx-bar-chart-alt-2",
         "available": true,
         "link": "/1/report-karyawan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -107,14 +127,18 @@
         "icon": "bx bx-wallet",
         "available": true,
         "link": "/1/gaji",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Penggajian Karyawan",
         "icon": "bx bx-money",
         "available": true,
         "link": "/1/gaji-karyawan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -126,42 +150,54 @@
         "icon": "bx bx-building",
         "available": true,
         "link": "/1/kantor",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Gudang",
         "icon": "bx bx-package",
         "available": true,
         "link": "/1/gudang",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Unit",
         "icon": "bx bx-grid-alt",
         "available": true,
         "link": "/1/unit",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Shift",
         "icon": "bx bx-time",
         "available": true,
         "link": "/1/shift",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
-       {
+      {
         "text": "Jadwal",
         "icon": "bx bx-calendar-alt",
         "available": true,
         "link": "/1/data-jadwal",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Karyawan",
         "icon": "bx bx-group",
         "available": true,
         "link": "/1/karyawan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -173,14 +209,18 @@
         "icon": "bx bx-info-circle",
         "available": true,
         "link": "/1/tentang",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       },
       {
         "text": "Bantuan",
         "icon": "bx bx-help-circle",
         "available": true,
         "link": "/1/bantuan",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -192,7 +232,9 @@
         "icon": "bx bx-log-out",
         "available": true,
         "link": "/1/logout",
-        "roles": ["1"]
+        "roles": [
+          "1"
+        ]
       }
     ]
   },
@@ -204,7 +246,9 @@
         "icon": "bx bx-home",
         "available": true,
         "link": "/2/dashboard",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
@@ -216,38 +260,9 @@
         "icon": "bx bx-user",
         "available": true,
         "link": "/2/profile",
-        "roles": ["2"]
-      }
-    ]
-  },
-  {
-    "header": "Jadwal Shift",
-    "items": [
-      {
-        "text": "Jadwal Shift",
-        "icon": "bx bx-calendar-check",
-        "available": true,
-        "link": "/2/jadwal",
-        "roles": ["2"]
-      }
-    ]
-  },
-  {
-    "header": "Absensi",
-    "items": [
-      {
-        "text": "Absensi",
-        "icon": "bx bx-calendar-check",
-        "available": true,
-        "link": "/2/absensi",
-        "roles": ["2"]
-      },
-      {
-        "text": "Absensi Karyawan",
-        "icon": "bx bx-calendar-check",
-        "available": true,
-        "link": "/2/absensi-karyawan",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
@@ -256,40 +271,80 @@
     "items": [
       {
         "text": "Cuti & Izin",
-        "icon": "bx bx-file",
+        "icon": "bx bx-user-x",
         "available": true,
         "link": "/2/cuti-izin",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
       {
         "text": "Cuti & Izin Karyawan",
-        "icon": "bx bx-file",
+        "icon": "bx bx-calendar-x",
         "available": true,
         "link": "/2/cuti-izin-karyawan",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
   {
-    "header": "Reimbusement",
+    "header": "Jadwal Shift",
     "items": [
       {
-        "text": "Reimbusement",
-        "icon": "bx bx-wallet",
+        "text": "Jadwal Shift",
+        "icon": "bx bx-time-five",
         "available": true,
-        "link": "/2/reimbusment",
-        "roles": ["2"]
+        "link": "/2/jadwal",
+        "roles": [
+          "2"
+        ]
       },
-       {
-        "text": "Reimbus Karyawan",
-        "icon": "bx bx-wallet",
+      {
+        "text": "Jadwal Karyawan",
+        "icon": "bx bx-calendar-check",
         "available": true,
-        "link": "/2/reimbusment-karyawan",
-        "roles": ["2"]
+        "link": "/2/jadwal-karyawan",
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
-   {
+  {
+    "header": "Absensi",
+    "items": [
+      {
+        "text": "Riwayat Absensi",
+        "icon": "bx bx-check-circle",
+        "available": true,
+        "link": "/2/absensi",
+        "roles": [
+          "2"
+        ]
+      },
+      {
+        "text": "Riwayat Absensi Karyawan",
+        "icon": "bx bx-check-double",
+        "available": true,
+        "link": "/2/absensi-karyawan",
+        "roles": [
+          "2"
+        ]
+      },
+      {
+        "text": "Riwayat Absensi",
+        "icon": "bx bx-check",
+        "available": true,
+        "link": "/2/riwayat-absensi-karyawan",
+        "roles": [
+          "2"
+        ]
+      }
+    ]
+  },
+  {
     "header": "Laporan Harian",
     "items": [
       {
@@ -297,45 +352,50 @@
         "icon": "bx bx-list-check",
         "available": true,
         "link": "/2/report",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
       {
-        "text": "Laporan Karyawan",
-        "icon": "bx bx-list-check",
+        "text": "Laporan Harian Karyawan",
+        "icon": "bx bx-bar-chart-alt-2",
         "available": true,
         "link": "/2/report-karyawan",
-        "roles": ["2"]
-      }
-    ]
-  },
-  {
-    "header": "Pengumuman",
-    "items": [
+        "roles": [
+          "2"
+        ]
+      },
       {
-        "text": "Pengumuman",
-        "icon": "bx bx-clipboard",
+        "text": "Rekap Laporan Harian Karyawan",
+        "icon": "bx bx-bar-chart-alt-2",
         "available": true,
-        "link": "/2/pengumuman",
-        "roles": ["2"]
+        "link": "/2/rekap-report-karyawan",
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
   {
-    "header": "Penggajian",
+    "header": "Slip Gaji",
     "items": [
       {
         "text": "Slip Gaji",
-        "icon": "bx bx-dock-top",
+        "icon": "bx bx-wallet",
         "available": true,
         "link": "/2/gaji",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
       {
         "text": "Penggajian Karyawan",
-        "icon": "bx bx-dock-top",
+        "icon": "bx bx-money",
         "available": true,
         "link": "/2/gaji-karyawan",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
@@ -344,45 +404,80 @@
     "items": [
       {
         "text": "Kantor",
-        "icon": "bx bx-buildings",
+        "icon": "bx bx-building",
         "available": true,
         "link": "/2/kantor",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
       {
-        "text": "Departemen",
-        "icon": "bx bx-detail",
+        "text": "Gudang",
+        "icon": "bx bx-package",
         "available": true,
-        "link": "/2/departemen",
-        "roles": ["2"]
+        "link": "/2/gudang",
+        "roles": [
+          "2"
+        ]
       },
       {
         "text": "Unit",
-        "icon": "bx bx-detail",
+        "icon": "bx bx-grid-alt",
         "available": true,
         "link": "/2/unit",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
       {
         "text": "Shift",
-        "icon": "bx bx-table",
+        "icon": "bx bx-time",
         "available": true,
         "link": "/2/shift",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
-       {
+      {
         "text": "Jadwal",
-        "icon": "bx bx-calendar-check",
+        "icon": "bx bx-calendar-alt",
         "available": true,
         "link": "/2/data-jadwal",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       },
       {
         "text": "Karyawan",
-        "icon": "bx bx-user",
+        "icon": "bx bx-group",
         "available": true,
         "link": "/2/karyawan",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
+      }
+    ]
+  },
+  {
+    "header": "About & Help",
+    "items": [
+      {
+        "text": "tentang",
+        "icon": "bx bx-info-circle",
+        "available": true,
+        "link": "/2/tentang",
+        "roles": [
+          "2"
+        ]
+      },
+      {
+        "text": "Bantuan",
+        "icon": "bx bx-help-circle",
+        "available": true,
+        "link": "/2/bantuan",
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
@@ -394,7 +489,9 @@
         "icon": "bx bx-key",
         "available": true,
         "link": "/2/logout",
-        "roles": ["2"]
+        "roles": [
+          "2"
+        ]
       }
     ]
   },
@@ -406,7 +503,9 @@
         "icon": "bx bx-home",
         "available": true,
         "link": "/3/dashboard",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
@@ -418,38 +517,9 @@
         "icon": "bx bx-user",
         "available": true,
         "link": "/3/profile",
-        "roles": ["3"]
-      }
-    ]
-  },
-  {
-    "header": "Jadwal Shift",
-    "items": [
-      {
-        "text": "Jadwal Shift",
-        "icon": "bx bx-calendar-check",
-        "available": true,
-        "link": "/3/jadwal",
-        "roles": ["3"]
-      }
-    ]
-  },
-  {
-    "header": "Absensi",
-    "items": [
-      {
-        "text": "Absensi",
-        "icon": "bx bx-calendar-check",
-        "available": true,
-        "link": "/3/absensi",
-        "roles": ["3"]
-      },
-      {
-        "text": "Absensi Karyawan",
-        "icon": "bx bx-calendar-check",
-        "available": true,
-        "link": "/3/absensi-karyawan",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
@@ -458,21 +528,80 @@
     "items": [
       {
         "text": "Cuti & Izin",
-        "icon": "bx bx-file",
+        "icon": "bx bx-user-x",
         "available": true,
         "link": "/3/cuti-izin",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       },
       {
         "text": "Cuti & Izin Karyawan",
-        "icon": "bx bx-file",
+        "icon": "bx bx-calendar-x",
         "available": true,
         "link": "/3/cuti-izin-karyawan",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
-   {
+  {
+    "header": "Jadwal Shift",
+    "items": [
+      {
+        "text": "Jadwal Shift",
+        "icon": "bx bx-time-five",
+        "available": true,
+        "link": "/3/jadwal",
+        "roles": [
+          "3"
+        ]
+      },
+      {
+        "text": "Jadwal Karyawan",
+        "icon": "bx bx-calendar-check",
+        "available": true,
+        "link": "/3/jadwal-karyawan",
+        "roles": [
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "header": "Absensi",
+    "items": [
+      {
+        "text": "Riwayat Absensi",
+        "icon": "bx bx-check-circle",
+        "available": true,
+        "link": "/3/absensi",
+        "roles": [
+          "3"
+        ]
+      },
+      {
+        "text": "Riwayat Absensi Karyawan",
+        "icon": "bx bx-check-double",
+        "available": true,
+        "link": "/3/absensi-karyawan",
+        "roles": [
+          "3"
+        ]
+      },
+      {
+        "text": "Riwayat Absensi",
+        "icon": "bx bx-check",
+        "available": true,
+        "link": "/3/riwayat-absensi-karyawan",
+        "roles": [
+          "3"
+        ]
+      }
+    ]
+  },
+  {
     "header": "Laporan Harian",
     "items": [
       {
@@ -480,57 +609,105 @@
         "icon": "bx bx-list-check",
         "available": true,
         "link": "/3/report",
-        "roles": ["3"]
-      }
-    ]
-  },
-  {
-    "header": "Reimbusement",
-    "items": [
-      {
-        "text": "Reimbusement",
-        "icon": "bx bx-wallet",
-        "available": true,
-        "link": "/3/reimbusment",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       },
-       {
-        "text": "Reimbus Karyawan",
-        "icon": "bx bx-wallet",
+      {
+        "text": "Laporan Harian Karyawan",
+        "icon": "bx bx-bar-chart-alt-2",
         "available": true,
-        "link": "/3/reimbusment-karyawan",
-        "roles": ["3"]
+        "link": "/3/report-karyawan",
+        "roles": [
+          "3"
+        ]
+      },
+      {
+        "text": "Rekap Laporan Harian Karyawan",
+        "icon": "bx bx-bar-chart-alt-2",
+        "available": true,
+        "link": "/3/rekap-report-karyawan",
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
   {
-    "header": "Pengumuman",
+    "header": "Slip Gaji",
     "items": [
       {
-        "text": "Pengumuman",
-        "icon": "bx bx-clipboard",
+        "text": "Slip Gaji",
+        "icon": "bx bx-wallet",
         "available": true,
-        "link": "/3/pengumuman",
-        "roles": ["3"]
+        "link": "/3/gaji",
+        "roles": [
+          "3"
+        ]
+      },
+      {
+        "text": "Penggajian Karyawan",
+        "icon": "bx bx-money",
+        "available": true,
+        "link": "/3/gaji-karyawan",
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
   {
     "header": "Master Data",
     "items": [
-       {
+      {
+        "text": "Shift",
+        "icon": "bx bx-calendar-check",
+        "available": true,
+        "link": "/3/data-shift",
+        "roles": [
+          "3"
+        ]
+      },
+      {
         "text": "Jadwal",
         "icon": "bx bx-calendar-check",
         "available": true,
         "link": "/3/data-jadwal",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       },
       {
         "text": "Karyawan",
         "icon": "bx bx-user",
         "available": true,
         "link": "/3/karyawan",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "header": "About & Help",
+    "items": [
+      {
+        "text": "tentang",
+        "icon": "bx bx-info-circle",
+        "available": true,
+        "link": "/3/tentang",
+        "roles": [
+          "3"
+        ]
+      },
+      {
+        "text": "Bantuan",
+        "icon": "bx bx-help-circle",
+        "available": true,
+        "link": "/3/bantuan",
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
@@ -542,7 +719,9 @@
         "icon": "bx bx-key",
         "available": true,
         "link": "/3/logout",
-        "roles": ["3"]
+        "roles": [
+          "3"
+        ]
       }
     ]
   },
@@ -554,7 +733,9 @@
         "icon": "bx bx-home",
         "available": true,
         "link": "/4/dashboard",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -566,7 +747,9 @@
         "icon": "bx bx-user",
         "available": true,
         "link": "/4/profile",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -578,7 +761,9 @@
         "icon": "bx bx-calendar-check",
         "available": true,
         "link": "/4/jadwal",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -590,7 +775,9 @@
         "icon": "bx bx-calendar-check",
         "available": true,
         "link": "/4/absensi",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -602,11 +789,13 @@
         "icon": "bx bx-file",
         "available": true,
         "link": "/4/cuti-izin",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
-   {
+  {
     "header": "Laporan Harian",
     "items": [
       {
@@ -614,7 +803,9 @@
         "icon": "bx bx-list-check",
         "available": true,
         "link": "/4/report",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -626,7 +817,32 @@
         "icon": "bx bx-money",
         "available": true,
         "link": "/4/gaji",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
+      }
+    ]
+  },
+  {
+    "header": "About & Help",
+    "items": [
+      {
+        "text": "tentang",
+        "icon": "bx bx-info-circle",
+        "available": true,
+        "link": "/4/tentang",
+        "roles": [
+          "4"
+        ]
+      },
+      {
+        "text": "Bantuan",
+        "icon": "bx bx-help-circle",
+        "available": true,
+        "link": "/4/bantuan",
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -638,7 +854,9 @@
         "icon": "bx bx-key",
         "available": true,
         "link": "/4/logout",
-        "roles": ["4"]
+        "roles": [
+          "4"
+        ]
       }
     ]
   },
@@ -650,7 +868,9 @@
         "icon": "bx bx-home",
         "available": true,
         "link": "/5/dashboard",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -662,7 +882,9 @@
         "icon": "bx bx-id-card",
         "available": true,
         "link": "/5/absensi-karyawan",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -674,7 +896,9 @@
         "icon": "bx bx-user-x",
         "available": true,
         "link": "/5/cuti-izin-karyawan",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -686,7 +910,9 @@
         "icon": "bx bx-file",
         "available": true,
         "link": "/5/report-karyawan",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -698,7 +924,9 @@
         "icon": "bx bx-wallet",
         "available": true,
         "link": "/5/reimbusment-karyawan",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -710,7 +938,9 @@
         "icon": "bx bx-money",
         "available": true,
         "link": "/5/gaji",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -722,7 +952,9 @@
         "icon": "bx bx-group",
         "available": true,
         "link": "/5/karyawan",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   },
@@ -734,7 +966,9 @@
         "icon": "bx bx-key",
         "available": true,
         "link": "/5/logout",
-        "roles": ["5"]
+        "roles": [
+          "5"
+        ]
       }
     ]
   }

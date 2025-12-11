@@ -1,39 +1,38 @@
 import { useState, useEffect } from "react";
 import DetailPage from "./detailPage";
 import axios from "axios";
-// import Select from "react-select";
+import Select from "react-select";
 import Swal from "sweetalert2";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import DataTable from "react-data-table-component";
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   // eslint-disable-next-line no-unused-vars
   const id_karyawan = localStorage.getItem("id_karyawan");
-  const id_gudang = localStorage.getItem("id_gudang");
-  const id_unit = localStorage.getItem("id_unit");
   const [data, setData] = useState([]);
   const [currentView, setCurrentView] = useState("index");
-  // const [optionsGudang, setOptionsGudang] = useState([]);
+  const [optionsGudang, setOptionsGudang] = useState([]);
   // eslint-disable-next-line no-unused-vars
-  // const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
-  // const [optionsUnit, setOptionsUnit] = useState([]);
+  const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
+  const [optionsUnit, setOptionsUnit] = useState([]);
   // eslint-disable-next-line no-unused-vars
-  // const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
-  // const [optionsKaryawan, setOptionsKaryawan] = useState([]);
+  const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
+  const [optionsKaryawan, setOptionsKaryawan] = useState([]);
   // eslint-disable-next-line no-unused-vars
-  // const [selectedOptionsKaryawan, setSelectedOptionsKaryawan] = useState([]);
+  const [selectedOptionsKaryawan, setSelectedOptionsKaryawan] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [detailData, setDetailData] = useState({
-    id_karyawan: id_karyawan,
+    id_karyawan: null,
     bulan: null,
     tahun: null,
   });
   const [filters, setFilters] = useState({
-    id_gudang: [id_gudang],
-    id_unit: [id_unit],
-    id_karyawan: [id_karyawan],
+    id_gudang: [],
+    id_unit: [],
+    id_karyawan: [],
     bulan: null,
     tahun: null,
   });
@@ -71,149 +70,149 @@ const IndexPage = () => {
     fetchGajiKaryawan();
   };
 
-  // const fetchGudang = async () => {
-  //   let loadingTimeout;
-  //   let loadingShown = false;
-  //   try {
-  //     loadingTimeout = setTimeout(() => {
-  //       loadingShown = true;
-  //       Swal.fire({
-  //         title: "Mohon tunggu...",
-  //         text: "Sedang memproses data",
-  //         allowOutsideClick: false,
-  //         didOpen: () => {
-  //           Swal.showLoading();
-  //         },
-  //       });
-  //     }, 1000);
-  //     const response = await axios.get(`${API_BASE_URL}/gudang`, {
-  //       headers: { Authorization: token },
-  //     });
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-  //     const options = response.data.map((data) => ({
-  //       value: data.id_gudang,
-  //       label: data.nama_gudang,
-  //     }));
-  //     setOptionsGudang(options);
-  //   } catch (error) {
-  //     console.error("Error fetching data:", error);
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-  //     Swal.fire({
-  //       title: "Gagal",
-  //       text: "Terjadi kesalahan saat menampilkan data",
-  //       icon: "error",
-  //       timer: 2000,
-  //       showConfirmButton: false,
-  //     });
-  //   }
-  // };
+  const fetchGudang = async () => {
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
+        headers: { Authorization: token },
+      });
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      const options = response.data.gudang.map((data) => ({
+        value: data.id_gudang,
+        label: data.nama_gudang,
+      }));
+      setOptionsGudang(options);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
 
-  // const fetchUnit = async () => {
-  //   let loadingTimeout;
-  //   let loadingShown = false;
+  const fetchUnit = async () => {
+    let loadingTimeout;
+    let loadingShown = false;
 
-  //   try {
-  //     loadingTimeout = setTimeout(() => {
-  //       loadingShown = true;
-  //       Swal.fire({
-  //         title: "Mohon tunggu...",
-  //         text: "Sedang memproses data",
-  //         allowOutsideClick: false,
-  //         didOpen: () => {
-  //           Swal.showLoading();
-  //         },
-  //       });
-  //     }, 1000);
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
 
-  //     // const response = await axios.post(
-  //     //   `${API_BASE_URL}/bagian/by-departemen`,
-  //     //   { id_gudang: id_gudangList }, // dikirim sebagai array di body
-  //     //   {
-  //     //     headers: { Authorization: token },
-  //     //   }
-  //     // );
-  //     const response = await axios.get(
-  //       `${API_BASE_URL}/unit`,
-  //       {
-  //         headers: { Authorization: token },
-  //       }
-  //     );
+      // const response = await axios.post(
+      //   `${API_BASE_URL}/bagian/by-departemen`,
+      //   { id_gudang: id_gudangList }, // dikirim sebagai array di body
+      //   {
+      //     headers: { Authorization: token },
+      //   }
+      // );
+      const response = await axios.get(
+        `${API_BASE_URL}/unit`,
+        {
+          headers: { Authorization: token },
+        }
+      );
 
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
 
-  //     const options = response.data.map((data) => ({
-  //       value: data.id_unit,
-  //       label: data.nama_unit,
-  //     }));
-  //     setOptionsUnit(options);
-  //   } catch (error) {
-  //     console.error("Error fetching unit:", error);
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
+      const options = response.data.unit.map((data) => ({
+        value: data.id_unit,
+        label: data.nama_unit,
+      }));
+      setOptionsUnit(options);
+    } catch (error) {
+      console.error("Error fetching unit:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
 
-  //     Swal.fire({
-  //       title: "Gagal",
-  //       text: "Terjadi kesalahan saat menampilkan data unit",
-  //       icon: "error",
-  //       timer: 2000,
-  //       showConfirmButton: false,
-  //     });
-  //   }
-  // };
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data unit",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
 
-  // const fetchKaryawan = async () => {
-  //   let loadingTimeout;
-  //   let loadingShown = false;
-  //   try {
-  //     loadingTimeout = setTimeout(() => {
-  //       loadingShown = true;
-  //       Swal.fire({
-  //         title: "Mohon tunggu...",
-  //         text: "Sedang memproses data",
-  //         allowOutsideClick: false,
-  //         didOpen: () => {
-  //           Swal.showLoading();
-  //         },
-  //       });
-  //     }, 1000);
+  const fetchKaryawan = async () => {
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
 
-  //     const response = await axios.post(
-  //       `${API_BASE_URL}/karyawan/filters`,
-  //       {
-  //         id_unit: tempFilters.id_unit || [],
-  //         id_gudang: tempFilters.id_gudang || [],
-  //       },
-  //       {
-  //         headers: { Authorization: token },
-  //       }
-  //     );
+      const response = await axios.post(
+        `${API_BASE_URL}/karyawan/filters`,
+        {
+          id_unit: tempFilters.id_unit || [],
+          id_gudang: tempFilters.id_gudang || [],
+        },
+        {
+          headers: { Authorization: token },
+        }
+      );
 
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
 
-  //     // map response data ke format React Select
-  //     const options = response.data.map((karyawan) => ({
-  //       value: karyawan.id_karyawan,
-  //       label: karyawan.nama,
-  //     }));
+      // map response data ke format React Select
+      const options = response.data.karyawan.map((karyawan) => ({
+        value: karyawan.id_karyawan,
+        label: karyawan.nama,
+      }));
 
-  //     setOptionsKaryawan(options);
-  //   } catch (error) {
-  //     console.error("Error fetching data:", error);
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-  //     Swal.fire({
-  //       title: "Gagal",
-  //       text: "Terjadi kesalahan saat menampilkan data karyawan",
-  //       icon: "error",
-  //       timer: 2000,
-  //       showConfirmButton: false,
-  //     });
-  //   }
-  // };
+      setOptionsKaryawan(options);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat menampilkan data karyawan",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
 
   const fetchGajiKaryawan = async () => {
     // const now = new Date();
@@ -273,36 +272,36 @@ const IndexPage = () => {
   };
 
   useEffect(() => {
-    // fetchGudang();
+    fetchGudang();
     fetchGajiKaryawan();
-    // fetchUnit();
+    fetchUnit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // useEffect(() => {
-  //   if (tempFilters.id_gudang?.length > 0) {
-  //     fetchUnit(tempFilters.id_gudang);
-  //   } else {
-  //     setOptionsUnit([]);
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [tempFilters.id_gudang]);
+  useEffect(() => {
+    if (tempFilters.id_gudang?.length > 0) {
+      fetchUnit(tempFilters.id_gudang);
+    } else {
+      setOptionsUnit([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempFilters.id_gudang]);
 
-  // useEffect(() => {
-  //   if (
-  //     tempFilters.id_gudang?.length > 0 ||
-  //     tempFilters.id_unit?.length > 0
-  //   ) {
-  //     fetchKaryawan();
-  //   } else {
-  //     setOptionsKaryawan([]);
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [tempFilters.id_unit, tempFilters.id_gudang]);
+  useEffect(() => {
+    if (
+      tempFilters.id_gudang?.length > 0 ||
+      tempFilters.id_unit?.length > 0
+    ) {
+      fetchKaryawan();
+    } else {
+      setOptionsKaryawan([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempFilters.id_unit, tempFilters.id_gudang]);
 
-  // useEffect(() => {
-  //   setSelectedOptionsKaryawan([]);
-  // }, [tempFilters.id_unit]);
+  useEffect(() => {
+    setSelectedOptionsKaryawan([]);
+  }, [tempFilters.id_unit]);
 
   const handleApplyFilter = () => {
     setFilters(tempFilters);
@@ -707,6 +706,121 @@ const IndexPage = () => {
     }
   };
 
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Karyawan",
+      selector: (row) => row.nama,
+      sortable: true,
+    },
+    {
+      name: "Gudang",
+      selector: (row) => row.nama_gudang,
+      sortable: true,
+    },
+    {
+      name: "Unit",
+      selector: (row) => row.nama_unit,
+      sortable: true,
+    },
+    {
+      name: "Kantor",
+      selector: (row) => row.nama_kantor,
+      sortable: true,
+    },
+    {
+      name: "Periode",
+      selector: (row) => {
+        const namaBulanIndo = [
+          "Januari",
+          "Februari",
+          "Maret",
+          "April",
+          "Mei",
+          "Juni",
+          "Juli",
+          "Agustus",
+          "September",
+          "Oktober",
+          "November",
+          "Desember",
+        ];
+        const bulanIndex = parseInt(row.bulan_gaji, 10) - 1;
+        const namaBulan = namaBulanIndo[bulanIndex] || "-";
+        return `${namaBulan} ${row.tahun_gaji}`;
+      },
+      sortable: true,
+    },
+    {
+      name: "Sub Total Pemasukan",
+      selector: (row) => (Number(row.gaji_pokok) + Number(row.gaji_bonus) + Number(row.gaji_lembur)).toLocaleString("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }),
+      sortable: true,
+    },
+    {
+      name: "Sub Total Potongan",
+      selector: (row) => (Number(row.potongan_telat) + Number(row.potongan_cuti) + Number(row.potongan_izin)).toLocaleString("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }),
+      sortable: true,
+    },
+    {
+      name: "Total Gaji",
+      selector: (row) => Number(row.total_gaji).toLocaleString("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }),
+      sortable: true,
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
+  };
+
   return (
     <div>
       {currentView === "index" && (
@@ -739,7 +853,7 @@ const IndexPage = () => {
                 <div className="col-lg-12 mb-3">
                   <div className="row">
                     {/* Filter Gudang */}
-                    {/* <div className="col-md-3 mb-3">
+                    <div className="col-md-3 mb-3">
                       <label htmlFor="id_gudang" className="form-label">
                         Pilih Gudang
                       </label>
@@ -763,10 +877,10 @@ const IndexPage = () => {
                         isMulti
                         placeholder="Pilih Gudang"
                       />
-                    </div> */}
+                    </div>
 
                     {/* Filter Unit / Bagian */}
-                    {/* <div className="col-md-3 mb-3">
+                    <div className="col-md-3 mb-3">
                       <label htmlFor="id_unit" className="form-label">
                         Pilih Unit
                       </label>
@@ -789,10 +903,10 @@ const IndexPage = () => {
                         isMulti
                         placeholder="Pilih Unit"
                       />
-                    </div> */}
+                    </div>
 
                     {/* Filter Karyawan */}
-                    {/* <div className="col-md-3 mb-3">
+                    <div className="col-md-3 mb-3">
                       <label htmlFor="id_karyawan" className="form-label">
                         Pilih Karyawan
                       </label>
@@ -813,7 +927,7 @@ const IndexPage = () => {
                         isMulti
                         placeholder="Pilih Karyawan"
                       />
-                    </div> */}
+                    </div>
 
                     {/* Filter Bulan */}
                     <div className="col-md-3 mb-3">
@@ -923,87 +1037,29 @@ const IndexPage = () => {
               </>
             )}
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr
-                      style={{ cursor: "pointer" }}
-                      onClick={() => handlePageChange()}
-                    >
-                      <th style={{ width: "5px" }}>No</th>
-                      <th>Karyawan</th>
-                      <th>Gudang</th>
-                      <th>Unit</th>
-                      <th>Kantor</th>
-                      <th>Periode</th>
-                      <th>Sub Total Pemasukan</th>
-                      <th>Sub Total Potongan</th>
-                      <th>Total Gaji</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_gaji}
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handlePageChange(item)}
-                      >
-                        <td>{index + 1}</td>
-                        <td>{item.nama}</td>
-                        <td>{item.nama_gudang}</td>
-                        <td>{item.nama_unit}</td>
-                        <td>{item.nama_kantor}</td>
-                        <td>
-                          {(() => {
-                            const namaBulanIndo = [
-                              "Januari",
-                              "Februari",
-                              "Maret",
-                              "April",
-                              "Mei",
-                              "Juni",
-                              "Juli",
-                              "Agustus",
-                              "September",
-                              "Oktober",
-                              "November",
-                              "Desember",
-                            ];
-                            const bulanIndex =
-                              parseInt(item.bulan_gaji, 10) - 1;
-                            const namaBulan = namaBulanIndo[bulanIndex] || "-";
-                            return `${namaBulan} ${item.tahun_gaji}`;
-                          })()}
-                        </td>
-                        <td>
-                          {(Number(item.gaji_pokok) + Number(item.gaji_bonus) + Number(item.gaji_lembur)).
-                          toLocaleString("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0,
-                          })}
-                        </td>
-                        <td>
-                          {(Number(item.potongan_telat) + Number(item.potongan_cuti) + Number(item.potongan_izin)).toLocaleString("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0,
-                          })}
-                        </td>
-                        <td>
-                          {Number(item.total_gaji).toLocaleString("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0,
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-money fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data penggajian
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

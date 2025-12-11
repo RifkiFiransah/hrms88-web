@@ -52,6 +52,130 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     fetchShift(detailId);
   }, [token, detailId]);
 
+  const handleChange = (e) => {
+    const { id, value } = e.target;
+    setFormData((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleDeleteRow = async () => {
+    const result = await Swal.fire({
+      title: "Konfirmasi",
+      text: `Apakah data Shift akan dihapus?`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Hapus",
+      cancelButtonText: "Batal",
+    });
+    if (result.isConfirmed) {
+      let loadingTimeout;
+      let loadingShown = false;
+      try {
+        loadingTimeout = setTimeout(() => {
+          loadingShown = true;
+          Swal.fire({
+            title: "Mohon tunggu...",
+            text: "Sedang memproses data",
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            },
+          });
+        }, 1000);
+        const response = await axios.delete(
+          `${API_BASE_URL}/shift/${detailId}`,
+          {
+            headers: { Authorization: token },
+            data: formData,
+          }
+        );
+        clearTimeout(loadingTimeout);
+        if (loadingShown && Swal.isVisible()) Swal.close();
+        Swal.fire({
+          title: "Berhasil",
+          text: "Data Shift dihapus",
+          icon: "success",
+          timer: 2000,
+          showConfirmButton: false,
+        }).then(() => {
+          handleBackClick();
+        });
+      } catch (error) {
+        console.error("Error update data:", error);
+        clearTimeout(loadingTimeout);
+        if (loadingShown && Swal.isVisible()) Swal.close();
+        Swal.fire({
+          title: "Gagal",
+          text: "Terjadi kesalahan saat menghapus data",
+          icon: "error",
+          timer: 2000,
+          showConfirmButton: false,
+        });
+      }
+    }
+  };
+
+  const handleSave = async () => {
+    if (!formData.nama_shift || !formData.jam_masuk || !formData.jam_pulang) {
+      Swal.fire({
+        title: "Peringatan",
+        text: "Data tidak boleh kosong",
+        icon: "warning",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+      return;
+    }
+    let loadingTimeout;
+    let loadingShown = false;
+    try {
+      loadingTimeout = setTimeout(() => {
+        loadingShown = true;
+        Swal.fire({
+          title: "Mohon tunggu...",
+          text: "Sedang memproses data",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }, 1000);
+      const payload = {
+        nama_shift: formData.nama_shift,
+        jam_masuk: formData.jam_masuk,
+        jam_pulang: formData.jam_pulang,
+      };
+      const response = await axios.put(
+        `${API_BASE_URL}/shift/${detailId}`,
+        payload,
+        {
+          headers: { Authorization: token },
+        }
+      );
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Berhasil",
+        text: "Data Shift diperbaharui",
+        icon: "success",
+        timer: 2000,
+        showConfirmButton: false,
+      }).then(() => {
+        handleBackClick();
+      });
+    } catch (error) {
+      console.error("Error update data:", error);
+      clearTimeout(loadingTimeout);
+      if (loadingShown && Swal.isVisible()) Swal.close();
+      Swal.fire({
+        title: "Gagal",
+        text: "Terjadi kesalahan saat memperbarui data",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+  };
+
   const calculateDuration = (start, end) => {
     if (!start || !end) return "";
 
@@ -114,7 +238,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="nama_shift"
           placeholder="NAMA Shift"
           value={formData.nama_shift || ""}
-          readOnly
+          onChange={handleChange}
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
@@ -127,7 +251,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="jam_masuk"
           placeholder="00:00"
           value={formData.jam_masuk || ""}
-          readOnly
+          onChange={handleChange}
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
@@ -140,7 +264,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="jam_pulang"
           placeholder="00:00"
           value={formData.jam_pulang || ""}
-          readOnly
+          onChange={handleChange}
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
@@ -154,6 +278,22 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           value={durasi}
           readOnly
         />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="proses" className="form-label">
+          Proses
+        </label>
+        <button className="btn btn-primary w-100" onClick={handleSave}>
+          SIMPAN DATA
+        </button>
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="proses" className="form-label">
+          Proses
+        </label>
+        <button className="btn btn-danger w-100" onClick={handleDeleteRow}>
+          HAPUS DATA
+        </button>
       </div>
     </div>
   );

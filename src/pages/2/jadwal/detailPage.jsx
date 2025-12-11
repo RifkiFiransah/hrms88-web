@@ -1,7 +1,9 @@
 import axios from "axios";
+// eslint-disable-next-line no-unused-vars
 import { useEffect, useState, useCallback } from "react";
 import PropTypes from "prop-types";
 import Swal from "sweetalert2";
+// eslint-disable-next-line no-unused-vars
 import Select from "react-select";
 
 const DetailPage = ({ detailData, handleBackClick }) => {
@@ -56,6 +58,7 @@ const DetailPage = ({ detailData, handleBackClick }) => {
     if (token && id_karyawan && bulan && tahun) {
       fetchDetailJadwal(id_karyawan, bulan, tahun);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan, bulan, tahun]);
 
   return (
@@ -89,12 +92,12 @@ const DetailPage = ({ detailData, handleBackClick }) => {
             <thead>
               <tr
                 style={{ cursor: "pointer" }}
-                onClick={() => handlePageChange()}
+                // onClick={() => handlePageChange()}
               >
                 <th style={{ width: "5px" }}>No</th>
                 <th style={{ width: "10px" }}>Tanggal</th>
                 <th>Nama Karyawan</th>
-                <th>Departemen</th>
+                <th>Gudang</th>
                 <th>Unit</th>
                 <th>Kode Shift</th>
                 <th>Jam</th>
@@ -104,16 +107,16 @@ const DetailPage = ({ detailData, handleBackClick }) => {
               {data.map((item, index) => (
                 <tr
                   key={item.id_jadwal_shift ?? index}
-                  style={{ cursor: "pointer" }}
-                  onClick={() => handlePageChange(item)}
+                  // style={{ cursor: "pointer" }}
+                  // onClick={() => handlePageChange(item)}
                 >
                   <td>{index + 1}</td>
                   <td>
                     {item.tanggal}/{item.bulan}/{item.tahun}
                   </td>
                   <td>{item.nama}</td>
-                  <td>{item.nama_departemen}</td>
-                  <td>{item.nama_bagian}</td>
+                  <td>{item.nama_gudang}</td>
+                  <td>{item.nama_unit}</td>
                   <td>{item.nama_shift}</td>
                   <td>
                     {item.jam_masuk} - {item.jam_pulang}

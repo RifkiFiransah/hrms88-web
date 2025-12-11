@@ -1,23 +1,25 @@
 import { useState, useEffect } from "react";
-import AddPage from "./addPage";
 import DetailPage from "./detailPage";
-import TemplatePage from "./templatePage";
 import axios from "axios";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import DataTable from "react-data-table-component";
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const [data, setData] = useState([]);
   const [currentView, setCurrentView] = useState("index");
-  const [optionsDepartemen, setOptionsDepartemen] = useState([]);
-  const [selectedOptionDepartemen, setSelectedOptionDepartemen] =
-    useState(null);
+  const [optionsGudang, setOptionsGudang] = useState([]);
+  // eslint-disable-next-line no-unused-vars
+  const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
   const [optionsUnit, setOptionsUnit] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [optionsKaryawan, setOptionsKaryawan] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionsKaryawan, setSelectedOptionsKaryawan] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [detailData, setDetailData] = useState({
@@ -26,8 +28,8 @@ const IndexPage = () => {
     tahun: null,
   });
   const [filters, setFilters] = useState({
-    id_departemen: [],
-    id_bagian: [],
+    id_gudang: [],
+    id_unit: [],
     id_karyawan: [],
     bulan: null,
     tahun: null,
@@ -51,10 +53,6 @@ const IndexPage = () => {
     "DESEMBER",
   ];
 
-  const handleAddClick = () => setCurrentView("add");
-
-  const handleTemplateClick = () => setCurrentView("template");
-
   const handlePageChange = (item) => {
     setDetailData({
       id_karyawan: item.id_karyawan,
@@ -69,7 +67,7 @@ const IndexPage = () => {
     fetchJadwalShift();
   };
 
-  const fetchDepartemen = async () => {
+  const fetchGudang = async () => {
     let loadingTimeout;
     let loadingShown = false;
     try {
@@ -84,16 +82,16 @@ const IndexPage = () => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/departemen`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.map((data) => ({
-        value: data.id_departemen,
-        label: data.nama_departemen,
+      const options = response.data.gudang.map((data) => ({
+        value: data.id_gudang,
+        label: data.nama_gudang,
       }));
-      setOptionsDepartemen(options);
+      setOptionsGudang(options);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -108,7 +106,7 @@ const IndexPage = () => {
     }
   };
 
-  const fetchBagian = async (id_departemenList) => {
+  const fetchUnit = async () => {
     let loadingTimeout;
     let loadingShown = false;
 
@@ -125,9 +123,15 @@ const IndexPage = () => {
         });
       }, 1000);
 
-      const response = await axios.post(
-        `${API_BASE_URL}/bagian/by-departemen`,
-        { id_departemen: id_departemenList }, // dikirim sebagai array di body
+      // const response = await axios.post(
+      //   `${API_BASE_URL}/unit/by-departemen`,
+      //   { id_gudang: id_gudangList }, // dikirim sebagai array di body
+      //   {
+      //     headers: { Authorization: token },
+      //   }
+      // );
+      const response = await axios.get(
+        `${API_BASE_URL}/unit`,
         {
           headers: { Authorization: token },
         }
@@ -136,19 +140,19 @@ const IndexPage = () => {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
-      const options = response.data.map((data) => ({
-        value: data.id_bagian,
-        label: data.nama_bagian,
+      const options = response.data.unit.map((data) => ({
+        value: data.id_unit,
+        label: data.nama_unit,
       }));
       setOptionsUnit(options);
     } catch (error) {
-      console.error("Error fetching bagian:", error);
+      console.error("Error fetching unit:", error);
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       Swal.fire({
         title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data unit/bagian",
+        text: "Terjadi kesalahan saat menampilkan data unit/unit",
         icon: "error",
         timer: 2000,
         showConfirmButton: false,
@@ -175,8 +179,8 @@ const IndexPage = () => {
       const response = await axios.post(
         `${API_BASE_URL}/karyawan/filters`,
         {
-          id_bagian: tempFilters.id_bagian || [],
-          id_departemen: tempFilters.id_departemen || [],
+          id_unit: tempFilters.id_unit || [],
+          id_gudang: tempFilters.id_gudang || [],
         },
         {
           headers: { Authorization: token },
@@ -187,7 +191,7 @@ const IndexPage = () => {
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       // map response data ke format React Select
-      const options = response.data.map((karyawan) => ({
+      const options = response.data.karyawan.map((karyawan) => ({
         value: karyawan.id_karyawan,
         label: karyawan.nama,
       }));
@@ -231,8 +235,8 @@ const IndexPage = () => {
       const response = await axios.post(
         `${API_BASE_URL}/jadwal-shift/filters`,
         {
-          id_bagian: tempFilters.id_bagian || [],
-          id_departemen: tempFilters.id_departemen || [],
+          id_unit: tempFilters.id_unit || [],
+          id_gudang: tempFilters.id_gudang || [],
           id_karyawan: tempFilters.id_karyawan || [],
           bulan, // pake default bulan di sini
           tahun, // pake default tahun di sini
@@ -257,32 +261,37 @@ const IndexPage = () => {
   };
 
   useEffect(() => {
-    fetchDepartemen();
+    fetchGudang();
     fetchJadwalShift();
+    fetchUnit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   useEffect(() => {
-    if (tempFilters.id_departemen?.length > 0) {
-      fetchBagian(tempFilters.id_departemen);
+    if (tempFilters.id_gudang?.length > 0) {
+      // fetchUnit(tempFilters.id_gudang);
+      fetchUnit();
     } else {
       setOptionsUnit([]);
     }
-  }, [tempFilters.id_departemen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempFilters.id_gudang]);
 
   useEffect(() => {
     if (
-      tempFilters.id_departemen?.length > 0 ||
-      tempFilters.id_bagian?.length > 0
+      tempFilters.id_gudang?.length > 0 ||
+      tempFilters.id_unit?.length > 0
     ) {
       fetchKaryawan();
     } else {
       setOptionsKaryawan([]);
     }
-  }, [tempFilters.id_bagian, tempFilters.id_departemen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempFilters.id_unit, tempFilters.id_gudang]);
 
   useEffect(() => {
     setSelectedOptionsKaryawan([]);
-  }, [tempFilters.id_bagian]);
+  }, [tempFilters.id_unit]);
 
   const handleApplyFilter = () => {
     setFilters(tempFilters);
@@ -290,7 +299,75 @@ const IndexPage = () => {
 
   useEffect(() => {
     fetchJadwalShift();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
+
+  // DataTable Columns
+  const columns = [
+    {
+      name: "No",
+      selector: (row, index) => index + 1,
+      width: "70px",
+      center: true,
+    },
+    {
+      name: "Nama Karyawan",
+      selector: (row) => row.nama,
+      sortable: true,
+    },
+    {
+      name: "Gudang",
+      selector: (row) => row.nama_gudang,
+      sortable: true,
+    },
+    {
+      name: "Unit",
+      selector: (row) => row.nama_unit,
+      sortable: true,
+    },
+    {
+      name: "Status",
+      selector: (row) => row.status,
+      sortable: true,
+    },
+    {
+      name: "Kantor",
+      selector: (row) => row.nama_kantor,
+      sortable: true,
+    },
+  ];
+
+  // Custom styles untuk DataTable
+  const customStyles = {
+    headRow: {
+      style: {
+        backgroundColor: "#696cff",
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: "14px",
+        borderRadius: "8px 8px 0 0",
+      },
+    },
+    rows: {
+      style: {
+        fontSize: "13px",
+        "&:hover": {
+          backgroundColor: "#f5f5f9",
+          cursor: "pointer",
+        },
+      },
+      stripedStyle: {
+        backgroundColor: "#fafafa",
+      },
+    },
+  };
+
+  const paginationComponentOptions = {
+    rowsPerPageText: "Baris per halaman",
+    rangeSeparatorText: "dari",
+    selectAllRowsItem: true,
+    selectAllRowsItemText: "Semua",
+  };
 
   return (
     <div>
@@ -302,34 +379,10 @@ const IndexPage = () => {
                 <div className="divider text-start fw-bold">
                   <div className="divider-text">
                     <span className="menu-header-text fs-6">
-                      Penggajian Karyawan
+                      Data Riwayat Absensi Bulanan Karyawan
                     </span>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div className="col-lg-12 mb-3">
-              <div className="">
-                Klik{" "}
-                <button
-                  className="fw-bold btn btn-link p-0"
-                  onClick={() => handleTemplateClick()}
-                >
-                  disini
-                </button>{" "}
-                untuk download template pembuatan Penggajian Karyawan.
-              </div>
-            </div>
-            <div className="col-lg-12 mb-3">
-              <div className="">
-                Klik{" "}
-                <button
-                  className="fw-bold btn btn-link p-0"
-                  onClick={() => handleAddClick()}
-                >
-                  disini
-                </button>{" "}
-                untuk menambahkan data Penggajian Karyawan.
               </div>
             </div>
             <div className="col-md-3 col-sm-12 mb-3">
@@ -348,50 +401,50 @@ const IndexPage = () => {
               <>
                 <div className="col-lg-12 mb-3">
                   <div className="row">
-                    {/* Filter Departemen */}
+                    {/* Filter Gudang */}
                     <div className="col-md-3 mb-3">
-                      <label htmlFor="id_departemen" className="form-label">
-                        Pilih Departemen
+                      <label htmlFor="id_gudang" className="form-label">
+                        Pilih Gudang
                       </label>
                       <Select
-                        options={optionsDepartemen}
-                        value={optionsDepartemen.filter((opt) =>
-                          tempFilters.id_departemen?.includes(opt.value)
+                        options={optionsGudang}
+                        value={optionsGudang.filter((opt) =>
+                          tempFilters.id_gudang?.includes(opt.value)
                         )}
                         onChange={(selectedOptions) =>
                           setTempFilters({
                             ...tempFilters,
-                            id_departemen: selectedOptions
+                            id_gudang: selectedOptions
                               ? selectedOptions.map((opt) => opt.value)
                               : [],
-                            // reset bagian dan karyawan saat departemen ganti
-                            id_bagian: [],
+                            // reset unit dan karyawan saat gudang ganti
+                            id_unit: [],
                             id_karyawan: [],
                           })
                         }
                         isClearable
                         isMulti
-                        placeholder="Pilih Departemen"
+                        placeholder="Pilih Gudang"
                       />
                     </div>
 
-                    {/* Filter Unit / Bagian */}
+                    {/* Filter Unit / unit */}
                     <div className="col-md-3 mb-3">
-                      <label htmlFor="id_bagian" className="form-label">
+                      <label htmlFor="id_unit" className="form-label">
                         Pilih Unit
                       </label>
                       <Select
                         options={optionsUnit}
                         value={optionsUnit.filter((opt) =>
-                          tempFilters.id_bagian?.includes(opt.value)
+                          tempFilters.id_unit?.includes(opt.value)
                         )}
                         onChange={(selectedOptions) =>
                           setTempFilters({
                             ...tempFilters,
-                            id_bagian: selectedOptions
+                            id_unit: selectedOptions
                               ? selectedOptions.map((opt) => opt.value)
                               : [],
-                            // reset karyawan saat bagian ganti
+                            // reset karyawan saat unit ganti
                             id_karyawan: [],
                           })
                         }
@@ -498,15 +551,15 @@ const IndexPage = () => {
                         className="btn btn-secondary w-100"
                         onClick={() => {
                           setTempFilters({
-                            id_departemen: [],
-                            id_bagian: [],
+                            id_gudang: [],
+                            id_unit: [],
                             id_karyawan: [],
                             bulan: "",
                             tahun: "",
                           });
                           setFilters({
-                            id_departemen: [],
-                            id_bagian: [],
+                            id_gudang: [],
+                            id_unit: [],
                             id_karyawan: [],
                             bulan: "",
                             tahun: "",
@@ -521,41 +574,29 @@ const IndexPage = () => {
               </>
             )}
             <div className="col-lg-12">
-              <div className="table-responsive text-nowrap">
-                <table className="table">
-                  <thead>
-                    <tr
-                      style={{ cursor: "pointer" }}
-                      onClick={() => handlePageChange()}
-                    >
-                      <th style={{ width: "5px" }}>No</th>
-                      <th>Nama Karyawan</th>
-                      <th>Departemen</th>
-                      <th>Unit</th>
-                      <th>Status Karyawan</th>
-                      <th>Kantor</th>
-                    </tr>
-                  </thead>
-                  <tbody className="table-border-bottom-0">
-                    {data.map((item, index) => (
-                      <tr
-                        key={item.id_karyawan}
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handlePageChange(item)}
-                      >
-                        <td>{index + 1}</td>
-                        <td>{item.nama}</td>
-                        <td>{item.nama_departemen}</td>
-                        <td>{item.nama_bagian}</td>
-                        <td>
-                          {item.keterangan_status_karyawan} (
-                          {item.kode_status_karyawan})
-                        </td>
-                        <td>{item.nama_kantor}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card">
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={data}
+                    pagination
+                    paginationComponentOptions={paginationComponentOptions}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                    striped
+                    onRowClicked={handlePageChange}
+                    noDataComponent={
+                      <div className="text-center py-5">
+                        <i className="bx bx-calendar fs-1 text-muted"></i>
+                        <p className="mt-3 text-muted">
+                          Tidak ada data jadwal
+                        </p>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -567,15 +608,6 @@ const IndexPage = () => {
           handlePageChange={handlePageChange}
           handleBackClick={handleBackClick}
         />
-      )}
-      {currentView === "add" && (
-        <AddPage
-          handlePageChange={handlePageChange}
-          handleBackClick={handleBackClick}
-        />
-      )}
-      {currentView === "template" && (
-        <TemplatePage handleBackClick={handleBackClick} />
       )}
     </div>
   );

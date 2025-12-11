@@ -3,35 +3,128 @@ import Swal from "sweetalert2";
 import axios from "axios";
 import MasukPage from "./masukPage";
 import PulangPage from "./pulangPage";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
+
+import { Bar } from "react-chartjs-2";
+
+// Register ChartJS components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 // 🌟 Komponen Utama
 export default function DashboardPage() {
   // 🔐 Konstanta & konfigurasi awal
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-  // eslint-disable-next-line no-unused-vars
-  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const id_role = localStorage.getItem("id_role");
+  const nama_unit = localStorage.getItem("nama_unit");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
+
+  // 🎯 State Management
   const [currentView, setCurrentView] = useState("index");
-  // eslint-disable-next-line no-unused-vars
-  const [time, setTime] = useState(new Date());
   const [dataJadwal, setDataJadwal] = useState(null);
-  // eslint-disable-next-line no-unused-vars
-  const [dataPengumuman, setDataPengumuman] = useState(null);
-  // eslint-disable-next-line no-unused-vars
-  const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [absensiData, setAbsensiData] = useState([]);
-  // eslint-disable-next-line no-unused-vars
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate] = useState(new Date());
+  const [today, setToday] = useState("");
+
+  // 📊 Statistics State
   const [countStatus, setCountStatus] = useState({
     telat: 0,
     izin_cuti: 0,
     tidak_absen: 0,
     tidak_telat: 0,
   });
-  const [today, setToday] = useState("");
+
+  // 🏢 Company Statistics State
+  const [totalKantor, setTotalKantor] = useState(0);
+  const fetchTotalKantor = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/kantor`, {
+        headers: { Authorization: token },
+      });
+      if (response.data && response.data.count) {
+        setTotalKantor(response.data.count);
+      }
+    } catch (error) {
+      console.error("Error fetching total kantor:", error);
+    }
+  };
+
+  const [totalGudang, setTotalGudang] = useState(0);
+  const fetchTotalGudang = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/gudang`, {
+        headers: { Authorization: token },
+      });
+      if (response.data && response.data.count) {
+        setTotalGudang(response.data.count);
+      }
+    } catch (error) {
+      console.error("Error fetching total gudang:", error);
+    }
+  };
+
+  const [totalKaryawan, setTotalKaryawan] = useState(0);
+  const fetchTotalKaryawan = async () => {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/karyawan/filters`,
+        {
+          id_unit: [],
+          id_kantor: [],
+        },
+        {
+          headers: { Authorization: token },
+        }
+      );
+      if (response.data && response.data.count) {
+        setTotalKaryawan(response.data.count);
+      }
+    } catch (error) {
+      console.error("Error fetching total karyawan:", error);
+    }
+  };
+
+  const [countUnit, setCountUnit] = useState(0);
+  const fetchCountUnit = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/unit`, {
+        headers: { Authorization: token },
+      });
+      if (response.data && response.data.count) {
+        setCountUnit(response.data.count);
+      }
+    } catch (error) {
+      console.error("Error fetching total unit:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (token && id_karyawan) {
+      fetchJadwalHariIni();
+      fetchAbsensiHariIni();
+      fetchTotalKantor();
+      fetchTotalGudang();
+      fetchTotalKaryawan();
+      fetchCountUnit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, id_karyawan]);
 
   const handlePageMasuk = () => {
     setCurrentView("masuk");
@@ -106,15 +199,11 @@ export default function DashboardPage() {
       }, 1000);
 
       const formattedDate = new Date().toISOString().split("T")[0];
-      const response = await axios.get(
+      await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
         { headers: { Authorization: token } }
       );
-      if (response.data && response.data.data) {
-        setDataAbsensiHariIni(response.data.data);
-      } else {
-        setDataAbsensiHariIni(null);
-      }
+      // Data digunakan untuk validasi absensi
     } catch (error) {
       Swal.fire({
         title: "Gagal",
@@ -129,60 +218,7 @@ export default function DashboardPage() {
     }
   };
 
-  // Fetch data pengumuman
-  // const fetchPengumuman = async () => {
-  //   let loadingTimeout;
-  //   let loadingShown = false;
-
-  //   try {
-  //     loadingTimeout = setTimeout(() => {
-  //       loadingShown = true;
-  //       Swal.fire({
-  //         title: "Mohon tunggu...",
-  //         text: "Sedang memuat pengumuman",
-  //         allowOutsideClick: false,
-  //         didOpen: () => {
-  //           Swal.showLoading();
-  //         },
-  //       });
-  //     }, 1000);
-
-  //     const response = await axios.get(
-  //       `${API_BASE_URL}/pengumuman/get6latest`,
-  //       { headers: { Authorization: token } }
-  //     );
-
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-  //     setDataPengumuman(response.data);
-  //     console.log(response.data);
-  //   } catch (error) {
-  //     clearTimeout(loadingTimeout);
-  //     if (loadingShown && Swal.isVisible()) Swal.close();
-  //     Swal.fire({
-  //       title: "Gagal",
-  //       text: "Terjadi kesalahan saat memuat pengumuman",
-  //       icon: "error",
-  //       timer: 2000,
-  //       showConfirmButton: false,
-  //     });
-  //   }
-  // };
-
-  // Ambil jadwal saat login
-  useEffect(() => {
-    if (token && id_karyawan) {
-      fetchJadwalHariIni();
-      fetchAbsensiHariIni();
-      // fetchPengumuman();
-    } // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, id_karyawan]);
-
-  // Update jam setiap detik
-  useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  // 📅 Initialize data
 
   const fetchAbsensiBulan = async (date) => {
     let loadingTimeout;
@@ -239,7 +275,6 @@ export default function DashboardPage() {
 
     data.forEach((item) => {
       const status = item.status.toLowerCase();
-      console.log("Status item:", status); // Debugging line
 
       if (status === "telat") {
         hasil.telat++;
@@ -266,7 +301,6 @@ export default function DashboardPage() {
     if (absensiData.length > 0) {
       const hitung = hitungStatus(absensiData);
       setCountStatus(hitung);
-      console.log(hitung);
     } else {
       setCountStatus({
         telat: 0,
@@ -281,15 +315,80 @@ export default function DashboardPage() {
     setToday(getTodayDateID());
   }, []);
 
+  // 📊 Chart Configurations
+  const barData = {
+    labels: ["Tepat Waktu", "Telat", "Izin/Cuti", "Tidak Hadir"],
+    datasets: [
+      {
+        label: "Jumlah",
+        data: [
+          countStatus.tidak_telat,
+          countStatus.telat,
+          countStatus.izin_cuti,
+          countStatus.tidak_absen,
+        ],
+        backgroundColor: ["#28a745", "#ff9800", "#ffc107", "#dc3545"],
+        borderRadius: 8,
+      },
+    ],
+  };
+
+  const barOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+    },
+    scales: {
+      y: { beginAtZero: true },
+    },
+  };
+
+  // Company Statistics Bar Chart
+  const companyBarData = {
+    labels: ["Kantor", "Gudang", "Karyawan", "Unit"],
+    datasets: [
+      {
+        label: "Total",
+        data: [totalKantor, totalGudang, totalKaryawan, countUnit],
+        backgroundColor: ["#696cff", "#03c3ec", "#ff6384", "#ffce56"],
+        borderRadius: 8,
+      },
+    ],
+  };
+
+  const companyBarOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            return context.dataset.label + ": " + context.parsed.y;
+          }
+        }
+      }
+    },
+    scales: {
+      y: { 
+        beginAtZero: true,
+        ticks: {
+          stepSize: 1
+        }
+      },
+    },
+  };
+
   return (
     <div>
       {currentView === "index" && (
         <>
           <div className="row">
-            <div className="col-lg-12 mb-4 order-0">
+            <div className="col-lg-12 mb-1 order-0">
               <div className="card">
                 <div className="d-flex align-items-end row">
-                  <div className="col-sm-10">
+                  <div className="col-sm-9">
                     <div className="card-body">
                       <h5 className="card-title text-primary">
                         Good Afternoon,
@@ -298,7 +397,7 @@ export default function DashboardPage() {
                         className="card-title text-primary"
                         style={{ marginTop: "-5px" }}
                       >
-                        {nama_lengkap}
+                        {nama_lengkap} ({nama_unit})
                       </h5>
                       <h6>
                         {today} ({dataJadwal?.jam_masuk} -{" "}
@@ -324,129 +423,20 @@ export default function DashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="col-sm-2 text-center">
-                    {/* <div className="card-body pb-0 px-0 px-md-4">
-                      <img
-                        aria-label="dsahboard icon image"
-                        src="/assets/img/illustrations/joni5.png"
-                        height="180px"
-                        alt="View Badge User"
-                        data-app-dark-img="illustrations/joni5.png"
-                        data-app-light-img="illustrations/joni5.png"
-                      />
-                    </div> */}
+                  <div className="col-sm-2 text-end pb-3 ms-auto pe-10">
+                    <img
+                      src="/assets/img/illustrations/fkom-uniku.png"
+                      alt="Profile"
+                      className="text-end"
+                      style={{ maxWidth: "100%", height: "auto" }}
+                    />
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          {/* <div className="row d-block d-md-block">
-            <div className="col-12 col-md-12 col-lg-12">
-              <div className="card">
-                <div className="card-body">
-                  <div
-                    className="d-flex flex-nowrap hide-scrollbar"
-                    style={{
-                      overflowX: "auto", // scroll horizontal tetap jalan
-                      scrollbarWidth: "none", // Firefox
-                      msOverflowStyle: "none", // IE 10+
-                    }}
-                  >
-                    {dataPengumuman && dataPengumuman.length > 0 ? (
-                      dataPengumuman.map((item) => (
-                        <div
-                          key={item.id_pengumuman}
-                          style={{
-                            minWidth: "350px", // lebar minimum tiap slide
-                            marginRight: "12px", // jarak antar card
-                            cursor: "pointer",
-                          }}
-                          onClick={async () => {
-                            try {
-                              const response = await fetch(
-                                `${FILE_BASE_URL}/${item.lampiran.replace(
-                                  /\\/g,
-                                  "/"
-                                )}`,
-                                {
-                                  headers: { Authorization: token }, // hapus kalau file publik
-                                }
-                              );
 
-                              if (!response.ok)
-                                throw new Error("Gagal fetch file");
-
-                              const blob = await response.blob();
-                              const url = window.URL.createObjectURL(blob);
-
-                              const link = document.createElement("a");
-                              link.href = url;
-                              link.download = item.lampiran.split("/").pop(); // nama file asli
-                              document.body.appendChild(link);
-                              link.click();
-
-                              // bersihkan
-                              document.body.removeChild(link);
-                              window.URL.revokeObjectURL(url);
-                            } catch (err) {
-                              console.error("Gagal download lampiran:", err);
-                              Swal.fire({
-                                title: "Gagal",
-                                text: "Tidak bisa mengunduh lampiran",
-                                icon: "error",
-                                timer: 2000,
-                                showConfirmButton: false,
-                              });
-                            }
-                          }}
-                        >
-                          <div
-                            className="card d-flex flex-column justify-content-start align-items-start text-start"
-                            style={{
-                              backgroundImage:
-                                "url('/assets/img/illustrations/banner.png')",
-                              backgroundSize: "100% 100%",
-                              backgroundRepeat: "no-repeat",
-                              backgroundPosition: "center",
-                              height: "150px",
-                              borderRadius: "12px",
-                              width: "350px",
-                              overflow: "hidden",
-                              color: "white",
-                              padding: "10px",
-                              paddingLeft: "30%",
-                            }}
-                          >
-                            <div
-                              className="fw-bold"
-                              style={{ marginBottom: "4px" }}
-                            >
-                              Pengumuman
-                            </div>
-                            <div style={{ fontSize: "12px" }}>
-                              {new Date(item.tanggal).toLocaleDateString(
-                                "id-ID",
-                                {
-                                  day: "numeric",
-                                  month: "long",
-                                  year: "numeric",
-                                }
-                              )}
-                            </div>
-                            <div style={{ fontSize: "12px" }}>
-                              {item.kegiatan}
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-muted">Tidak ada pengumuman</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div> */}
+          {/* Mobile Menu Grid */}
           <div className="d-block d-sm-none mt-4">
             <div className="col-12">
               <div className="card">
@@ -618,131 +608,156 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
+
+          {/* Charts Section */}
           <div className="row mt-4">
             {/* Masuk Tepat Waktu */}
-            <div className="col-6 col-md-3 mb-4">
+            <div className="col-md-3 col-12 mb-4">
               <div className="card h-100">
-                <div className="card-body p-3">
-                  <div
-                    className="mb-3 d-flex align-items-center justify-content-center"
-                    style={{
-                      width: "40px",
-                      height: "40px",
-                      backgroundColor: "#d4edda",
-                      color: "#155724",
-                      borderRadius: "8px",
-                    }}
-                  >
-                    <i
-                      className="tf-icons bx bx-calendar-check"
-                      style={{ fontSize: "24px" }}
-                    ></i>
+                <div className="card-body">
+                  <h5 className="card-title mb-3">Masuk Tepat Waktu</h5>
+                  <div className="text-center">
+                    <div
+                      className="d-inline-flex align-items-center justify-content-center mb-3"
+                      style={{
+                        width: "120px",
+                        height: "120px",
+                        borderRadius: "50%",
+                        background: `conic-gradient(#e9ecef ${countStatus.tidak_telat}%, green ${countStatus.tidak_telat}%)`,
+                      }}
+                    >
+                      <div
+                        className="bg-white rounded-circle d-flex align-items-center justify-content-center"
+                        style={{ width: "100px", height: "100px" }}
+                      >
+                        <h3 className="mb-0">{countStatus.tidak_telat}</h3>
+                      </div>
+                    </div>
+                    <p className="text-muted small">
+                      Performa kehadiran bulan ini
+                    </p>
                   </div>
-                  <p className="mb-1" style={{ fontSize: "12px" }}>
-                    Masuk Tepat Waktu
-                  </p>
-                  <h6
-                    className="card-title mb-2"
-                    style={{ fontSize: "16px", fontWeight: "bold" }}
-                  >
-                    {countStatus.tidak_telat}
-                  </h6>
                 </div>
               </div>
             </div>
 
-            {/* Masuk Telat */}
-            <div className="col-6 col-md-3 mb-4">
+            {/* Masuk Tidak Tepat Waktu */}
+            <div className="col-md-3 col-12 mb-4">
               <div className="card h-100">
-                <div className="card-body p-3">
-                  <div
-                    className="mb-3 d-flex align-items-center justify-content-center"
-                    style={{
-                      width: "40px",
-                      height: "40px",
-                      backgroundColor: "#ffd1a6",
-                      color: "#8a4b00",
-                      borderRadius: "8px",
-                    }}
-                  >
-                    <i
-                      className="tf-icons bx bx-calendar-check"
-                      style={{ fontSize: "24px" }}
-                    ></i>
+                <div className="card-body">
+                  <h5 className="card-title mb-3">Masuk Telat</h5>
+                  <div className="text-center">
+                    <div
+                      className="d-inline-flex align-items-center justify-content-center mb-3"
+                      style={{
+                        width: "120px",
+                        height: "120px",
+                        borderRadius: "50%",
+                        background: `conic-gradient(#e9ecef ${countStatus.telat}%, orange ${countStatus.telat}%)`,
+                      }}
+                    >
+                      <div
+                        className="bg-white rounded-circle d-flex align-items-center justify-content-center"
+                        style={{ width: "100px", height: "100px" }}
+                      >
+                        <h3 className="mb-0">{countStatus.telat}</h3>
+                      </div>
+                    </div>
+                    <p className="text-muted small">
+                      Performa kehadiran bulan ini
+                    </p>
                   </div>
-                  <p className="mb-1" style={{ fontSize: "12px" }}>
-                    Masuk Telat
-                  </p>
-                  <h6
-                    className="card-title mb-2"
-                    style={{ fontSize: "16px", fontWeight: "bold" }}
-                  >
-                    {countStatus.telat}
-                  </h6>
                 </div>
               </div>
             </div>
 
-            {/* Izin/Cuti */}
-            <div className="col-6 col-md-3 mb-4">
+            {/* Izin / Cuti */}
+            <div className="col-md-3 col-12 mb-4">
               <div className="card h-100">
-                <div className="card-body p-3">
-                  <div
-                    className="mb-3 d-flex align-items-center justify-content-center"
-                    style={{
-                      width: "40px",
-                      height: "40px",
-                      backgroundColor: "#fff9b1",
-                      color: "#7c6500",
-                      borderRadius: "8px",
-                    }}
-                  >
-                    <i
-                      className="tf-icons bx bx-calendar-check"
-                      style={{ fontSize: "24px" }}
-                    ></i>
+                <div className="card-body">
+                  <h5 className="card-title mb-3">Izin / Cuti</h5>
+                  <div className="text-center">
+                    <div
+                      className="d-inline-flex align-items-center justify-content-center mb-3"
+                      style={{
+                        width: "120px",
+                        height: "120px",
+                        borderRadius: "50%",
+                        background: `conic-gradient(#e9ecef ${countStatus.izin_cuti}%, purple ${countStatus.izin_cuti}%)`,
+                      }}
+                    >
+                      <div
+                        className="bg-white rounded-circle d-flex align-items-center justify-content-center"
+                        style={{ width: "100px", height: "100px" }}
+                      >
+                        <h3 className="mb-0">{countStatus.izin_cuti}</h3>
+                      </div>
+                    </div>
+                    <p className="text-muted small">
+                      Performa kehadiran bulan ini
+                    </p>
                   </div>
-                  <p className="mb-1" style={{ fontSize: "12px" }}>
-                    Izin/Cuti
-                  </p>
-                  <h6
-                    className="card-title mb-2"
-                    style={{ fontSize: "16px", fontWeight: "bold" }}
-                  >
-                    {countStatus.izin_cuti}
-                  </h6>
                 </div>
               </div>
             </div>
 
-            {/* Tidak Hadir */}
-            <div className="col-6 col-md-3 mb-4">
+            {/* Tidak Masuk */}
+            <div className="col-md-3 col-12 mb-4">
               <div className="card h-100">
-                <div className="card-body p-3">
-                  <div
-                    className="mb-3 d-flex align-items-center justify-content-center"
-                    style={{
-                      width: "40px",
-                      height: "40px",
-                      backgroundColor: "#f8d7da",
-                      color: "#7c6500",
-                      borderRadius: "8px",
-                    }}
-                  >
-                    <i
-                      className="tf-icons bx bx-calendar-check"
-                      style={{ fontSize: "24px" }}
-                    ></i>
+                <div className="card-body">
+                  <h5 className="card-title mb-3">Tidak Masuk</h5>
+                  <div className="text-center">
+                    <div
+                      className="d-inline-flex align-items-center justify-content-center mb-3"
+                      style={{
+                        width: "120px",
+                        height: "120px",
+                        borderRadius: "50%",
+                        background: `conic-gradient(#e9ecef ${countStatus.tidak_absen}%, red ${countStatus.tidak_absen}%)`,
+                      }}
+                    >
+                      <div
+                        className="bg-white rounded-circle d-flex align-items-center justify-content-center"
+                        style={{ width: "100px", height: "100px" }}
+                      >
+                        <h3 className="mb-0">{countStatus.tidak_absen}</h3>
+                      </div>
+                    </div>
+                    <p className="text-muted small">
+                      Performa kehadiran bulan ini
+                    </p>
                   </div>
-                  <p className="mb-1" style={{ fontSize: "12px" }}>
-                    Tidak Hadir
-                  </p>
-                  <h6
-                    className="card-title mb-2"
-                    style={{ fontSize: "16px", fontWeight: "bold" }}
-                  >
-                    {countStatus.tidak_absen}
-                  </h6>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bar Charts */}
+          <div className="row">
+            {/* Statistik Kehadiran */}
+            <div className="col-md-6 col-12 mb-4">
+              <div className="card h-100">
+                <div className="card-body">
+                  <h5 className="card-title mb-3">
+                    Statistik Kehadiran Bulan Ini
+                  </h5>
+                  <div style={{ height: "300px" }}>
+                    <Bar data={barData} options={barOptions} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Statistik Company */}
+            <div className="col-md-6 col-12 mb-4">
+              <div className="card h-100">
+                <div className="card-body">
+                  <h5 className="card-title mb-3">
+                    Statistik Data Perusahaan
+                  </h5>
+                  <div style={{ height: "300px" }}>
+                    <Bar data={companyBarData} options={companyBarOptions} />
+                  </div>
                 </div>
               </div>
             </div>

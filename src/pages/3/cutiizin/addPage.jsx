@@ -1,5 +1,6 @@
 import axios from "axios";
 import PropTypes from "prop-types";
+// eslint-disable-next-line no-unused-vars
 import { useEffect, useState } from "react";
 import Select from "react-select";
 import Swal from "sweetalert2";
@@ -12,8 +13,10 @@ const optionCutiIzin = [
 const AddPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const id_karyawan = localStorage.getItem("id_karyawan");
+  // eslint-disable-next-line no-unused-vars
   const [selectedOptionCutiIzin, setSelectedOptionCutiIzin] = useState(null);
   const [formData, setFormData] = useState({
     id_karyawan: id_karyawan,
@@ -85,6 +88,7 @@ const AddPage = ({ handleBackClick }) => {
         });
       }, 1000);
 
+      // eslint-disable-next-line no-unused-vars
       const response = await axios.post(`${API_BASE_URL}/cuti-izin`, form, {
         headers: {
           Authorization: token,

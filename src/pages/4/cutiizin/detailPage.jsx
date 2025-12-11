@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import PropTypes from "prop-types";
 import Swal from "sweetalert2";
 import Select from "react-select";
@@ -9,7 +9,6 @@ const optionJenisCutiIzin = [
   { value: "IZIN", label: "IZIN" },
 ];
 
-// eslint-disable-next-line no-unused-vars
 const optionStatusCutiIzin = [
   { value: "MENUNGGU APPROVAL", label: "MENUNGGU APPROVAL" },
   { value: "DISETUJUI", label: "DISETUJUI" },
@@ -18,10 +17,9 @@ const optionStatusCutiIzin = [
 
 const DetailPage = ({ detailId, handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan_local = localStorage.getItem("id_karyawan");
-  // eslint-disable-next-line no-unused-vars
+  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const id_karyawan = [id_karyawan_local];
   const [formData, setFormData] = useState({
     id_karyawan: id_karyawan_local,
@@ -36,10 +34,10 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     lampiran_cuti_izin: null,
     is_deleted: 0,
   });
-  // eslint-disable-next-line no-unused-vars
-  const [selectedOptionJenisCutiIzin, setSelectedOptionJenisCutiIzin] = useState(null);
-  // eslint-disable-next-line no-unused-vars
-  const [selectedOptionStatusCutiIzin, setSelectedOptionStatusCutiIzin] = useState(null);
+  const [selectedOptionJenisCutiIzin, setSelectedOptionJenisCutiIzin] =
+    useState(null);
+  const [selectedOptionStatusCutiIzin, setSelectedOptionStatusCutiIzin] =
+    useState(null);
   const [showModalLampiran, setShowModalLampiran] = useState(false);
   const [previewLampiran, setPreviewLampiran] = useState(null);
 
@@ -95,7 +93,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     }
   };
 
-  // eslint-disable-next-line no-unused-vars
   const handleDeleteRow = async () => {
     const result = await Swal.fire({
       title: "Konfirmasi",
@@ -167,8 +164,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }, 1000);
 
-      // eslint-disable-next-line no-unused-vars
-      const response = await axios.put(
+     await axios.put(
         `${API_BASE_URL}/cuti-izin/${detailId}`,
         form,
         {
@@ -383,6 +379,59 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           </div>
         </div>
       )}
+      {/* {showModalLampiran && (
+        <div
+          className="modal d-block"
+          tabIndex="-1"
+          role="dialog"
+          style={{ background: "rgba(0,0,0,0.5)" }}
+        >
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h6 className="modal-title fw-bold">Lampiran Cuti/Izin</h6>
+                <button
+                  type="button"
+                  className="close btn"
+                  onClick={() => setShowModalLampiran(false)}
+                >
+                  <span>&times;</span>
+                </button>
+              </div>
+              <div className="modal-body text-center mb-3">
+                {previewLampiran ? (
+                  typeof previewLampiran === "string" ? (
+                    <img
+                      src={`https://api.ptlebah.com/${previewLampiran.replace(
+                        /\\/g,
+                        "/"
+                      )}`}
+                      alt="Lampiran"
+                      style={{
+                        width: "100%",
+                        maxHeight: "600px",
+                        objectFit: "contain",
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src={URL.createObjectURL(previewLampiran)}
+                      alt="Lampiran Preview"
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "600px",
+                        objectFit: "contain",
+                      }}
+                    />
+                  )
+                ) : (
+                  <p>Tidak ada lampiran.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )} */}
     </>
   );
 };

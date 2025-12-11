@@ -164,6 +164,7 @@ const MasukPage = ({ handleBackClick }) => {
     setImage(null);
   };
 
+  // Perhitungan jarak antara 2 koordinat (Haversine formula)
   const getDistanceFromLatLonInMeters = (lat1, lon1, lat2, lon2) => {
     const R = 6371e3;
     const toRad = (deg) => (deg * Math.PI) / 180;

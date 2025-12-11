@@ -1,6 +1,7 @@
 import axios from "axios";
 import PropTypes from "prop-types";
-import { useState } from "react";
+// eslint-disable-next-line no-unused-vars
+import { useEffect, useState } from "react";
 import Select from "react-select";
 import Swal from "sweetalert2";
 
@@ -87,7 +88,6 @@ const AddPage = ({ handleBackClick }) => {
         });
       }, 1000);
 
-      // Kirim data ke API
       // eslint-disable-next-line no-unused-vars
       const response = await axios.post(`${API_BASE_URL}/cuti-izin`, form, {
         headers: {

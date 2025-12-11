@@ -39,6 +39,7 @@ const AddPage = ({ handleBackClick }) => {
   const [selectedTahun, setSelectedTahun] = useState(currentYear);
   const [selectedBulan, setSelectedBulan] = useState(currentMonth);
   const [dataShift, setDataShift] = useState([]);
+  const id_karyawan_local = localStorage.getItem("id_karyawan");
 
   const fetchshift = async () => {
     let loadingTimeout;
@@ -91,47 +92,89 @@ const AddPage = ({ handleBackClick }) => {
       Swal.fire("Gagal", "File belum dipilih!", "error");
       return;
     }
+
     const workbook = new ExcelJS.Workbook();
     const reader = new FileReader();
+
     reader.onload = async (e) => {
-      const buffer = e.target.result;
-      await workbook.xlsx.load(buffer);
-      const worksheet = workbook.worksheets[0];
-      const tanggalRow = worksheet.getRow(3);
-      const startCol = 7;
-      const endCol = 37;
-      const finalData = [];
-      worksheet.eachRow((row, rowNumber) => {
-        if (rowNumber < 4) return;
-        const id_karyawan = row.getCell(1).value;
-        for (let col = startCol; col <= endCol; col++) {
-          let tanggal = tanggalRow.getCell(col).value;
-          tanggal = String(tanggal).padStart(2, "0");
-          const shiftName = row.getCell(col).value;
-          const shiftMatch = dataShift.find((s) => s.nama_shift === shiftName);
-          const id_shift = shiftMatch ? shiftMatch.id_shift : 1;
-          if (shiftName) {
-            finalData.push({
-              id_karyawan,
-              id_shift,
-              tanggal,
-              bulan: selectedBulan,
-              tahun: selectedTahun,
-            });
-          }
-        }
-      });
       try {
-        const response = await axios.post(
-          `${API_BASE_URL}/jadwal-shift/bulk`,
-          finalData,
-          {
-            headers: { Authorization: token },
+        const buffer = e.target.result;
+        await workbook.xlsx.load(buffer);
+
+        // ambil sheet ke-3 (index 2)
+        const worksheet = workbook.worksheets[2];
+        if (!worksheet) {
+          Swal.fire("Gagal", "Sheet ke-3 tidak ditemukan!", "error");
+          return;
+        }
+
+        const finalData = [];
+
+        worksheet.eachRow((row, rowNumber) => {
+          if (rowNumber < 3) return;
+          const id_karyawan = row.getCell(1).value;
+          if (!id_karyawan) return;
+
+          const dataItem = {
+            id_karyawan,
+            bulan_gaji: selectedBulan,
+            tahun_gaji: selectedTahun,
+            tanggal_gaji: `${selectedTahun}-${String(selectedBulan).padStart(
+              2,
+              "0"
+            )}-25`,
+            created_by: id_karyawan_local,
+          };
+
+          const getCellValue = (cell) => {
+            if (!cell || cell.value === null) return 0;
+
+            // kalau object formula, ambil hasilnya
+            if (typeof cell.value === "object") {
+              if (cell.value.result !== undefined) return cell.value.result;
+              if (cell.value.sharedFormula !== undefined) return 0;
+              return 0;
+            }
+
+            // kalau angka langsung return
+            if (typeof cell.value === "number") return cell.value;
+            // kalau string kosong, ubah ke 0
+            if (typeof cell.value === "string" && cell.value.trim() === "")
+              return 0;
+
+            return cell.value;
+          };
+
+          // kolom IN_1 sampai IN_16 (D = 4 → S = 19)
+          for (let i = 1; i <= 16; i++) {
+            dataItem[`in_${i}`] = getCellValue(row.getCell(3 + i));
           }
-        );
+
+          // kolom OUT_1 sampai OUT_10 (U = 21 → AC = 29)
+          for (let i = 1; i <= 10; i++) {
+            dataItem[`out_${i}`] = getCellValue(row.getCell(19 + i));
+          }
+
+          // total_gaji (AE = 31)
+          dataItem.total_gaji = getCellValue(row.getCell(30));
+
+          finalData.push(dataItem);
+        });
+
+        if (finalData.length === 0) {
+          Swal.fire("Gagal", "Tidak ada data yang terbaca dari file!", "error");
+          return;
+        }
+
+        console.log("Final Data to be sent:", finalData);
+
+        await axios.post(`${API_BASE_URL}/gaji/bulk`, finalData, {
+          headers: { Authorization: token },
+        });
+
         Swal.fire({
           title: "Berhasil",
-          text: "Data Jadwal Shift berhasil ditambahkan",
+          text: "Data gaji berhasil ditambahkan",
           icon: "success",
           timer: 2000,
           showConfirmButton: false,
@@ -143,6 +186,7 @@ const AddPage = ({ handleBackClick }) => {
         Swal.fire("Gagal", "Terjadi kesalahan saat menyimpan data", "error");
       }
     };
+
     reader.readAsArrayBuffer(selectedFile);
   };
 
@@ -164,7 +208,7 @@ const AddPage = ({ handleBackClick }) => {
         </button>{" "}
         untuk kembali ke menu utama Penggajian Karyawan.
       </div>
-      {/* <div className="col-md-3 mb-3">
+      <div className="col-md-3 mb-3">
         <label htmlFor="bulan" className="form-label">
           Pilih Bulan
         </label>
@@ -195,13 +239,13 @@ const AddPage = ({ handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="file_jadwal" className="form-label">
-          File Jadwal Shift
+        <label htmlFor="file_gaji" className="form-label">
+          File Penggajian
         </label>
         <input
           type="file"
           className="form-control"
-          id="file_jadwal"
+          id="file_gaji"
           placeholder=""
           onChange={handleChange}
         />
@@ -213,7 +257,7 @@ const AddPage = ({ handleBackClick }) => {
         <button className="btn btn-primary w-100" onClick={handleSave}>
           SIMPAN DATA
         </button>
-      </div> */}
+      </div>
     </div>
   );
 };

@@ -14,6 +14,7 @@ const formatDateLocal = (date) => {
 
 const IndexPage = () => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  const FILE_BASE_URL = import.meta.env.VITE_FILE_BASE_URL;
   const token = localStorage.getItem("token");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const [previewImage, setPreviewImage] = useState(null);
@@ -62,6 +63,8 @@ const IndexPage = () => {
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       setDataJadwal(response.data.data);
+      console.log("data: ", response.data.data);
+      
     } catch (error) {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
@@ -80,6 +83,15 @@ const IndexPage = () => {
     let loadingTimeout;
     let loadingShown = false;
 
+    const formatDateLocal = (date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    };
+
+    const formattedDate = formatDateLocal(date);
+
     try {
       loadingTimeout = setTimeout(() => {
         loadingShown = true;
@@ -90,8 +102,6 @@ const IndexPage = () => {
           didOpen: () => Swal.showLoading(),
         });
       }, 1000);
-
-      const formattedDate = date.toISOString().split("T")[0]; // YYYY-MM-DD
 
       const response = await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
@@ -148,6 +158,8 @@ const IndexPage = () => {
 
       if (response.data && response.data.data) {
         setAbsensiData(response.data.data); // sesuai state kamu di kalender
+        console.log("Absensi Bulan: ", response.data.data);
+        
       } else {
         setAbsensiData([]);
       }
@@ -175,6 +187,9 @@ const IndexPage = () => {
 
     data.forEach((item) => {
       const status = item.status.toLowerCase();
+      // console.log(item.jam_masuk);
+      
+      // const status = item.status;
 
       if (status === "telat") {
         hasil.telat++;
@@ -201,12 +216,14 @@ const IndexPage = () => {
       fetchJadwalHariIni(selectedDate);
       fetchAbsensiHariIni(selectedDate);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan, selectedDate]);
 
   useEffect(() => {
     if (id_karyawan && token) {
       fetchAbsensiBulan(currentDate);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id_karyawan, token, currentDate]);
 
   useEffect(() => {
@@ -257,7 +274,8 @@ const IndexPage = () => {
                   (item) => item.tanggal === formatted
                 );
                 if (found) {
-                  const statusLower = found.status.toLowerCase();
+                  const statusLower = found.status;
+                  // const statusLower = found.status.toLowerCase();
                   if (statusLower === "hadir") return "absen-hadir";
                   if (["izin", "cuti", "cuti/izin"].includes(statusLower))
                     return "absen-izin";
@@ -344,34 +362,63 @@ const IndexPage = () => {
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_masuk
+                      {dataJadwal?.jam_masuk
                         ? (() => {
-                            const [hours, minutes, seconds] =
+                            const [hours, minutes, seconds = "00"] =
+                            // const [hours, minutes] =
                               dataJadwal.jam_masuk.split(":");
                             return `${hours}:${minutes}:${seconds} WIB`;
+                            // return `${hours}:${minutes} WIB`;
                           })()
                         : "-"}
                     </td>
                     <td>
-                      {dataAbsensiHariIni.jam_masuk
+                      {dataAbsensiHariIni?.jam_masuk
                         ? (() => {
                             const [hours, minutes, seconds] =
+                            // const [hours, minutes] =
                               dataAbsensiHariIni.jam_masuk.split(":");
                             return `${hours}:${minutes}:${seconds} WIB`;
+                            // return `${hours}:${minutes} WIB`;
                           })()
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_masuk && dataAbsensiHariIni?.jam_masuk
+                      {dataJadwal?.jam_masuk && dataAbsensiHariIni?.jam_masuk
                         ? (() => {
-                            const toSeconds = (time) => {
-                              const [h, m, s] = time.split(":").map(Number);
-                              return h * 3600 + m * 60 + s;
-                            };
-                            return toSeconds(dataAbsensiHariIni.jam_masuk) >
-                              toSeconds(dataJadwal.jam_masuk)
-                              ? "Terlambat"
-                              : "Tepat Waktu";
+                            // const toSeconds = (time) => {
+                            //   const [h, m, s] = time.split(":").map(Number);
+                            //   return h * 3600 + m * 60 + s;
+                            // };
+                            // const toHours = (time) => {
+                            //   const [h, m, s = "0"] = time.split(":").map(Number);
+                            //   return h + m / 60 + s / 3600;
+                            // }
+                            // const toMinutes = (time) => {
+                            //   const [h, m, s = "0"] = time.split(":").map(Number);
+                            //   return h * 60 + m + s / 60;
+                            // }
+                            // return toMinutes(dataAbsensiHariIni.jam_masuk) < toMinutes(dataJadwal.jam_masuk) && toHours(dataJadwal.jam_masuk) < toHours(dataAbsensiHariIni.jam_masuk) ?
+                            //   "Tepat Waktu"
+                            //   : toMinutes(dataJadwal.jam_masuk) < toMinutes(dataJadwal.jam_masuk) && toHours(dataJadwal.jam_masuk) < toHours(dataAbsensiHariIni.jam_masuk)
+                              // ? "Terlambat"
+                            //   : "Tepat Waktu";
+                            const jadwalHours = dataJadwal.jam_masuk.split(":")[0];
+                            const absenHours = dataAbsensiHariIni.jam_masuk.split(":")[0];
+                            // const jadwalMinutes = dataJadwal.jam_masuk.split(":")[1];
+                            const absenMinutes = dataAbsensiHariIni.jam_masuk.split(":")[1];
+
+                            if (absenHours > jadwalHours) {
+                              return "Terlambat";
+                            // } else if (absenHours > jadwalHours && absenMinutes > jadwalMinutes) {
+                            // } else if (absenHours > jadwalHours) {
+                            //   return "Terlambat ";
+                            } else {
+                              if (absenHours === jadwalHours && absenMinutes > 30) {
+                                return "Terlambat";
+                              }
+                              return "Tepat Waktu";
+                            }
                           })()
                         : "-"}
                     </td>
@@ -381,7 +428,7 @@ const IndexPage = () => {
                           className="btn btn-link"
                           onClick={() => {
                             setPreviewImage(
-                              `https://api.ptlebah.com/${dataAbsensiHariIni.foto_masuk}`
+                              `${FILE_BASE_URL}/${dataAbsensiHariIni.foto_masuk}`
                             );
                             setShowModalAbsensiMasuk(true);
                           }}
@@ -407,16 +454,16 @@ const IndexPage = () => {
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_pulang
+                      {dataJadwal?.jam_pulang
                         ? (() => {
-                            const [hours, minutes, seconds] =
+                            const [hours, minutes, seconds = "00"] =
                               dataJadwal.jam_pulang.split(":");
                             return `${hours}:${minutes}:${seconds} WIB`;
                           })()
                         : "-"}
                     </td>
                     <td>
-                      {dataAbsensiHariIni.jam_pulang
+                      {dataAbsensiHariIni?.jam_pulang
                         ? (() => {
                             const [hours, minutes, seconds] =
                               dataAbsensiHariIni.jam_pulang.split(":");
@@ -425,22 +472,35 @@ const IndexPage = () => {
                         : "-"}
                     </td>
                     <td>
-                      {dataJadwal.jam_pulang && dataAbsensiHariIni?.jam_pulang
+                      {dataJadwal?.jam_pulang && dataAbsensiHariIni?.jam_pulang
                         ? (() => {
-                            const toSeconds = (time) => {
-                              const [h, m, s] = time.split(":").map(Number);
-                              return h * 3600 + m * 60 + s;
-                            };
+                            // const toSeconds = (time) => {
+                            //   const [h, m, s] = time.split(":").map(Number);
+                            //   return h * 3600 + m * 60 + s;
+                            // };
 
-                            const jadwalSec = toSeconds(dataJadwal.jam_pulang);
-                            const absenSec = toSeconds(
-                              dataAbsensiHariIni.jam_pulang
-                            );
+                            // const jadwalSec = toSeconds(dataJadwal.jam_pulang);
+                            // const absenSec = toSeconds(
+                            //   dataAbsensiHariIni.jam_pulang
+                            // );
+                            // const toHours = (time) => {
+                            //   const [h, m, s = "0"] = time.split(":").map(Number);
+                            //   return h + m / 60 + s / 3600;
+                            // }
+                            // const toMinutes = (time) => {
+                            //   const [h, m, s = "0"] = time.split(":").map(Number);
+                            //   return h * 60 + m + s / 60;
+                            // }
+                            const jadwalHours = dataJadwal.jam_pulang.split(":")[0];
+                            const absenHours = dataAbsensiHariIni.jam_pulang.split(":")[0];
+                            // const jadwalMinutes = dataJadwal.jam_pulang.split(":")[1];
+                            // const absenMinutes = dataAbsensiHariIni.jam_pulang.split(":")[1]; 
 
-                            if (absenSec < jadwalSec) {
+                            if (absenHours < jadwalHours ) {
                               return "Pulang Cepat";
-                            } else if (absenSec - jadwalSec > 7200) {
-                              return "Overtime";
+                            // } else if (absenHours > jadwalHours && absenMinutes > jadwalMinutes) {
+                            } else if (absenHours > jadwalHours) {
+                              return "Lembur ";
                             } else {
                               return "Sesuai Jadwal";
                             }
@@ -453,7 +513,7 @@ const IndexPage = () => {
                           className="btn btn-link"
                           onClick={() => {
                             setPreviewImage(
-                              `https://api.ptlebah.com/${dataAbsensiHariIni.foto_pulang}`
+                              `${FILE_BASE_URL}/${dataAbsensiHariIni.foto_pulang}`
                             );
                             setShowModalAbsensiPulang(true);
                           }}
