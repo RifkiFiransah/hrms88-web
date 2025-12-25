@@ -6,7 +6,7 @@ import Select from "react-select";
 
 const DetailPage = ({ detailId, handleBackClick }) => {
   console.log("Detail ID: ", detailId);
-  
+
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
   const id_user = localStorage.getItem("id_user");
@@ -411,44 +411,56 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     }
   };
 
-  const fetchGudang = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
+  const fetchGudang = useCallback(
+    async (id_kantor) => {
+      if (!id_kantor) {
+        setOptionsGudang([]);
+        return;
+      }
+
+      let loadingTimeout;
+      let loadingShown = false;
+      try {
+        loadingTimeout = setTimeout(() => {
+          loadingShown = true;
+          Swal.fire({
+            title: "Mohon tunggu...",
+            text: "Sedang memproses data",
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            },
+          });
+        }, 1000);
+
+        const response = await axios.get(
+          `${API_BASE_URL}/gudang/kantor/${id_kantor}`,
+          {
+            headers: { Authorization: token },
+          }
+        );
+        clearTimeout(loadingTimeout);
+        if (loadingShown && Swal.isVisible()) Swal.close();
+        const options = response.data.map((data) => ({
+          value: data.id_gudang,
+          label: data.nama_gudang,
+        }));
+        setOptionsGudang(options);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        clearTimeout(loadingTimeout);
+        if (loadingShown && Swal.isVisible()) Swal.close();
         Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
+          title: "Gagal",
+          text: "Terjadi kesalahan saat menampilkan data",
+          icon: "error",
+          timer: 2000,
+          showConfirmButton: false,
         });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/gudang`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.gudang.map((data) => ({
-        value: data.id_gudang,
-        label: data.nama_gudang,
-      }));
-      setOptionsGudang(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+      }
+    },
+    [API_BASE_URL, token]
+  );
 
   const fetchUnit = async () => {
     let loadingTimeout;
@@ -721,6 +733,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       rt,
       username,
       id_kantor,
+      id_gudang,
       status,
       karyawan_sejak,
     } = formData;
@@ -750,6 +763,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       status,
       username,
       id_kantor,
+      id_gudang,
       status_karyawan,
       karyawan_sejak,
     };
@@ -807,13 +821,22 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     fetchJenisKelamin();
     fetchStatus();
     fetchStatusPernikahan();
-    fetchGudang();
+    // fetchGudang();
     fetchKantor();
     fetchStatusKaryawan();
     fetchUnit();
     fetchProvinsi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  useEffect(() => {
+    if (formData.id_kantor) {
+      fetchGudang(formData.id_kantor);
+    } else {
+      setOptionsGudang([]);
+      setFormData((prev) => ({ ...prev, id_gudang: null }));
+    }
+  }, [formData.id_kantor, fetchGudang]);
 
   useEffect(() => {
     fetchProfile(detailId);
@@ -975,26 +998,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_gudang" className="form-label">
-          Gudang
-        </label>
-        <Select
-          id="id_gudang"
-          options={optionsGudang}
-          value={optionsGudang.find(
-            (option) => option.value === formData.id_gudang
-          )}
-          onChange={(selected) => {
-            setSelectedOptionGudang(selected);
-            setFormData((prev) => ({
-              ...prev,
-              id_gudang: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Departemen"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
         <label htmlFor="id_unit" className="form-label">
           Unit
         </label>
@@ -1029,9 +1032,31 @@ const DetailPage = ({ detailId, handleBackClick }) => {
             setFormData((prev) => ({
               ...prev,
               id_kantor: selected?.value || null,
+              id_gudang: null,
             }));
           }}
           placeholder="Pilih Kantor"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="id_gudang" className="form-label">
+          Gudang
+        </label>
+        <Select
+          id="id_gudang"
+          options={optionsGudang}
+          value={optionsGudang.find(
+            (option) => option.value === formData.id_gudang
+          )}
+          onChange={(selected) => {
+            setSelectedOptionGudang(selected);
+            setFormData((prev) => ({
+              ...prev,
+              id_gudang: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Gudang"
+          isDisabled={!formData.id_kantor}
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">

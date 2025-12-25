@@ -19,6 +19,7 @@ const PulangPage = ({ handleBackClick }) => {
   const [dataKinerjaHariIni, setDataKinerjaHariIni] = useState(null);
   const [bolehAbsen, setBolehAbsen] = useState(false);
   const [isLembur, setIsLembur] = useState(false);
+  const [absensiFetched, setAbsensiFetched] = useState(false);
 
   const webcamRef = useRef(null);
   const [image, setImage] = useState(null);
@@ -318,6 +319,7 @@ const PulangPage = ({ handleBackClick }) => {
 
   const fetchAbsensiHariIni = async () => {
     const formattedDate = new Date().toISOString().split("T")[0];
+    setAbsensiFetched(false);
     try {
       const res = await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
@@ -328,6 +330,8 @@ const PulangPage = ({ handleBackClick }) => {
       setDataAbsensiHariIni(res.data?.data || null);
     } catch (err) {
       console.error(err);
+    } finally {
+      setAbsensiFetched(true);
     }
   };
 
@@ -402,7 +406,9 @@ const PulangPage = ({ handleBackClick }) => {
   };
 
   useEffect(() => {
-    if (dataJadwal && dataJadwal.jam_pulang) {
+    if (!absensiFetched) return;
+
+    if (dataJadwal && dataJadwal.jam_pulang && dataAbsensiHariIni) {
       const cek = isWithinAbsenRange(dataJadwal.jam_pulang, 0, 4);
       const lembur = checkIfLembur(dataJadwal.jam_pulang);
       
@@ -435,7 +441,8 @@ const PulangPage = ({ handleBackClick }) => {
         });
       }
     }
-  }, [dataJadwal]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataJadwal, absensiFetched, dataAbsensiHariIni]);
 
   const addHours = (jamString, h) => {
     const [jam, menit] = jamString.split(":").map(Number);

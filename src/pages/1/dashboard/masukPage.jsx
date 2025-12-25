@@ -18,6 +18,10 @@ const MasukPage = ({ handleBackClick }) => {
   const [dataJadwal, setDataJadwal] = useState(null);
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [bolehAbsen, setBolehAbsen] = useState(false);
+  const [cutiIzin, setCutiIzin] = useState(false);
+  const [hasShownAlert, setHasShownAlert] = useState(false);
+  const [jadwalFetched, setJadwalFetched] = useState(false);
+  const [absensiFetched, setAbsensiFetched] = useState(false);
 
   const webcamRef = useRef(null);
   const [image, setImage] = useState(null);
@@ -373,6 +377,7 @@ const MasukPage = ({ handleBackClick }) => {
   const fetchJadwalHariIni = async () => {
     let loadingTimeout;
     let loadingShown = false;
+    setJadwalFetched(false);
 
     const today = new Date();
     const tanggal = String(today.getDate()).padStart(2, "0");
@@ -404,6 +409,7 @@ const MasukPage = ({ handleBackClick }) => {
     } finally {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
+      setJadwalFetched(true);
     }
   };
 
@@ -411,6 +417,7 @@ const MasukPage = ({ handleBackClick }) => {
   const fetchAbsensiHariIni = async () => {
     let loadingTimeout;
     let loadingShown = false;
+    setAbsensiFetched(false);
 
     try {
       loadingTimeout = setTimeout(() => {
@@ -423,6 +430,16 @@ const MasukPage = ({ handleBackClick }) => {
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
         { headers: { Authorization: token } }
       );
+
+      const responseCutiIzin = await axios.get(
+        `${API_BASE_URL}/cuti-izin/karyawan/${id_karyawan}/hari-ini?tanggal=${formattedDate}`,
+        { headers: { Authorization: token } }
+      );
+      if (responseCutiIzin.data) {
+        setCutiIzin(true);
+      } else {
+        setCutiIzin(false);
+      }
 
       setDataAbsensiHariIni(response.data?.data || null);
 
@@ -438,6 +455,7 @@ const MasukPage = ({ handleBackClick }) => {
     } finally {
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
+      setAbsensiFetched(true);
     }
   };
 
@@ -478,37 +496,62 @@ const MasukPage = ({ handleBackClick }) => {
   };
 
   useEffect(() => {
-    if (dataJadwal && dataJadwal.jam_masuk) {
+    if (!jadwalFetched || !absensiFetched) return;
+
+    if (
+      dataJadwal &&
+      dataJadwal.jam_masuk &&
+      !dataAbsensiHariIni &&
+      !hasShownAlert
+    ) {
       const cekBoleh = isWithinAbsenRange(dataJadwal.jam_masuk, 1, 4);
       const telat = checkTelat(dataJadwal.jam_masuk);
       setBolehAbsen(cekBoleh);
       setIsTelat(telat);
 
-      if (!cekBoleh) {
+      if (cutiIzin) {
         Swal.fire({
           title: "Tidak Bisa Absen",
-          text: `Absen hanya boleh dari ${dataJadwal.jam_masuk} - ${addHours(
-            dataJadwal.jam_masuk,
-            4
-          )}`,
+          text: `Anda sedang dalam masa cuti/izin, sehingga tidak dapat melakukan absensi.`,
           icon: "warning",
-          timer: 3000, // otomatis hilang
-          showConfirmButton: false, // gaada tombol
+          timer: 3000,
+          showConfirmButton: false,
         });
+        setHasShownAlert(true);
+      } else if (!cekBoleh) {
+        Swal.fire({
+          title: "Tidak Bisa Absen",
+          text: `Absen hanya boleh dari ${subtractHours(
+            dataJadwal.jam_masuk,
+            1
+          )} - ${addHours(dataJadwal.jam_masuk, 4)}`,
+          icon: "warning",
+          timer: 3000,
+          showConfirmButton: false,
+        });
+        setHasShownAlert(true);
       } else if (telat) {
         Swal.fire({
           title: "Anda Terlambat",
           html: `
-          <p>Jam masuk shift: <strong>${dataJadwal.jam_masuk}</strong></p>
-          <p class="text-danger">Mohon isi keterangan pada form sebelum mengirim absensi.</p>
-          `,
+                <p>Jam masuk shift: <strong>${dataJadwal.jam_masuk}</strong></p>
+                <p class="text-danger">Mohon isi keterangan pada form sebelum mengirim absensi.</p>
+              `,
           icon: "warning",
           confirmButtonText: "Mengerti",
           confirmButtonColor: "#ff9800",
         });
+        setHasShownAlert(true);
       }
     }
-  }, [dataJadwal]);
+
+    if (dataAbsensiHariIni) {
+      setHasShownAlert(false);
+      setBolehAbsen(false);
+      setAbsensiFetched(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataJadwal, dataAbsensiHariIni, jadwalFetched, absensiFetched, cutiIzin]);
 
   // Helper tambah jam
   const addHours = (jamString, hours) => {
@@ -545,15 +588,20 @@ const MasukPage = ({ handleBackClick }) => {
 
       {/* Info Status */}
       <div className="col-12 mb-3">
-        <div className="alert alert-info d-flex align-items-center" role="alert">
+        <div
+          className="alert alert-info d-flex align-items-center"
+          role="alert"
+        >
           <i className="bx bx-info-circle fs-4 me-2"></i>
           <div>
             {dataJadwal && (
               <div>
-                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} - {dataJadwal.jam_pulang}
+                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} -{" "}
+                {dataJadwal.jam_pulang}
                 <br />
                 <small className="text-muted">
-                  Waktu absensi: {subtractHours(dataJadwal.jam_masuk, 1)} - {addHours(dataJadwal.jam_masuk, 4)}
+                  Waktu absensi: {subtractHours(dataJadwal.jam_masuk, 1)} -{" "}
+                  {addHours(dataJadwal.jam_masuk, 4)}
                 </small>
               </div>
             )}
@@ -634,11 +682,13 @@ const MasukPage = ({ handleBackClick }) => {
               <div className="col-12 mt-3 mb-3">
                 <div className="alert alert-warning" role="alert">
                   <i className="bx bx-time fs-4 me-2"></i>
-                  <strong>Anda terlambat!</strong> Mohon isi keterangan keterlambatan.
+                  <strong>Anda terlambat!</strong> Mohon isi keterangan
+                  keterlambatan.
                 </div>
                 <div className="mb-2">
                   <label className="form-label text-danger">
-                    Keterangan Keterlambatan (wajib diisi) <span className="text-danger">*</span>
+                    Keterangan Keterlambatan (wajib diisi){" "}
+                    <span className="text-danger">*</span>
                   </label>
                   <textarea
                     className="form-control"
@@ -656,7 +706,7 @@ const MasukPage = ({ handleBackClick }) => {
                 <button
                   className="btn btn-primary w-100 mt-3"
                   onClick={capture}
-                  disabled={!bolehAbsen || !canAbsen}
+                  disabled={!bolehAbsen || !canAbsen || cutiIzin}
                 >
                   {!canAbsen ? (
                     <>
@@ -667,6 +717,11 @@ const MasukPage = ({ handleBackClick }) => {
                     <>
                       <i className="bx bx-time me-2"></i>
                       Belum Waktunya Absen
+                    </>
+                  ) : cutiIzin ? (
+                    <>
+                      <i className="bx bx-time me-2"></i>
+                      Sedang Cuti/Izin
                     </>
                   ) : (
                     <>

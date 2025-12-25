@@ -1,4 +1,5 @@
 import axios from "axios";
+// eslint-disable-next-line no-unused-vars
 import { useEffect, useState, useCallback } from "react";
 import PropTypes from "prop-types";
 import Swal from "sweetalert2";
@@ -6,6 +7,7 @@ import Swal from "sweetalert2";
 const DetailPage = ({ detailId, handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
+  // eslint-disable-next-line no-unused-vars
   const id_user = localStorage.getItem("id_user");
   const [formData, setFormData] = useState({
     nama_kantor: "",
@@ -48,6 +50,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
 
   useEffect(() => {
     fetchKantor(detailId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, detailId]);
 
   return (

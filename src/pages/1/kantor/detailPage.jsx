@@ -38,7 +38,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      setFormData(response.data.kantor);
+      setFormData(response.data);
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);

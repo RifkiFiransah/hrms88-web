@@ -18,7 +18,7 @@ const AddPage = ({ handleBackClick }) => {
         headers: { Authorization: token },
       });
       const kantorData = response.data;
-      const options = kantorData.map((kantor) => ({
+      const options = kantorData.kantor.map((kantor) => ({
         value: kantor.id_kantor,
         label: kantor.nama_kantor,
       }));
@@ -32,6 +32,7 @@ const AddPage = ({ handleBackClick }) => {
 
   useEffect(() => {
     fetchKantor();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [formData, setFormData] = useState({

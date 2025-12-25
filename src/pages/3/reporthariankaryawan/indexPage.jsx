@@ -135,7 +135,8 @@ const IndexPage = () => {
       if (loadingShown && Swal.isVisible()) Swal.close();
 
       // 🔑 Ubah format ke { value, label }
-      const formatted = response.data.map((k) => ({
+      
+      const formatted = response.data.karyawan.map((k) => ({
         value: k.id_karyawan,
         label: k.nama,
       }));
@@ -159,6 +160,7 @@ const IndexPage = () => {
       fetchKinerja();
       fetchKaryawan();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan, filters]);
 
   return (

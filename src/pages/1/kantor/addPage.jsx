@@ -1,6 +1,8 @@
 import axios from "axios";
 import PropTypes from "prop-types";
+// eslint-disable-next-line no-unused-vars
 import { useEffect, useState } from "react";
+// eslint-disable-next-line no-unused-vars
 import Select from "react-select";
 import Swal from "sweetalert2";
 
@@ -52,7 +54,7 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.post(`${API_BASE_URL}/kantor`, payload, {
+      await axios.post(`${API_BASE_URL}/kantor`, payload, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
