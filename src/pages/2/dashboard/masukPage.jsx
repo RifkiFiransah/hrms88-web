@@ -417,8 +417,8 @@ const MasukPage = ({ handleBackClick }) => {
   const fetchAbsensiHariIni = async () => {
     let loadingTimeout;
     let loadingShown = false;
-
     setAbsensiFetched(false);
+
     try {
       loadingTimeout = setTimeout(() => {
         loadingShown = true;
@@ -440,6 +440,7 @@ const MasukPage = ({ handleBackClick }) => {
       } else {
         setCutiIzin(false);
       }
+
       setDataAbsensiHariIni(response.data?.data || null);
 
       console.log("Absensi hari ini:", response.data.data);
@@ -505,14 +506,9 @@ const MasukPage = ({ handleBackClick }) => {
     ) {
       const cekBoleh = isWithinAbsenRange(dataJadwal.jam_masuk, 1, 4);
       const telat = checkTelat(dataJadwal.jam_masuk);
-
       setBolehAbsen(cekBoleh);
       setIsTelat(telat);
 
-      // Tampilkan alert hanya sekali dengan prioritas:
-      // 1. Cuti/Izin (paling prioritas)
-      // 2. Belum waktunya absen
-      // 3. Terlambat (info saja)
       if (cutiIzin) {
         Swal.fire({
           title: "Tidak Bisa Absen",
@@ -538,9 +534,9 @@ const MasukPage = ({ handleBackClick }) => {
         Swal.fire({
           title: "Anda Terlambat",
           html: `
-          <p>Jam masuk shift: <strong>${dataJadwal.jam_masuk}</strong></p>
-          <p class="text-danger">Mohon isi keterangan pada form sebelum mengirim absensi.</p>
-        `,
+                <p>Jam masuk shift: <strong>${dataJadwal.jam_masuk}</strong></p>
+                <p class="text-danger">Mohon isi keterangan pada form sebelum mengirim absensi.</p>
+              `,
           icon: "warning",
           confirmButtonText: "Mengerti",
           confirmButtonColor: "#ff9800",
@@ -549,7 +545,6 @@ const MasukPage = ({ handleBackClick }) => {
       }
     }
 
-    // Reset flag ketika sudah absen
     if (dataAbsensiHariIni) {
       setHasShownAlert(false);
       setBolehAbsen(false);

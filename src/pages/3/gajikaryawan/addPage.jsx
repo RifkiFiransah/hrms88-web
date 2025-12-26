@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Select from "react-select";
 import Swal from "sweetalert2";
 import ExcelJS from "exceljs";
+// eslint-disable-next-line
 import { saveAs } from "file-saver";
 
 const optionTahun = [
@@ -38,6 +39,7 @@ const AddPage = ({ handleBackClick }) => {
   const currentMonth = String(new Date().getMonth() + 1).padStart(2, "0");
   const [selectedTahun, setSelectedTahun] = useState(currentYear);
   const [selectedBulan, setSelectedBulan] = useState(currentMonth);
+  // eslint-disable-next-line
   const [dataShift, setDataShift] = useState([]);
   const id_karyawan_local = localStorage.getItem("id_karyawan");
 
@@ -78,6 +80,7 @@ const AddPage = ({ handleBackClick }) => {
 
   useEffect(() => {
     fetchshift();
+    // eslint-disable-next-line
   }, [token]);
 
   const handleChange = (e) => {

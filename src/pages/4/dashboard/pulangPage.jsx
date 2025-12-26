@@ -82,7 +82,9 @@ const PulangPage = ({ handleBackClick }) => {
             icon: "warning",
             title: "Di Luar Jangkauan",
             html: `
-              <p>Anda berada <strong>${Math.round(calculatedDistance)} meter</strong> dari kantor/gudang.</p>
+              <p>Anda berada <strong>${Math.round(
+                calculatedDistance
+              )} meter</strong> dari kantor/gudang.</p>
               <p>Anda harus berada dalam radius <strong>60 meter</strong> untuk melakukan absensi.</p>
             `,
             confirmButtonText: "Mengerti",
@@ -284,7 +286,10 @@ const PulangPage = ({ handleBackClick }) => {
     formData.append("updated_by", id_karyawan || "");
 
     console.log("id_absensi : ", dataAbsensiHariIni?.id_absensi);
-    console.log("formData : ", formData.forEach((v, k) => console.log(k, v)));
+    console.log(
+      "formData : ",
+      formData.forEach((v, k) => console.log(k, v))
+    );
     try {
       const response = await fetch(
         `${API_BASE_URL}/absensi-pulang/${dataAbsensiHariIni?.id_absensi}`,
@@ -376,18 +381,22 @@ const PulangPage = ({ handleBackClick }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
-
+  
   const isWithinAbsenRange = (jamString, beforeHours, afterHours) => {
     if (!jamString) return false;
+
     const [jam, menit] = jamString.split(":").map(Number);
     const now = new Date();
     const jamTarget = new Date();
     jamTarget.setHours(jam, menit, 0, 0);
-    const start = new Date(jamTarget);
-    start.setHours(start.getHours() - beforeHours);
-    const end = new Date(jamTarget);
-    end.setHours(end.getHours() + afterHours);
-    return now >= start && now <= end;
+
+    const startTime = new Date(jamTarget);
+    startTime.setHours(startTime.getHours() - beforeHours);
+
+    const endTime = new Date(jamTarget);
+    endTime.setHours(endTime.getHours() + afterHours);
+
+    return now >= startTime && now <= endTime;
   };
 
   const checkIfLembur = (jamPulangString) => {
@@ -408,23 +417,32 @@ const PulangPage = ({ handleBackClick }) => {
   useEffect(() => {
     if (!absensiFetched) return;
 
-    if (dataJadwal && dataJadwal.jam_pulang && dataAbsensiHariIni) {
-      const cek = isWithinAbsenRange(dataJadwal.jam_pulang, 0, 4);
+    if (
+      dataJadwal?.jam_pulang &&
+      dataAbsensiHariIni &&
+      !dataAbsensiHariIni.jam_pulang
+    ) {
+      const cekBoleh = isWithinAbsenRange(dataJadwal.jam_pulang, 1, 4);
       const lembur = checkIfLembur(dataJadwal.jam_pulang);
-      
-      setBolehAbsen(cek);
+
+      setBolehAbsen(cekBoleh);
       setIsLembur(lembur);
 
-      if (!cek) {
+      if (!cekBoleh) {
         Swal.fire({
           title: "Tidak Bisa Absen",
           html: `
             <p>Absen pulang hanya boleh dilakukan antara:</p>
-            <p><strong>${dataJadwal.jam_pulang} - ${addHours(dataJadwal.jam_pulang, 4)}</strong></p>
-            <p class="text-muted small mt-2">Jam pulang shift: ${dataJadwal.jam_pulang}</p>
+            <p><strong>${dataJadwal.jam_pulang} - ${addHours(
+            dataJadwal.jam_pulang,
+            4
+          )}</strong></p>
+            <p class="text-muted small mt-2">Jam pulang shift: ${
+              dataJadwal.jam_pulang
+            }</p>
           `,
           icon: "warning",
-          timer: 4000,
+          timer: 3000,
           showConfirmButton: false,
         });
       } else if (lembur) {
@@ -441,8 +459,13 @@ const PulangPage = ({ handleBackClick }) => {
         });
       }
     }
+
+    if (dataAbsensiHariIni?.jam_pulang) {
+      setBolehAbsen(false);
+      setAbsensiFetched(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataJadwal, absensiFetched, dataAbsensiHariIni]);
+  }, [dataJadwal, dataAbsensiHariIni, absensiFetched]);
 
   const addHours = (jamString, h) => {
     const [jam, menit] = jamString.split(":").map(Number);
@@ -471,15 +494,20 @@ const PulangPage = ({ handleBackClick }) => {
 
       {/* Info Status */}
       <div className="col-12 mb-3">
-        <div className="alert alert-info d-flex align-items-center" role="alert">
+        <div
+          className="alert alert-info d-flex align-items-center"
+          role="alert"
+        >
           <i className="bx bx-info-circle fs-4 me-2"></i>
           <div>
             {dataJadwal && (
               <div>
-                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} - {dataJadwal.jam_pulang}
+                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} -{" "}
+                {dataJadwal.jam_pulang}
                 <br />
                 <small className="text-muted">
-                  Waktu absensi pulang: {dataJadwal.jam_pulang} - {addHours(dataJadwal.jam_pulang, 4)}
+                  Waktu absensi pulang: {dataJadwal.jam_pulang} -{" "}
+                  {addHours(dataJadwal.jam_pulang, 4)}
                 </small>
               </div>
             )}
@@ -519,24 +547,25 @@ const PulangPage = ({ handleBackClick }) => {
                 style={{ maxWidth: "350px" }}
               />
             </div>
-            {
-              dataAbsensiHariIni.keterangan_pulang && (
-                <div className="text-center m-auto mt-3" style={{ maxWidth: "800px" }}>
-                  <div className="mb-2">
-                    <label className="form-label">
-                      Keterangan (wajib diisi):
-                    </label>
-                    <textarea
-                        className="form-control"
-                        rows="2"
-                        value={dataAbsensiHariIni.keterangan_pulang || ""}
-                        // onChange={(e) => setKeterangan(e.target.value)}
-                        readOnly
-                      ></textarea>
-                    </div>
+            {dataAbsensiHariIni.keterangan_pulang && (
+              <div
+                className="text-center m-auto mt-3"
+                style={{ maxWidth: "800px" }}
+              >
+                <div className="mb-2">
+                  <label className="form-label">
+                    Keterangan (wajib diisi):
+                  </label>
+                  <textarea
+                    className="form-control"
+                    rows="2"
+                    value={dataAbsensiHariIni.keterangan_pulang || ""}
+                    // onChange={(e) => setKeterangan(e.target.value)}
+                    readOnly
+                  ></textarea>
                 </div>
-              )
-            }
+              </div>
+            )}
           </div>
         ) : (
           <>
@@ -569,7 +598,8 @@ const PulangPage = ({ handleBackClick }) => {
                 </div>
                 <div className="mb-2">
                   <label className="form-label text-info">
-                    Keterangan Lembur (wajib diisi) <span className="text-danger">*</span>
+                    Keterangan Lembur (wajib diisi){" "}
+                    <span className="text-danger">*</span>
                   </label>
                   <textarea
                     className="form-control"

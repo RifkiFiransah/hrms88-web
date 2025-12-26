@@ -119,6 +119,7 @@ const TemplatePage = ({ handleBackClick }) => {
       // 1. Buat array baru untuk menyimpan semua hasil gaji
       const hasilGajiPerKaryawan = data.map((karyawan) => {
         // 2. Buat objek gaji baru (SALINAN non-mutating) untuk karyawan ini
+
         let gajiKaryawan = {
           ...dataKomponenGajiTemplate, // Gunakan template (atau buat objek baru)
           id_karyawan: karyawan.id_karyawan,
@@ -128,6 +129,15 @@ const TemplatePage = ({ handleBackClick }) => {
           // Pastikan gaji_pokok didefinisikan untuk setiap karyawan jika diperlukan
           gaji_pokok: 3000000,
         };
+
+        // Validasi gaji pokok karyawan berdasarkan Nama Unit
+        if(karyawan.nama_unit === "IT SUPPORT" ){
+          gajiKaryawan.gaji_pokok = 5000000;
+        } else if(karyawan.nama_unit === "Personalia"){
+          gajiKaryawan.gaji_pokok = 4000000;
+        } else if(karyawan.nama_unit === "Manajer"){
+          gajiKaryawan.gaji_pokok = 7000000;
+        }
 
         let totalJamTelat = 0; // Total jam telat (integer)
         let totalJamLembur = 0; // Total jam lembur (integer)

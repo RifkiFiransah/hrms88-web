@@ -359,12 +359,12 @@ const AddPage = ({ handleBackClick }) => {
           },
         });
       }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/gudang`, {
+      const response = await axios.get(`${API_BASE_URL}/gudang/kantor/${selectedOptionKantor.value}`, {
         headers: { Authorization: token },
       });
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.gudang.map((data) => ({
+      const options = response.data.map((data) => ({
         value: data.id_gudang,
         label: data.nama_gudang,
       }));
@@ -661,7 +661,7 @@ const AddPage = ({ handleBackClick }) => {
   useEffect(() => {
     fetchJenisKelamin();
     fetchStatusPernikahan();
-    fetchGudang();
+    // fetchGudang();
     fetchKantor();
     fetchStatus();
     fetchStatusKaryawan();
@@ -670,6 +670,9 @@ const AddPage = ({ handleBackClick }) => {
   }, [token]);
 
   useEffect(() => {
+    if(selectedOptionKantor){
+      fetchGudang(selectedOptionKantor.value);
+    }
     if (selectedOptionGudang) {
       fetchUnit(selectedOptionGudang.value);
     }
@@ -683,7 +686,7 @@ const AddPage = ({ handleBackClick }) => {
       fetchDesa(selectedOptionKecamatan.value);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedOptionGudang, selectedOptionProvinsi, selectedOptionKabupaten, selectedOptionKecamatan]);
+  }, [selectedOptionGudang, selectedOptionProvinsi, selectedOptionKabupaten, selectedOptionKecamatan, selectedOptionKantor]);
 
   return (
     <div className="row">
@@ -807,6 +810,26 @@ const AddPage = ({ handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
+        <label htmlFor="id_kantor" className="form-label">
+          Kantor
+        </label>
+        <Select
+          id="id_kantor"
+          options={optionsKantor}
+          value={optionsKantor.find(
+            (option) => option.value === formData.id_kantor
+          )}
+          onChange={(selected) => {
+            setSelectedOptionKantor(selected);
+            setFormData((prev) => ({
+              ...prev,
+              id_kantor: selected?.value || null,
+            }));
+          }}
+          placeholder="Pilih Kantor"
+        />
+      </div>
+      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
         <label htmlFor="id_gudang" className="form-label">
           Gudang
         </label>
@@ -844,26 +867,6 @@ const AddPage = ({ handleBackClick }) => {
             }));
           }}
           placeholder="Pilih Unit"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_kantor" className="form-label">
-          Kantor
-        </label>
-        <Select
-          id="id_kantor"
-          options={optionsKantor}
-          value={optionsKantor.find(
-            (option) => option.value === formData.id_kantor
-          )}
-          onChange={(selected) => {
-            setSelectedOptionKantor(selected);
-            setFormData((prev) => ({
-              ...prev,
-              id_kantor: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Kantor"
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">

@@ -247,7 +247,7 @@ const IndexPage = () => {
             <div className="col-lg-12 mb-3">
               {cekKinerjaHariIni ? (
                 <div>
-                  Klik{" "}
+                  {/* Klik{" "}
                   <button
                     className="fw-bold btn btn-link p-0"
                     key={cekKinerjaHariIni.id_rekap}
@@ -255,7 +255,7 @@ const IndexPage = () => {
                     style={{ cursor: "pointer" }}
                   >
                     disini
-                  </button>{" "}
+                  </button>{" "} */}
                   anda sudah mengisi data Laporan Harian.
                 </div>
               ) : (
