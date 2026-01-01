@@ -382,13 +382,36 @@ const PulangPage = ({ handleBackClick }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
   
+  const normalizeOvernightTime = (target, reference) => {
+    const twelveHours = 12 * 60 * 60 * 1000;
+    const delta = target.getTime() - reference.getTime();
+
+    if (delta > twelveHours) {
+      target.setDate(target.getDate() - 1);
+    } else if (delta < -twelveHours) {
+      target.setDate(target.getDate() + 1);
+    }
+
+    return target;
+  };
+
   const isWithinAbsenRange = (jamString, beforeHours, afterHours) => {
     if (!jamString) return false;
 
     const [jam, menit] = jamString.split(":").map(Number);
     const now = new Date();
-    const jamTarget = new Date();
-    jamTarget.setHours(jam, menit, 0, 0);
+    const jamTarget = normalizeOvernightTime(
+      new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        jam,
+        menit,
+        0,
+        0
+      ),
+      now
+    );
 
     const startTime = new Date(jamTarget);
     startTime.setHours(startTime.getHours() - beforeHours);
@@ -404,10 +427,19 @@ const PulangPage = ({ handleBackClick }) => {
 
     const [jam, menit] = jamPulangString.split(":").map(Number);
     const now = new Date();
-    const jamPulang = new Date();
-    jamPulang.setHours(jam, menit, 0, 0);
+    const jamPulang = normalizeOvernightTime(
+      new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        jam,
+        menit,
+        0,
+        0
+      ),
+      now
+    );
 
-    // Lembur jika melewati jam pulang + 2 jam
     const batasLembur = new Date(jamPulang);
     batasLembur.setHours(batasLembur.getHours() + 2);
 
@@ -422,9 +454,11 @@ const PulangPage = ({ handleBackClick }) => {
       dataAbsensiHariIni &&
       !dataAbsensiHariIni.jam_pulang
     ) {
-      const cekBoleh = isWithinAbsenRange(dataJadwal.jam_pulang, 1, 4);
+      const cekBoleh = isWithinAbsenRange(dataJadwal.jam_pulang, 0, 5);
       const lembur = checkIfLembur(dataJadwal.jam_pulang);
 
+      console.log("cek absensi : ", cekBoleh);
+      
       setBolehAbsen(cekBoleh);
       setIsLembur(lembur);
 

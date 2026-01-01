@@ -29,6 +29,10 @@ const PulangPage = ({ handleBackClick }) => {
   const [address, setAddress] = useState("");
   const [keterangan, setKeterangan] = useState("");
   const [finalBlob, setFinalBlob] = useState(null);
+  const getLocalDateString = (date = new Date()) => {
+    const offsetMs = date.getTimezoneOffset() * 60000;
+    return new Date(date.getTime() - offsetMs).toISOString().split("T")[0];
+  };
 
   const videoConstraints = {
     // width: 400,
@@ -272,7 +276,8 @@ const PulangPage = ({ handleBackClick }) => {
     });
 
     const now = new Date();
-    const tanggalFormatted = now.toISOString().split("T")[0];
+    // const tanggalFormatted = now.toISOString().split("T")[0];
+    const tanggalFormatted = getLocalDateString(now);
     const jam = now.toTimeString().split(" ")[0];
 
     const formData = new FormData();
@@ -323,7 +328,8 @@ const PulangPage = ({ handleBackClick }) => {
   };
 
   const fetchAbsensiHariIni = async () => {
-    const formattedDate = new Date().toISOString().split("T")[0];
+    // const formattedDate = new Date().toISOString().split("T")[0];
+    const formattedDate = getLocalDateString();
     setAbsensiFetched(false);
     try {
       const res = await axios.get(
@@ -382,13 +388,36 @@ const PulangPage = ({ handleBackClick }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
   
+  const normalizeOvernightTime = (target, reference) => {
+    const twelveHours = 12 * 60 * 60 * 1000;
+    const delta = target.getTime() - reference.getTime();
+
+    if (delta > twelveHours) {
+      target.setDate(target.getDate() - 1);
+    } else if (delta < -twelveHours) {
+      target.setDate(target.getDate() + 1);
+    }
+
+    return target;
+  };
+
   const isWithinAbsenRange = (jamString, beforeHours, afterHours) => {
     if (!jamString) return false;
 
     const [jam, menit] = jamString.split(":").map(Number);
     const now = new Date();
-    const jamTarget = new Date();
-    jamTarget.setHours(jam, menit, 0, 0);
+    const jamTarget = normalizeOvernightTime(
+      new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        jam,
+        menit,
+        0,
+        0
+      ),
+      now
+    );
 
     const startTime = new Date(jamTarget);
     startTime.setHours(startTime.getHours() - beforeHours);
@@ -404,10 +433,19 @@ const PulangPage = ({ handleBackClick }) => {
 
     const [jam, menit] = jamPulangString.split(":").map(Number);
     const now = new Date();
-    const jamPulang = new Date();
-    jamPulang.setHours(jam, menit, 0, 0);
+    const jamPulang = normalizeOvernightTime(
+      new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        jam,
+        menit,
+        0,
+        0
+      ),
+      now
+    );
 
-    // Lembur jika melewati jam pulang + 2 jam
     const batasLembur = new Date(jamPulang);
     batasLembur.setHours(batasLembur.getHours() + 2);
 
@@ -422,13 +460,28 @@ const PulangPage = ({ handleBackClick }) => {
       dataAbsensiHariIni &&
       !dataAbsensiHariIni.jam_pulang
     ) {
-      const cekBoleh = isWithinAbsenRange(dataJadwal.jam_pulang, 1, 4);
+      const cekBoleh = isWithinAbsenRange(dataJadwal.jam_pulang, 0, 5);
       const lembur = checkIfLembur(dataJadwal.jam_pulang);
 
+      console.log("cek absensi : ", cekBoleh);
+      console.log("cek lembur : ", lembur);
+      
       setBolehAbsen(cekBoleh);
       setIsLembur(lembur);
 
-      if (!cekBoleh) {
+      if (lembur) {
+        Swal.fire({
+          title: "Anda Lembur",
+          html: `
+            <p>Jam pulang shift: <strong>${dataJadwal.jam_pulang}</strong></p>
+            <p class="text-info">Anda pulang melewati jam shift + 2 jam.</p>
+            <p class="text-warning">Mohon isi keterangan lembur Anda.</p>
+          `,
+          icon: "info",
+          confirmButtonText: "Mengerti",
+          confirmButtonColor: "#696cff",
+        });
+      } else if (!cekBoleh) {
         Swal.fire({
           title: "Tidak Bisa Absen",
           html: `
@@ -445,19 +498,7 @@ const PulangPage = ({ handleBackClick }) => {
           timer: 3000,
           showConfirmButton: false,
         });
-      } else if (lembur) {
-        Swal.fire({
-          title: "Anda Lembur",
-          html: `
-            <p>Jam pulang shift: <strong>${dataJadwal.jam_pulang}</strong></p>
-            <p class="text-info">Anda pulang melewati jam shift + 2 jam.</p>
-            <p class="text-warning">Mohon isi keterangan lembur Anda.</p>
-          `,
-          icon: "info",
-          confirmButtonText: "Mengerti",
-          confirmButtonColor: "#696cff",
-        });
-      }
+      } 
     }
 
     if (dataAbsensiHariIni?.jam_pulang) {

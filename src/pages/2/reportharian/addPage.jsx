@@ -4,7 +4,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 const AddPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -15,7 +15,7 @@ const AddPage = ({ handleBackClick }) => {
 
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -157,8 +157,9 @@ const AddPage = ({ handleBackClick }) => {
         timer: 2000,
         showConfirmButton: false,
       }).then(() => {
-        const roleId = localStorage.getItem("id_role");
-        navigate(`/${roleId}/report`, { replace: true });
+        // const roleId = localStorage.getItem("id_role");
+        // navigate(`/${roleId}/report`, { replace: true });
+        handleBackClick();
       });
     } catch (error) {
       console.error("Gagal menyimpan data kinerja:", error);

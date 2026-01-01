@@ -32,7 +32,13 @@ const MasukPage = ({ handleBackClick }) => {
   const [address, setAddress] = useState("");
   const [keterangan, setKeterangan] = useState("");
   const [finalBlob, setFinalBlob] = useState(null);
+  // const [isTelat, setIsTelat] = useState(false);
   const [isTelat, setIsTelat] = useState(false);
+
+  const getLocalDateString = (date = new Date()) => {
+    const offsetMs = date.getTimezoneOffset() * 60000;
+    return new Date(date.getTime() - offsetMs).toISOString().split("T")[0];
+  };
 
   const videoConstraints = {
     facingMode: "user",
@@ -320,8 +326,10 @@ const MasukPage = ({ handleBackClick }) => {
       });
 
       const now = new Date();
-      const tanggalFormatted = now.toISOString().split("T")[0];
+      // const tanggalFormatted = now.toISOString().split("T")[0];
       const jamFormatted = now.toTimeString().split(" ")[0];
+      const tanggalFormatted = getLocalDateString(now);
+
 
       const formData = new FormData();
       formData.append("foto_masuk", processedFile);
@@ -425,7 +433,8 @@ const MasukPage = ({ handleBackClick }) => {
         showLoading("Sedang memuat absensi hari ini");
       }, 800);
 
-      const formattedDate = new Date().toISOString().split("T")[0];
+      // const formattedDate = new Date().toISOString().split("T")[0];
+      const formattedDate = getLocalDateString();
       const response = await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
         { headers: { Authorization: token } }
