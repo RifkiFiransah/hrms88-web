@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo, useEffect } from "react";
 import PropTypes from "prop-types";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import axios from "axios";
 import Swal from "sweetalert2";
 
