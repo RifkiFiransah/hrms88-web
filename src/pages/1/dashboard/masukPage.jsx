@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useState, useRef, useEffect } from "react";
 import Swal from "sweetalert2";
 import Webcam from "react-webcam";
+import AbsensiMap from "../../../components/leaflet/absensiMap";
 
 const MasukPage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -15,12 +16,14 @@ const MasukPage = ({ handleBackClick }) => {
   const nama_gudang = localStorage.getItem("nama_gudang");
   const nama_unit = localStorage.getItem("nama_unit");
   const id_karyawan = localStorage.getItem("id_karyawan");
-  const [dataJadwal, setDataJadwal] = useState(null);
+  const gudangLatitude = parseFloat(localStorage.getItem("gudang_latitude"));
+  const gudangLongitude = parseFloat(localStorage.getItem("gudang_longitude"));
+  // const [dataJadwal, setDataJadwal] = useState(null);
   const [dataAbsensiHariIni, setDataAbsensiHariIni] = useState(null);
   const [bolehAbsen, setBolehAbsen] = useState(false);
   const [cutiIzin, setCutiIzin] = useState(false);
   const [hasShownAlert, setHasShownAlert] = useState(false);
-  const [jadwalFetched, setJadwalFetched] = useState(false);
+  // const [jadwalFetched, setJadwalFetched] = useState(false);
   const [absensiFetched, setAbsensiFetched] = useState(false);
 
   const webcamRef = useRef(null);
@@ -33,76 +36,15 @@ const MasukPage = ({ handleBackClick }) => {
   const [keterangan, setKeterangan] = useState("");
   const [finalBlob, setFinalBlob] = useState(null);
   const [isTelat, setIsTelat] = useState(false);
+  const coordsReady =
+    Number.isFinite(gudangLatitude) &&
+    Number.isFinite(gudangLongitude) &&
+    Number.isFinite(userPosition.lat) &&
+    Number.isFinite(userPosition.lng);
 
   const videoConstraints = {
     facingMode: "user",
   };
-
-  // Ambil lokasi user dan hitung jarak
-  useEffect(() => {
-    const kantorLat = parseFloat(localStorage.getItem("kantor_latitude"));
-    const kantorLng = parseFloat(localStorage.getItem("kantor_longitude"));
-
-    if (!kantorLat || !kantorLng) {
-      Swal.fire({
-        icon: "error",
-        title: "Lokasi kantor tidak ditemukan",
-        text: "Silakan atur lokasi kantor terlebih dahulu di pengaturan.",
-      });
-      return;
-    }
-
-    if (!navigator.geolocation) {
-      Swal.fire({
-        icon: "error",
-        title: "Browser tidak mendukung geolocation",
-      });
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const userLat = position.coords.latitude;
-        const userLng = position.coords.longitude;
-
-        setUserPosition({ lat: userLat, lng: userLng });
-
-        const calculatedDistance = getDistanceFromLatLonInMeters(
-          userLat,
-          userLng,
-          kantorLat,
-          kantorLng
-        );
-
-        setDistance(calculatedDistance);
-        const inRange = calculatedDistance <= 60;
-        setCanAbsen(inRange);
-
-        // Alert jika diluar radius jangkauan
-        if (!inRange) {
-          Swal.fire({
-            icon: "warning",
-            title: "Tidak Bisa Absen Masuk",
-            html: `
-            <p>Anda berada di luar radius jangkauan absensi (kantor/gudang).</p>
-            <p>Jarak Anda: ${Math.round(calculatedDistance)} meter.</p>
-            <p>Jarak Maksimal: 60 meter.</p>
-            `,
-            confirmButtonText: "Mengerti",
-            confirmButtonColor: "#d33",
-            // confirmButtonColor: "#3085d6",
-          });
-        }
-      },
-      (error) => {
-        Swal.fire({
-          icon: "error",
-          title: "Gagal mendapatkan lokasi",
-          text: error.message,
-        });
-      }
-    );
-  }, []);
 
   // Reverse geocode (alamat user)
   useEffect(() => {
@@ -110,7 +52,7 @@ const MasukPage = ({ handleBackClick }) => {
       if (userPosition.lat && userPosition.lng) {
         try {
           const res = await axios.get(
-            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`
+            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`,
           );
           setAddress(res.data.display_name);
         } catch (err) {
@@ -196,7 +138,7 @@ const MasukPage = ({ handleBackClick }) => {
             const maxHeight = 800;
             const ratio = Math.min(
               maxWidth / img.width,
-              maxHeight / img.height
+              maxHeight / img.height,
             );
             const canvasWidth = img.width * ratio;
             const canvasHeight = img.height * ratio;
@@ -215,7 +157,7 @@ const MasukPage = ({ handleBackClick }) => {
               0,
               canvasHeight - watermarkHeight,
               canvasWidth,
-              watermarkHeight
+              watermarkHeight,
             );
 
             // teks watermark
@@ -226,12 +168,12 @@ const MasukPage = ({ handleBackClick }) => {
             ctx.fillText(
               `ABSENSI: ${metadata.kategori} - NAMA: ${metadata.nama_lengkap}`,
               10,
-              baseY
+              baseY,
             );
             ctx.fillText(
               `${metadata.nama_gudang} - JABATAN (${metadata.nama_unit})`,
               10,
-              baseY + 20
+              baseY + 20,
             );
             ctx.fillText(`${metadata.nama_kantor}`, 10, baseY + 40);
             ctx.fillText(
@@ -239,7 +181,7 @@ const MasukPage = ({ handleBackClick }) => {
                 metadata.jam
               } WIB`,
               10,
-              baseY + 60
+              baseY + 60,
             );
 
             wrapText(
@@ -248,7 +190,7 @@ const MasukPage = ({ handleBackClick }) => {
               10,
               baseY + 80,
               canvasWidth - 20,
-              18
+              18,
             );
 
             // RANGE JARAK DARI LOKASI KANTOR/GUDANG DENGAN LOKASI USER
@@ -298,6 +240,9 @@ const MasukPage = ({ handleBackClick }) => {
     ctx.fillText(line, x, y);
   };
 
+  const formatCoordinate = (value, fractionDigits = 6) =>
+    Number.isFinite(value) ? value.toFixed(fractionDigits) : "-";
+
   const handleSubmit = async () => {
     try {
       if (!finalBlob) {
@@ -310,7 +255,7 @@ const MasukPage = ({ handleBackClick }) => {
           "Error",
           "Keterangan wajib diisi jika absen terlambat.",
           "Anda terlambat, mohon isi keterangan sebelum mengirim absensi.",
-          "error"
+          "error",
         );
         return;
       }
@@ -374,44 +319,44 @@ const MasukPage = ({ handleBackClick }) => {
   };
 
   // Fetch data jadwal
-  const fetchJadwalHariIni = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    setJadwalFetched(false);
+  // const fetchJadwalHariIni = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
+  //   setJadwalFetched(false);
 
-    const today = new Date();
-    const tanggal = String(today.getDate()).padStart(2, "0");
-    const bulan = String(today.getMonth() + 1).padStart(2, "0");
-    const tahun = today.getFullYear();
+  //   const today = new Date();
+  //   const tanggal = String(today.getDate()).padStart(2, "0");
+  //   const bulan = String(today.getMonth() + 1).padStart(2, "0");
+  //   const tahun = today.getFullYear();
 
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        showLoading("Sedang memuat jadwal shift");
-      }, 800);
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       showLoading("Sedang memuat jadwal shift");
+  //     }, 800);
 
-      const response = await axios.get(
-        `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
-        { headers: { Authorization: token } }
-      );
+  //     const response = await axios.get(
+  //       `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
+  //       { headers: { Authorization: token } }
+  //     );
 
-      setDataJadwal(response.data?.data || null);
+  //     setDataJadwal(response.data?.data || null);
 
-      console.log("Jadwal hari ini:", response.data.data);
-    } catch (error) {
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat memuat jadwal",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    } finally {
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      setJadwalFetched(true);
-    }
-  };
+  //     console.log("Jadwal hari ini:", response.data.data);
+  //   } catch (error) {
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat memuat jadwal",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   } finally {
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     setJadwalFetched(true);
+  //   }
+  // };
 
   // Fetch data absensi hari ini
   const fetchAbsensiHariIni = async () => {
@@ -428,12 +373,12 @@ const MasukPage = ({ handleBackClick }) => {
       const formattedDate = new Date().toISOString().split("T")[0];
       const response = await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
 
       const responseCutiIzin = await axios.get(
         `${API_BASE_URL}/cuti-izin/karyawan/${id_karyawan}/hari-ini?tanggal=${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       if (responseCutiIzin.data) {
         setCutiIzin(true);
@@ -461,7 +406,7 @@ const MasukPage = ({ handleBackClick }) => {
 
   useEffect(() => {
     if (token && id_karyawan) {
-      fetchJadwalHariIni();
+      // fetchJadwalHariIni();
       fetchAbsensiHariIni();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -495,17 +440,31 @@ const MasukPage = ({ handleBackClick }) => {
     return now > jamMasuk;
   };
 
+  const date = new Date();
+  const hour = date.getUTCHours() + 7;
+  const adjustedHour = hour >= 24 ? hour - 24 : hour;
+  // pengen log waktu formatnya: jam:menit waktu saat ini realtime
+  const formattedTime = date.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  // const utc = date.getTimezoneOffset() * 60000;
+  // const wibTime = new Date(utc + 7 * 60 * 60 * 1000);
+
   useEffect(() => {
-    if (!jadwalFetched || !absensiFetched) return;
+    // if (!jadwalFetched || !absensiFetched) return;
+    if (!absensiFetched) return;
 
     if (
-      dataJadwal &&
-      dataJadwal.jam_masuk &&
+      // dataJadwal &&
+      // dataJadwal.jam_masuk &&
       !dataAbsensiHariIni &&
       !hasShownAlert
     ) {
-      const cekBoleh = isWithinAbsenRange(dataJadwal.jam_masuk, 1, 4);
-      const telat = checkTelat(dataJadwal.jam_masuk);
+      // const cekBoleh = adjustedHour >= 8 && adjustedHour <= 11; // jam masuk antara 08:00 - 11:00
+      // const telat = formattedTime > "08:30";
+      const cekBoleh = isWithinAbsenRange("07:00", 0, 3); // jam masuk antara 07:00 - 11:00
+      const telat = checkTelat("08:30"); // telat jika lewat jam 08:30
       setBolehAbsen(cekBoleh);
       setIsTelat(telat);
 
@@ -514,19 +473,16 @@ const MasukPage = ({ handleBackClick }) => {
           title: "Tidak Bisa Absen",
           text: `Anda sedang dalam masa cuti/izin, sehingga tidak dapat melakukan absensi.`,
           icon: "warning",
-          timer: 3000,
+          timer: 2000,
           showConfirmButton: false,
         });
         setHasShownAlert(true);
       } else if (!cekBoleh) {
         Swal.fire({
           title: "Tidak Bisa Absen",
-          text: `Absen hanya boleh dari ${subtractHours(
-            dataJadwal.jam_masuk,
-            1
-          )} - ${addHours(dataJadwal.jam_masuk, 4)}`,
+          text: `Absen hanya boleh dari pukul 07:00 hingga 11:00 WIB. Saat ini pukul ${formattedTime} WIB.`,
           icon: "warning",
-          timer: 3000,
+          timer: 2000,
           showConfirmButton: false,
         });
         setHasShownAlert(true);
@@ -534,7 +490,7 @@ const MasukPage = ({ handleBackClick }) => {
         Swal.fire({
           title: "Anda Terlambat",
           html: `
-                <p>Jam masuk shift: <strong>${dataJadwal.jam_masuk}</strong></p>
+                <p>Jam masuk shift: <strong>(08:00 - 16:00)</strong></p>
                 <p class="text-danger">Mohon isi keterangan pada form sebelum mengirim absensi.</p>
               `,
           icon: "warning",
@@ -551,7 +507,15 @@ const MasukPage = ({ handleBackClick }) => {
       setAbsensiFetched(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataJadwal, dataAbsensiHariIni, jadwalFetched, absensiFetched, cutiIzin]);
+    // }, [dataJadwal, dataAbsensiHariIni, jadwalFetched, absensiFetched, cutiIzin]);
+  }, [
+    dataAbsensiHariIni,
+    absensiFetched,
+    cutiIzin,
+    formattedTime,
+    adjustedHour,
+    hasShownAlert,
+  ]);
 
   // Helper tambah jam
   const addHours = (jamString, hours) => {
@@ -567,6 +531,81 @@ const MasukPage = ({ handleBackClick }) => {
     date.setHours(jam - hours, menit, 0, 0);
     return date.toTimeString().slice(0, 5);
   };
+
+  // Ambil lokasi user dan hitung jarak
+  useEffect(() => {
+    const gudangLat = parseFloat(localStorage.getItem("gudang_latitude"));
+    const gudangLng = parseFloat(localStorage.getItem("gudang_longitude"));
+
+    if (!Number.isFinite(gudangLatitude) || !Number.isFinite(gudangLongitude)) {
+      Swal.fire({
+        icon: "error",
+        title: "Lokasi gudang tidak ditemukan",
+        text: "Silakan atur lokasi gudang terlebih dahulu di pengaturan.",
+      });
+      return;
+    }
+
+    if (!gudangLat || !gudangLng) {
+      Swal.fire({
+        icon: "error",
+        title: "Lokasi gudang tidak ditemukan",
+        text: "Silakan atur lokasi gudang terlebih dahulu di pengaturan.",
+      });
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      Swal.fire({
+        icon: "error",
+        title: "Browser tidak mendukung geolocation",
+      });
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const userLat = position.coords.latitude;
+        const userLng = position.coords.longitude;
+
+        setUserPosition({ lat: userLat, lng: userLng });
+
+        const calculatedDistance = getDistanceFromLatLonInMeters(
+          userLat,
+          userLng,
+          gudangLat,
+          gudangLng,
+        );
+
+        setDistance(calculatedDistance);
+        const inRange = calculatedDistance <= 60;
+        setCanAbsen(inRange);
+
+        // Alert jika diluar radius jangkauan
+        if (!inRange) {
+          Swal.fire({
+            icon: "warning",
+            title: "Tidak Bisa Absen Masuk",
+            html: `
+            <p>Anda berada di luar radius jangkauan absensi (kantor/gudang).</p>
+            <p>Jarak Anda: ${Math.round(calculatedDistance)} meter.</p>
+            <p>Jarak Maksimal: 60 meter.</p>
+            `,
+            confirmButtonText: "Mengerti",
+            confirmButtonColor: "#d33",
+            // confirmButtonColor: "#3085d6",
+          });
+        }
+      },
+      (error) => {
+        Swal.fire({
+          icon: "error",
+          title: "Gagal mendapatkan lokasi",
+          text: error.message,
+        });
+      },
+    );
+  }, [gudangLatitude, gudangLongitude]);
 
   return (
     <div className="row">
@@ -594,17 +633,25 @@ const MasukPage = ({ handleBackClick }) => {
         >
           <i className="bx bx-info-circle fs-4 me-2"></i>
           <div>
-            {dataJadwal && (
-              <div>
-                <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} -{" "}
-                {dataJadwal.jam_pulang}
-                <br />
-                <small className="text-muted">
-                  Waktu absensi: {subtractHours(dataJadwal.jam_masuk, 1)} -{" "}
-                  {addHours(dataJadwal.jam_masuk, 4)}
-                </small>
-              </div>
-            )}
+            <div>
+              <strong>Jadwal Shift Anda:</strong> 08:00 - 16:00
+              <br />
+              <small className="text-muted">
+                Waktu absensi: {subtractHours("08:00", 1)} -{" "}
+                {addHours("08:00", 3)}
+              </small>
+            </div>
+            {/* {dataJadwal && (
+            <div>
+              <strong>Jadwal Shift Anda:</strong> {dataJadwal.jam_masuk} -{" "}
+              {dataJadwal.jam_pulang}
+              <br />
+              <small className="text-muted">
+                Waktu absensi: {subtractHours(dataJadwal.jam_masuk, 1)} -{" "}
+                {addHours(dataJadwal.jam_masuk, 4)}
+              </small>
+            </div>
+            )} */}
             {distance !== null && (
               <div className="mt-2">
                 <strong>Jarak Anda dari Kantor:</strong>{" "}
@@ -621,6 +668,57 @@ const MasukPage = ({ handleBackClick }) => {
           </div>
         </div>
       </div>
+
+      {coordsReady && (
+        <>
+          <div className="col-12 mb-3">
+            <AbsensiMap
+              userLat={userPosition.lat}
+              userLng={userPosition.lng}
+              kantorLat={gudangLatitude}
+              kantorLng={gudangLongitude}
+              radius={60}
+            />
+          </div>
+          <div className="col-12 mb-3">
+            <div className="card shadow-sm border-0">
+              <div className="card-body p-3">
+                <h6 className="card-title mb-2">Preview Jarak Aktual</h6>
+                <dl className="row mb-0 small">
+                  <dt className="col-4">Koordinat Kantor</dt>
+                  <dd className="col-8 mb-2">
+                    {formatCoordinate(gudangLatitude)},{" "}
+                    {formatCoordinate(gudangLongitude)}
+                  </dd>
+                  <dt className="col-4">Koordinat Anda</dt>
+                  <dd className="col-8 mb-2">
+                    {formatCoordinate(userPosition.lat)},{" "}
+                    {formatCoordinate(userPosition.lng)}
+                  </dd>
+                  {typeof distance === "number" && (
+                    <>
+                      <dt className="col-4">Selisih Derajat</dt>
+                      <dd className="col-8 mb-2">
+                        ΔLat{" "}
+                        {Math.abs(userPosition.lat - gudangLatitude).toFixed(6)}
+                        °, ΔLong{" "}
+                        {Math.abs(userPosition.lng - gudangLongitude).toFixed(
+                          6,
+                        )}
+                        °
+                      </dd>
+                      <dt className="col-4">Jarak Meter</dt>
+                      <dd className="col-8 fw-semibold">
+                        {distance.toFixed(2)} meter
+                      </dd>
+                    </>
+                  )}
+                </dl>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
         {dataAbsensiHariIni ? (

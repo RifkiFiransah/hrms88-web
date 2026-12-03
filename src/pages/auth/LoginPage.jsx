@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import "./page-auth.css";
 import axios from "axios";
@@ -29,7 +28,7 @@ const LoginPage = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true);
-    
+
     try {
       const response = await axios.post(`${API_BASE_URL}/login`, formData);
       console.log("Response Login :", response);
@@ -39,14 +38,14 @@ const LoginPage = () => {
       const id_kantor = response.data.data.id_kantor;
       const id_karyawan = response.data.data.id_karyawan;
       const nama = response.data.data.nama;
-      const kantor_latitude = response.data.data.latitude;
-      const kantor_longitude = response.data.data.longitude;
+      const gudang_latitude = response.data.data.latitude;
+      const gudang_longitude = response.data.data.longitude;
       const nama_kantor = response.data.data.nama_kantor;
       const nama_gudang = response.data.data.nama_gudang;
       const nama_unit = response.data.data.nama_unit;
       const id_unit = response.data.data.id_unit;
       const id_gudang = response.data.data.id_gudang;
-      
+
       localStorage.setItem("id_role", id_role);
       localStorage.setItem("id_user", id_user);
       localStorage.setItem("id_kantor", id_kantor);
@@ -54,13 +53,13 @@ const LoginPage = () => {
       localStorage.setItem("id_unit", id_unit);
       localStorage.setItem("id_karyawan", id_karyawan);
       localStorage.setItem("nama_lengkap", nama);
-      localStorage.setItem("kantor_latitude", kantor_latitude);
-      localStorage.setItem("kantor_longitude", kantor_longitude);
+      localStorage.setItem("gudang_latitude", gudang_latitude);
+      localStorage.setItem("gudang_longitude", gudang_longitude);
       localStorage.setItem("nama_kantor", nama_kantor);
       localStorage.setItem("nama_gudang", nama_gudang);
       localStorage.setItem("nama_unit", nama_unit);
       localStorage.setItem("token", token);
-      
+
       Swal.fire({
         title: "Login Berhasil!",
         text: `Selamat datang, ${nama}`,
@@ -110,8 +109,8 @@ const LoginPage = () => {
             {/* Header */}
             <div className="login-header">
               <div className="login-logo">
-                <img 
-                  src="/assets/img/logos/delapanlogo.png" 
+                <img
+                  src="/assets/img/logos/delapanlogo.png"
                   alt="company-logo"
                 />
               </div>
@@ -123,7 +122,10 @@ const LoginPage = () => {
             <form className="login-form" onSubmit={handleSubmit}>
               {/* Username Input */}
               <div className="form-group">
-                <label htmlFor="username" className="form-label form-label-login">
+                <label
+                  htmlFor="username"
+                  className="form-label form-label-login"
+                >
                   <i className="bx bx-user"></i>
                   <span>Username</span>
                 </label>
@@ -138,7 +140,7 @@ const LoginPage = () => {
                     maxLength={20}
                     minLength={3}
                     required
-                    style={{ fontSize: '18px' }}
+                    style={{ fontSize: "18px" }}
                     autoFocus
                   />
                   <i className="bx bx-user-circle input-icon"></i>
@@ -147,7 +149,10 @@ const LoginPage = () => {
 
               {/* Password Input */}
               <div className="form-group">
-                <label htmlFor="password" className="form-label form-label-login">
+                <label
+                  htmlFor="password"
+                  className="form-label form-label-login"
+                >
                   <i className="bx bx-lock-alt"></i>
                   <span>Password</span>
                 </label>
@@ -162,21 +167,23 @@ const LoginPage = () => {
                     maxLength={20}
                     onChange={handleChange}
                     required
-                    style={{ fontSize: '18px' }}
+                    style={{ fontSize: "18px" }}
                   />
                   <button
                     type="button"
                     className="password-toggle"
                     onClick={togglePasswordVisibility}
                   >
-                    <i className={`bx ${showPassword ? "bx-show" : "bx-hide"}`}></i>
+                    <i
+                      className={`bx ${showPassword ? "bx-show" : "bx-hide"}`}
+                    ></i>
                   </button>
                 </div>
               </div>
 
               {/* Submit Button */}
-              <button 
-                className={`btn-login ${isLoading ? 'loading' : ''}`} 
+              <button
+                className={`btn-login ${isLoading ? "loading" : ""}`}
                 type="submit"
                 disabled={isLoading}
               >
@@ -196,7 +203,9 @@ const LoginPage = () => {
 
             {/* Footer */}
             <div className="login-footer">
-              <p className="" style={{ fontSize: '18px' }}>© 2025 PT. Delapan Delapan Logistics x KP 56 FKOM UNIKU</p>
+              <p className="" style={{ fontSize: "18px" }}>
+                © 2025 PT. Delapan Delapan Logistics x KP 56 FKOM UNIKU
+              </p>
             </div>
           </div>
         </div>

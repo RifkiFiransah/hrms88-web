@@ -325,7 +325,7 @@
         ]
       },
       {
-        "text": "Riwayat Absensi Karyawan",
+        "text": "Kalendar Riwayat Absensi Karyawan",
         "icon": "bx bx-check-double",
         "available": true,
         "link": "/2/absensi-karyawan",
@@ -334,7 +334,7 @@
         ]
       },
       {
-        "text": "Riwayat Absensi",
+        "text": "Rekap Absensi Karyawan",
         "icon": "bx bx-check",
         "available": true,
         "link": "/2/riwayat-absensi-karyawan",
@@ -352,15 +352,6 @@
         "icon": "bx bx-list-check",
         "available": true,
         "link": "/2/report",
-        "roles": [
-          "2"
-        ]
-      },
-      {
-        "text": "Laporan Harian Karyawan",
-        "icon": "bx bx-bar-chart-alt-2",
-        "available": true,
-        "link": "/2/report-karyawan",
         "roles": [
           "2"
         ]
@@ -582,7 +573,7 @@
         ]
       },
       {
-        "text": "Riwayat Absensi Karyawan",
+        "text": "Kalendar Riwayat Absensi Karyawan",
         "icon": "bx bx-check-double",
         "available": true,
         "link": "/3/absensi-karyawan",
@@ -591,7 +582,7 @@
         ]
       },
       {
-        "text": "Riwayat Absensi",
+        "text": "Rekap Absensi Karyawan",
         "icon": "bx bx-check",
         "available": true,
         "link": "/3/riwayat-absensi-karyawan",
@@ -609,15 +600,6 @@
         "icon": "bx bx-list-check",
         "available": true,
         "link": "/3/report",
-        "roles": [
-          "3"
-        ]
-      },
-      {
-        "text": "Laporan Harian Karyawan",
-        "icon": "bx bx-bar-chart-alt-2",
-        "available": true,
-        "link": "/3/report-karyawan",
         "roles": [
           "3"
         ]

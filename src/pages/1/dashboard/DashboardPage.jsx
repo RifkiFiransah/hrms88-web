@@ -22,7 +22,7 @@ ChartJS.register(
   BarElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
 );
 
 // 🌟 Komponen Utama
@@ -32,15 +32,14 @@ export default function DashboardPage() {
   const token = localStorage.getItem("token");
   const id_karyawan = localStorage.getItem("id_karyawan");
   const id_role = localStorage.getItem("id_role");
-  const nama_unit = localStorage.getItem("nama_unit");
   const nama_lengkap = localStorage.getItem("nama_lengkap");
 
   // 🎯 State Management
   const [currentView, setCurrentView] = useState("index");
-  const [dataJadwal, setDataJadwal] = useState(null);
+  const [, setDataJadwal] = useState(null);
   const [absensiData, setAbsensiData] = useState([]);
   const [currentDate] = useState(new Date());
-  const [today, setToday] = useState("");
+  const [, setToday] = useState("");
 
   // 📊 Statistics State
   const [countStatus, setCountStatus] = useState({
@@ -90,7 +89,7 @@ export default function DashboardPage() {
         },
         {
           headers: { Authorization: token },
-        }
+        },
       );
       if (response.data && response.data.count) {
         setTotalKaryawan(response.data.count);
@@ -164,7 +163,7 @@ export default function DashboardPage() {
 
       const response = await axios.get(
         `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
 
       clearTimeout(loadingTimeout);
@@ -201,7 +200,7 @@ export default function DashboardPage() {
       const formattedDate = new Date().toISOString().split("T")[0];
       await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       // Data digunakan untuk validasi absensi
     } catch (error) {
@@ -219,7 +218,6 @@ export default function DashboardPage() {
   };
 
   // 📅 Initialize data
-
   const fetchAbsensiBulan = async (date) => {
     let loadingTimeout;
     let loadingShown = false;
@@ -240,7 +238,7 @@ export default function DashboardPage() {
 
       const response = await axios.get(
         `${API_BASE_URL}/absensi-bulan/${id_karyawan}/${bulan}/${tahun}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
 
       clearTimeout(loadingTimeout);
@@ -364,21 +362,58 @@ export default function DashboardPage() {
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: function(context) {
+          label: function (context) {
             return context.dataset.label + ": " + context.parsed.y;
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
-      y: { 
+      y: {
         beginAtZero: true,
         ticks: {
-          stepSize: 1
-        }
+          stepSize: 1,
+        },
       },
     },
   };
+
+  const date = new Date();
+  const hour = date.getUTCHours() + 7;
+  const adjustedHour = hour >= 24 ? hour - 24 : hour;
+  const utc = date.getTime() + date.getTimezoneOffset() * 60000;
+  const wibTime = new Date(utc + 7 * 60 * 60 * 1000);
+  console.log("WIB Time:", wibTime.toLocaleString("id-ID"));
+  const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const months = [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+  ];
+
+  let greeting = "";
+  if (adjustedHour < 12) {
+    greeting = "Good Morning";
+  } else if (adjustedHour < 18) {
+    greeting = "Good Afternoon";
+  } else {
+    greeting = "Good Evening";
+  }
+
+  const dayName = days[wibTime.getDay()];
+  const dateNum = wibTime.getDate();
+  const monthName = months[wibTime.getMonth()];
+  const year = wibTime.getFullYear();
+  const formattedDate = `${dayName}, ${dateNum} ${monthName} ${year}`;
 
   return (
     <div>
@@ -388,21 +423,21 @@ export default function DashboardPage() {
             <div className="col-lg-12 mb-1 order-0">
               <div className="card">
                 <div className="d-flex align-items-end row">
-                  <div className="col-sm-9">
+                  <div className="col-sm-10">
                     <div className="card-body">
-                      <h5 className="card-title text-primary">
-                        Good Afternoon,
-                      </h5>
+                      <h5 className="card-title text-primary">{greeting},</h5>
                       <h5
                         className="card-title text-primary"
                         style={{ marginTop: "-5px" }}
                       >
-                        {nama_lengkap} ({nama_unit})
+                        {nama_lengkap} (
+                        <span className="text-warning fw-bold">
+                          08:00 - 16:00 WIB
+                        </span>
+                        )
                       </h5>
-                      <h6>
-                        {today} ({dataJadwal?.jam_masuk} -{" "}
-                        {dataJadwal?.jam_pulang} WIB)
-                      </h6>
+                      <h6>{formattedDate}</h6>
+                      {/* <h6>{wibTime}</h6> */}
                       <div className="row mt-3">
                         <div className="col-md-3 col-sm-6">
                           <button
@@ -422,14 +457,6 @@ export default function DashboardPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="col-sm-2 text-end pb-3 ms-auto pe-10">
-                    <img
-                      src="/assets/img/illustrations/fkom-uniku.png"
-                      alt="Profile"
-                      className="text-end"
-                      style={{ maxWidth: "100%", height: "auto" }}
-                    />
                   </div>
                 </div>
               </div>
@@ -563,8 +590,8 @@ export default function DashboardPage() {
                               localStorage.removeItem("id_karyawan");
                               localStorage.removeItem("id_role");
                               localStorage.removeItem("id_user");
-                              localStorage.removeItem("kantor_latitude");
-                              localStorage.removeItem("kantor_longitude");
+                              localStorage.removeItem("gudang_latitude");
+                              localStorage.removeItem("gudang_longitude");
                               localStorage.removeItem("nama_unit");
                               localStorage.removeItem("nama_gudang");
                               localStorage.removeItem("nama_kantor");
@@ -634,7 +661,11 @@ export default function DashboardPage() {
                   </p>
                   <h4
                     className="card-title mb-0"
-                    style={{ fontSize: "24px", fontWeight: "bold", color: "#696cff" }}
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      color: "#696cff",
+                    }}
                   >
                     {totalKantor}
                   </h4>
@@ -666,7 +697,11 @@ export default function DashboardPage() {
                   </p>
                   <h4
                     className="card-title mb-0"
-                    style={{ fontSize: "24px", fontWeight: "bold", color: "#03c3ec" }}
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      color: "#03c3ec",
+                    }}
                   >
                     {totalGudang}
                   </h4>
@@ -698,7 +733,11 @@ export default function DashboardPage() {
                   </p>
                   <h4
                     className="card-title mb-0"
-                    style={{ fontSize: "24px", fontWeight: "bold", color: "#ff6384" }}
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      color: "#ff6384",
+                    }}
                   >
                     {totalKaryawan}
                   </h4>
@@ -730,7 +769,11 @@ export default function DashboardPage() {
                   </p>
                   <h4
                     className="card-title mb-0"
-                    style={{ fontSize: "24px", fontWeight: "bold", color: "#ffce56" }}
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      color: "#ffce56",
+                    }}
                   >
                     {countUnit}
                   </h4>
@@ -882,9 +925,7 @@ export default function DashboardPage() {
             <div className="col-md-6 col-12 mb-4">
               <div className="card h-100">
                 <div className="card-body">
-                  <h5 className="card-title mb-3">
-                    Statistik Data Perusahaan
-                  </h5>
+                  <h5 className="card-title mb-3">Statistik Data Perusahaan</h5>
                   <div style={{ height: "300px" }}>
                     <Bar data={companyBarData} options={companyBarOptions} />
                   </div>

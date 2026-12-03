@@ -31,6 +31,15 @@ const optionsBulan = [
   { value: "12", label: "DESEMBER" },
 ];
 
+const MINUTES_PER_DAY = 24 * 60;
+
+const toMinutes = (timeString) => {
+  if (!timeString) return null;
+  const [hour, minute] = timeString.split(":").map(Number);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return null;
+  return hour * 60 + minute;
+};
+
 const TemplatePage = ({ handleBackClick }) => {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const token = localStorage.getItem("token");
@@ -131,16 +140,16 @@ const TemplatePage = ({ handleBackClick }) => {
         };
 
         // Validasi gaji pokok karyawan berdasarkan Nama Unit
-        if(karyawan.nama_unit === "IT SUPPORT" ){
+        if (karyawan.nama_unit === "IT SUPPORT") {
           gajiKaryawan.gaji_pokok = 5000000;
-        } else if(karyawan.nama_unit === "Personalia"){
+        } else if (karyawan.nama_unit === "Personalia") {
           gajiKaryawan.gaji_pokok = 4000000;
-        } else if(karyawan.nama_unit === "Manajer"){
+        } else if (karyawan.nama_unit === "Manajer") {
           gajiKaryawan.gaji_pokok = 7000000;
         }
 
         let totalJamTelat = 0; // Total jam telat (integer)
-        let totalJamLembur = 0; // Total jam lembur (integer)
+        let totalMenitLembur = 0; // Total jam lembur (integer)
 
         const countStatus = {
           "TEPAT WAKTU": 0,
@@ -162,15 +171,14 @@ const TemplatePage = ({ handleBackClick }) => {
             h.absensi_jam_masuk &&
             h.jadwal_jam_masuk
           ) {
-            let absensiMasuk = parseInt(h.absensi_jam_masuk.split(":")[0], 10);
-            let jadwalMasuk = parseInt(h.jadwal_jam_masuk.split(":")[0], 10);
-
-            if (jadwalMasuk === 0) jadwalMasuk = 24;
-
-            const selisihJam = absensiMasuk - jadwalMasuk;
-
-            if (selisihJam > 0) {
-              totalJamTelat += selisihJam;
+            const absensiMasukMenit = toMinutes(h.absensi_jam_masuk);
+            const jadwalMasukMenit = toMinutes(h.jadwal_jam_masuk);
+            if (absensiMasukMenit !== null && jadwalMasukMenit !== null) {
+              let selisihMenit = absensiMasukMenit - jadwalMasukMenit;
+              if (selisihMenit < 0) selisihMenit += MINUTES_PER_DAY;
+              if (selisihMenit > 0) {
+                totalJamTelat += Math.ceil(selisihMenit / 60);
+              }
             }
           }
 
@@ -193,10 +201,12 @@ const TemplatePage = ({ handleBackClick }) => {
             const selisihJam = absensiPulang - jadwalPulang;
 
             if (selisihJam > 0) {
-              totalJamLembur += selisihJam;
+              totalMenitLembur += selisihJam * 60;
             }
           }
         }); // END histori_absensi.forEach
+
+        const totalJamLembur = totalMenitLembur / 60;
 
         // simpan data absensi per karyawan
         absensiMap[karyawan.id_karyawan] = {
@@ -207,11 +217,11 @@ const TemplatePage = ({ handleBackClick }) => {
           alfa: countStatus["ALFA"],
           libur: countStatus["LIBUR"],
           total_jam_telat: totalJamTelat,
-          total_jam_lembur: totalJamLembur,
+          total_jam_lembur: Number(totalJamLembur.toFixed(2)),
         };
 
         // HITUNG BONUS
-        if (countStatus["TEPAT WAKTU"] > 27) {
+        if (countStatus["TEPAT WAKTU"] > 25) {
           gajiKaryawan.bonus = 100000;
         } else {
           gajiKaryawan.bonus = 0;
@@ -220,7 +230,7 @@ const TemplatePage = ({ handleBackClick }) => {
         let potonganPerJam = 10000;
         let potonganMaksimal = 100000;
 
-        let totalPotonganTelat = totalJamTelat * potonganPerJam;
+        const totalPotonganTelat = totalJamTelat * potonganPerJam;
 
         gajiKaryawan.telat = Math.min(totalPotonganTelat, potonganMaksimal);
 
@@ -242,7 +252,15 @@ const TemplatePage = ({ handleBackClick }) => {
           gajiKaryawan.telat -
           gajiKaryawan.cuti -
           gajiKaryawan.izin;
-
+        console.table(
+          karyawan.histori_absensi
+            .filter((h) => h.status_masuk === "TELAT")
+            .map(({ tanggal, jadwal_jam_masuk, absensi_jam_masuk }) => ({
+              tanggal,
+              jadwal_jam_masuk,
+              absensi_jam_masuk,
+            }))
+        );
         return gajiKaryawan;
       }); // END data.map
 
@@ -867,9 +885,8 @@ const TemplatePage = ({ handleBackClick }) => {
 
           {showGenerate && (
             <div className="col-lg-12">
-              <h4 className="mb-3">Rekapitulasi Gaji Karyawan</h4>
-
               {/* Tombol Simpan diletakkan di luar loop agar hanya satu tombol */}
+              <h4 className="mb-3">Rekapitulasi Gaji Karyawan</h4>
               <div className="d-flex justify-content-end mb-3">
                 <button
                   className="btn btn-primary ms-3"
@@ -890,178 +907,187 @@ const TemplatePage = ({ handleBackClick }) => {
 
               {dataGaji.length > 0 ? (
                 <div className="table-responsive">
-                <table className="table table-bordered table-striped table-hover">
-                  <thead className="table-dark">
-                    <tr>
-                      <th className="text-white text-center">#</th>
-                      <th className="text-white">Nama Karyawan</th>
-                      {/* Kolom Rekapan Absensi */}
-                      <th className="text-center text-white bg-info">
-                        Tepat Waktu
-                      </th>
-                      <th className="text-center text-white bg-warning">
-                        Telat
-                      </th>
-                      <th className="text-center text-white bg-danger">
-                        Alfa
-                      </th>
-                      <th className="text-center text-white bg-secondary">
-                        Libur
-                      </th>
-                      <th className="text-center text-white bg-success">
-                        Cuti
-                      </th>
-                      <th className="text-center text-white bg-primary">
-                        Izin
-                      </th>
-                      <th className="text-center text-white bg-info">
-                        Jam Telat
-                      </th>
-                      <th className="text-center text-white bg-success">
-                        Jam Lembur
-                      </th>
-                      {/* Kolom Gaji */}
-                      <th className="text-end text-white">Gaji Pokok</th>
-                      <th className="text-end text-white">Bonus</th>
-                      <th className="text-end text-white">Potongan Cuti</th>
-                      <th className="text-end text-white">Potongan Izin</th>
-                      <th className="text-end text-white">Potongan Telat</th>
-                      <th className="text-end text-white">
-                        Tunjangan Lembur
-                      </th>
-                      <th className="text-end text-white">
-                        Total Gaji Diterima
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {/* LOOPING DATA GAJI */}
-                    {dataGaji.map((gaji, index) => {
-                      const absensiDetail = dataAbsensi[gaji.id_karyawan] || {};
-                      return (
-                        <tr key={gaji.id_karyawan}>
-                          <td className="text-center">{index + 1}</td>
-                          <td>{gaji.nama}</td>
-                          {/* Rekapan Absensi */}
-                          <td className="text-center bg-light">
-                            <strong>{absensiDetail.tepat_waktu || 0}</strong>
-                          </td>
-                          <td className="text-center bg-light">
-                            {absensiDetail.telat || 0}
-                          </td>
-                          <td className="text-center bg-light">
-                            {absensiDetail.alfa || 0}
-                          </td>
-                          <td className="text-center bg-light">
-                            {absensiDetail.libur || 0}
-                          </td>
-                          <td className="text-center bg-light">
-                            <span className="badge bg-success">
-                              {absensiDetail.cuti || 0}
-                            </span>
-                          </td>
-                          <td className="text-center bg-light">
-                            <span className="badge bg-primary">
-                              {absensiDetail.izin || 0}
-                            </span>
-                          </td>
-                          <td className="text-center bg-light">
-                            <strong>{absensiDetail.total_jam_telat || 0} jam</strong>
-                          </td>
-                          <td className="text-center bg-light">
-                            <strong>{absensiDetail.total_jam_lembur || 0} jam</strong>
-                          </td>
-                          {/* Gaji */}
-                          <td className="text-end">
-                            {gaji.gaji_pokok.toLocaleString("id-ID")}
-                          </td>
-                          <td className="text-end text-success">
-                            {gaji.bonus.toLocaleString("id-ID")}
-                          </td>
-                          <td className="text-end text-danger">
-                            {gaji.cuti.toLocaleString("id-ID")}
-                          </td>
-                          <td className="text-end text-danger">
-                            {gaji.izin.toLocaleString("id-ID")}
-                          </td>
-                          <td className="text-end text-danger">
-                            {gaji.telat.toLocaleString("id-ID")}
-                          </td>
-                          <td className="text-end text-primary">
-                            {gaji.lembur.toLocaleString("id-ID")}
-                          </td>
-                          <td className="text-end fw-bold">
-                            {gaji.total_gaji.toLocaleString("id-ID")}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    <tr>
-                      <td colSpan="10" rowSpan="2" className="text-center fw-bold">
-                        <strong>GRAND TOTAL</strong>
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL GAJI POKOK
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL BONUS
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL GAJI CUTI
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL GAJI IZIN
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL GAJI TELAT
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL GAJI LEMBUR
-                      </td>
-                      <td colSpan="" className="text-center fw-bold">
-                        TOTAL GAJI BERSIH
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.gaji_pokok, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.bonus, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.cuti, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.izin, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.telat, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.lembur, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {dataGaji
-                          .reduce((sum, gaji) => sum + gaji.total_gaji, 0)
-                          .toLocaleString("id-ID")}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+                  <table className="table table-bordered table-striped table-hover">
+                    <thead className="table-dark">
+                      <tr>
+                        <th className="text-white text-center">#</th>
+                        <th className="text-white">Nama Karyawan</th>
+                        {/* Kolom Rekapan Absensi */}
+                        <th className="text-center text-white bg-info">
+                          Tepat Waktu
+                        </th>
+                        <th className="text-center text-white bg-warning">
+                          Telat
+                        </th>
+                        <th className="text-center text-white bg-danger">
+                          Alfa
+                        </th>
+                        <th className="text-center text-white bg-secondary">
+                          Libur
+                        </th>
+                        <th className="text-center text-white bg-success">
+                          Cuti
+                        </th>
+                        <th className="text-center text-white bg-primary">
+                          Izin
+                        </th>
+                        <th className="text-center text-white bg-info">
+                          Jam Telat
+                        </th>
+                        <th className="text-center text-white bg-success">
+                          Jam Lembur
+                        </th>
+                        {/* Kolom Gaji */}
+                        <th className="text-end text-white">Gaji Pokok</th>
+                        <th className="text-end text-white">Bonus</th>
+                        <th className="text-end text-white">Potongan Cuti</th>
+                        <th className="text-end text-white">Potongan Izin</th>
+                        <th className="text-end text-white">Potongan Telat</th>
+                        <th className="text-end text-white">
+                          Tunjangan Lembur
+                        </th>
+                        <th className="text-end text-white">
+                          Total Gaji Diterima
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {/* LOOPING DATA GAJI */}
+                      {dataGaji.map((gaji, index) => {
+                        const absensiDetail =
+                          dataAbsensi[gaji.id_karyawan] || {};
+                        return (
+                          <tr key={gaji.id_karyawan}>
+                            <td className="text-center">{index + 1}</td>
+                            <td>{gaji.nama}</td>
+                            {/* Rekapan Absensi */}
+                            <td className="text-center bg-light">
+                              <strong>{absensiDetail.tepat_waktu || 0}</strong>
+                            </td>
+                            <td className="text-center bg-light">
+                              {absensiDetail.telat || 0}
+                            </td>
+                            <td className="text-center bg-light">
+                              {absensiDetail.alfa || 0}
+                            </td>
+                            <td className="text-center bg-light">
+                              {absensiDetail.libur || 0}
+                            </td>
+                            <td className="text-center bg-light">
+                              <span className="badge bg-success">
+                                {absensiDetail.cuti || 0}
+                              </span>
+                            </td>
+                            <td className="text-center bg-light">
+                              <span className="badge bg-primary">
+                                {absensiDetail.izin || 0}
+                              </span>
+                            </td>
+                            <td className="text-center bg-light">
+                              <strong>
+                                {absensiDetail.total_jam_telat || 0} jam
+                              </strong>
+                            </td>
+                            <td className="text-center bg-light">
+                              <strong>
+                                {absensiDetail.total_jam_lembur || 0} jam
+                              </strong>
+                            </td>
+                            {/* Gaji */}
+                            <td className="text-end">
+                              {gaji.gaji_pokok.toLocaleString("id-ID")}
+                            </td>
+                            <td className="text-end text-success">
+                              {gaji.bonus.toLocaleString("id-ID")}
+                            </td>
+                            <td className="text-end text-danger">
+                              {gaji.cuti.toLocaleString("id-ID")}
+                            </td>
+                            <td className="text-end text-danger">
+                              {gaji.izin.toLocaleString("id-ID")}
+                            </td>
+                            <td className="text-end text-danger">
+                              {gaji.telat.toLocaleString("id-ID")}
+                            </td>
+                            <td className="text-end text-primary">
+                              {gaji.lembur.toLocaleString("id-ID")}
+                            </td>
+                            <td className="text-end fw-bold">
+                              {gaji.total_gaji.toLocaleString("id-ID")}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      <tr>
+                        <td
+                          colSpan="10"
+                          rowSpan="2"
+                          className="text-center fw-bold"
+                        >
+                          <strong>GRAND TOTAL</strong>
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL GAJI POKOK
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL BONUS
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL GAJI CUTI
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL GAJI IZIN
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL GAJI TELAT
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL GAJI LEMBUR
+                        </td>
+                        <td colSpan="" className="text-center fw-bold">
+                          TOTAL GAJI BERSIH
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.gaji_pokok, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.bonus, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.cuti, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.izin, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.telat, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.lembur, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {dataGaji
+                            .reduce((sum, gaji) => sum + gaji.total_gaji, 0)
+                            .toLocaleString("id-ID")}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               ) : (
                 <div className="alert alert-info text-center">
                   Data gaji siap di-generate.

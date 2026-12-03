@@ -22,7 +22,7 @@ ChartJS.register(
   BarElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
 );
 
 // 🌟 Komponen Utama
@@ -41,6 +41,9 @@ export default function DashboardPage() {
   const [absensiData, setAbsensiData] = useState([]);
   const [currentDate] = useState(new Date());
   const [today, setToday] = useState("");
+  // const [currentTime, setCurrentTime] = useState("");
+  const [serverOffset, setServerOffset] = useState(null);
+  const [serverTime, setServerTime] = useState(null);
 
   // 📊 Statistics State
   const [countStatus, setCountStatus] = useState({
@@ -50,20 +53,157 @@ export default function DashboardPage() {
     tidak_telat: 0,
   });
 
-  // 🏢 Company Statistics State
-  const [totalKantor, setTotalKantor] = useState(0);
+  const [kantorList, setKantorList] = useState([]);
+  const [kantorTimes, setKantorTimes] = useState([]);
+
+  const solarTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  });
+
+  const kantorTimezoneMap = {
+    "KANCAB DEPOK": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB BEKASI": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB BOGOR 60": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB SUMEDANG": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB KARAWANG 61": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANTOR PUSAT": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB CIANJUR": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB BANDUNG": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB TANGERANG": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+    "KANCAB CIREBON": { tz: "Asia/Jakarta", label: "WIB (UTC+7)" },
+  };
+
+  const kantorSolarMap = {
+    "KANCAB DEPOK": 106.82,
+    "KANCAB BEKASI": 106.97,
+    "KANCAB BOGOR 60": 106.8,
+    "KANCAB SUMEDANG": 107.92,
+    "KANCAB KARAWANG 61": 107.3,
+    "KANTOR PUSAT": 108.48,
+    "KANCAB CIANJUR": 107.14,
+    "KANCAB BANDUNG": 107.62,
+    "KANCAB TANGERANG": 106.63,
+    "KANCAB CIREBON": 108.56,
+  };
+
+  const calculateSolarTime = (reference, longitude) => {
+    if (!Number.isFinite(longitude)) return null;
+    const baseMillis = reference.getTime();
+    const offsetMinutes = (longitude - 105) * 4;
+    return solarTimeFormatter.format(
+      new Date(baseMillis + offsetMinutes * 60_000),
+    );
+  };
+
+  const formatSolarOffset = (longitude) => {
+    if (!Number.isFinite(longitude)) return null;
+    const minutes = Math.round((longitude - 105) * 4);
+    const sign = minutes === 0 ? "" : minutes > 0 ? "+" : "−";
+    return `${sign}${Math.abs(minutes)} menit`;
+  };
+
+  const getServerNow = () =>
+    serverOffset === null ? new Date() : new Date(Date.now() + serverOffset);
+
+  // const getSolarTimeWib = (reference, longitude) => {
+  //   const offsetMinutes = (longitude - 105) * 4;
+  //   const localMillis = referenceUtcMillis + offsetMinutes * 60_000;
+  // return solarTimeFormatter.format(new Date(localMillis));
+  // };
+  const refreshKantorTimes = (list, reference) => {
+    const now = reference || getServerNow();
+    const formatterCache = {};
+    const updated = list.map((item) => {
+      const name = (item.nama_kantor || item.nama || "").toUpperCase();
+      const meta = kantorTimezoneMap[name] || {
+        tz: "Asia/Jakarta",
+        label: "WIB (UTC+7)",
+      };
+      if (!formatterCache[meta.tz]) {
+        formatterCache[meta.tz] = new Intl.DateTimeFormat("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          // second: "2-digit",
+          timeZone: meta.tz,
+        });
+      }
+      return {
+        name: item.nama_kantor || item.nama || "-",
+        label: meta.label,
+        longitude: kantorSolarMap[name] ?? null,
+        time: formatterCache[meta.tz].format(now),
+        solar: calculateSolarTime(now, kantorSolarMap[name]),
+        offset: formatSolarOffset(kantorSolarMap[name]),
+      };
+    });
+    setKantorTimes(updated);
+  };
+
   const fetchTotalKantor = async () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/kantor`, {
         headers: { Authorization: token },
       });
-      if (response.data && response.data.count) {
-        setTotalKantor(response.data.count);
+      if (response.data) {
+        const items = response.data.data || response.data.kantor || [];
+        if (response.data.count) setTotalKantor(response.data.count);
+        setKantorList(items);
+        refreshKantorTimes(items);
       }
     } catch (error) {
       console.error("Error fetching total kantor:", error);
     }
   };
+
+  useEffect(() => {
+    const fetchServerTime = async () => {
+      try {
+        const res = await axios.get(`${API_BASE_URL}/server-time`, {
+          headers: { Authorization: token },
+        });
+        const epochMillis = res.data?.epochMillis;
+        if (Number.isFinite(epochMillis)) {
+          const offset = epochMillis - Date.now();
+          setServerOffset(offset);
+          setServerTime(new Date(Date.now() + offset));
+        }
+      } catch (err) {
+        console.error("Gagal sinkronisasi waktu server:", err);
+      }
+    };
+
+    if (token) {
+      fetchServerTime();
+      const refresh = setInterval(fetchServerTime, 60_000);
+      return () => clearInterval(refresh);
+    }
+  }, [API_BASE_URL, token]);
+
+  useEffect(() => {
+    if (serverOffset === null) return;
+    const tick = setInterval(() => {
+      setServerTime(new Date(Date.now() + serverOffset));
+    }, 1_000);
+    return () => clearInterval(tick);
+  }, [serverOffset]);
+
+  // 🏢 Company Statistics State
+  const [totalKantor, setTotalKantor] = useState(0);
+  // const fetchTotalKantor = async () => {
+  //   try {
+  //     const response = await axios.get(`${API_BASE_URL}/kantor`, {
+  //       headers: { Authorization: token },
+  //     });
+  //     if (response.data && response.data.count) {
+  //       setTotalKantor(response.data.count);
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching total kantor:", error);
+  //   }
+  // };
 
   const [totalGudang, setTotalGudang] = useState(0);
   const fetchTotalGudang = async () => {
@@ -90,7 +230,7 @@ export default function DashboardPage() {
         },
         {
           headers: { Authorization: token },
-        }
+        },
       );
       if (response.data && response.data.count) {
         setTotalKaryawan(response.data.count);
@@ -113,6 +253,37 @@ export default function DashboardPage() {
       console.error("Error fetching total unit:", error);
     }
   };
+
+  useEffect(() => {
+    setToday(getTodayDateID());
+  }, []);
+
+  useEffect(() => {
+    if (serverOffset === null) return;
+    const tick = setInterval(() => {
+      const current = new Date(Date.now() + serverOffset);
+      setServerTime(current);
+      if (kantorList.length) refreshKantorTimes(kantorList, current);
+    }, 1_000);
+    return () => clearInterval(tick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverOffset, kantorList]);
+
+  // useEffect(() => {
+  //   const updateTime = () => {
+  //     const formatter = new Intl.DateTimeFormat("id-ID", {
+  //       hour: "2-digit",
+  //       minute: "2-digit",
+  //       second: "2-digit",
+  //       timeZone: "Asia/Jakarta",
+  //     });
+  //     setCurrentTime(formatter.format(new Date()));
+  //   };
+
+  //   updateTime();
+  //   const interval = setInterval(updateTime, 1000);
+  //   return () => clearInterval(interval);
+  // }, []);
 
   useEffect(() => {
     if (token && id_karyawan) {
@@ -164,7 +335,7 @@ export default function DashboardPage() {
 
       const response = await axios.get(
         `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
 
       clearTimeout(loadingTimeout);
@@ -201,7 +372,7 @@ export default function DashboardPage() {
       const formattedDate = new Date().toISOString().split("T")[0];
       await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       // Data digunakan untuk validasi absensi
     } catch (error) {
@@ -240,7 +411,7 @@ export default function DashboardPage() {
 
       const response = await axios.get(
         `${API_BASE_URL}/absensi-bulan/${id_karyawan}/${bulan}/${tahun}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
 
       clearTimeout(loadingTimeout);
@@ -364,18 +535,18 @@ export default function DashboardPage() {
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: function(context) {
+          label: function (context) {
             return context.dataset.label + ": " + context.parsed.y;
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
-      y: { 
+      y: {
         beginAtZero: true,
         ticks: {
-          stepSize: 1
-        }
+          stepSize: 1,
+        },
       },
     },
   };
@@ -403,6 +574,19 @@ export default function DashboardPage() {
                         {today} ({dataJadwal?.jam_masuk} -{" "}
                         {dataJadwal?.jam_pulang} WIB)
                       </h6>
+                      <p className="text-muted fs-5 mb-0">
+                        Seluruh waktu ditampilkan dalam zona waktu WIB (UTC+7).
+                      </p>
+                      <p className="text-muted fs-5 mb-3">
+                        Waktu saat ini (WIB):{" "}
+                        <strong className="text-success">
+                          {serverTime
+                            ? serverTime.toLocaleString("id-ID", {
+                                timeZone: "Asia/Jakarta",
+                              })
+                            : "Sinkronisasi waktu..."}
+                        </strong>
+                      </p>
                       <div className="row mt-3">
                         <div className="col-md-3 col-sm-6">
                           <button
@@ -430,6 +614,60 @@ export default function DashboardPage() {
                       className="text-end"
                       style={{ maxWidth: "100%", height: "auto" }}
                     />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="row mt-4">
+            <div className="col-12">
+              <div className="card">
+                <div className="card-header">
+                  <h5 className="card-title mb-0">
+                    Waktu Aktual Wilayah Kantor (berdasarkan zona waktu)
+                  </h5>
+                  <small className="text-muted">
+                    Data waktu tersinkron dengan server, manipulasi jam
+                    perangkat tidak berpengaruh.
+                  </small>
+                </div>
+                <div className="card-body p-0">
+                  <div className="table-responsive">
+                    <table className="table mb-0">
+                      <thead className="table-light">
+                        <tr>
+                          <th style={{ width: "4rem" }}>No</th>
+                          <th>Nama Kantor</th>
+                          <th>Bujur (°BT)</th>
+                          <th>Waktu Saat Ini</th>
+                          <th>Waktu Matahari Lokal*</th>
+                          <th>Selisih Waktu</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {kantorTimes.length ? (
+                          kantorTimes.map((row, idx) => (
+                            <tr key={row.name}>
+                              <td>{idx + 1}</td>
+                              <td>{row.name}</td>
+                              <td>
+                                {row.longitude ? row.longitude.toFixed(2) : "-"}
+                              </td>
+                              <td>{row.time}</td>
+                              <td>{row.offset || "-"}</td>
+                              <td>{row.solar || "-"}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={4} className="text-center py-4">
+                              Data kantor belum tersedia.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
@@ -563,8 +801,8 @@ export default function DashboardPage() {
                               localStorage.removeItem("id_karyawan");
                               localStorage.removeItem("id_role");
                               localStorage.removeItem("id_user");
-                              localStorage.removeItem("kantor_latitude");
-                              localStorage.removeItem("kantor_longitude");
+                              localStorage.removeItem("gudang_latitude");
+                              localStorage.removeItem("gudang_longitude");
                               localStorage.removeItem("nama_unit");
                               localStorage.removeItem("nama_gudang");
                               localStorage.removeItem("nama_kantor");
@@ -752,9 +990,7 @@ export default function DashboardPage() {
             <div className="col-md-6 col-12 mb-4">
               <div className="card h-100">
                 <div className="card-body">
-                  <h5 className="card-title mb-3">
-                    Statistik Data Perusahaan
-                  </h5>
+                  <h5 className="card-title mb-3">Statistik Data Perusahaan</h5>
                   <div style={{ height: "300px" }}>
                     <Bar data={companyBarData} options={companyBarOptions} />
                   </div>

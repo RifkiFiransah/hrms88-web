@@ -38,8 +38,8 @@ const PulangPage = ({ handleBackClick }) => {
 
   // ambil lokasi user
   useEffect(() => {
-    const kantorLat = parseFloat(localStorage.getItem("kantor_latitude"));
-    const kantorLng = parseFloat(localStorage.getItem("kantor_longitude"));
+    const kantorLat = parseFloat(localStorage.getItem("gudang_latitude"));
+    const kantorLng = parseFloat(localStorage.getItem("gudang_longitude"));
 
     if (!kantorLat || !kantorLng) {
       Swal.fire({
@@ -69,7 +69,7 @@ const PulangPage = ({ handleBackClick }) => {
           userLat,
           userLng,
           kantorLat,
-          kantorLng
+          kantorLng,
         );
 
         setDistance(calculatedDistance);
@@ -83,7 +83,7 @@ const PulangPage = ({ handleBackClick }) => {
             title: "Di Luar Jangkauan",
             html: `
               <p>Anda berada <strong>${Math.round(
-                calculatedDistance
+                calculatedDistance,
               )} meter</strong> dari kantor/gudang.</p>
               <p>Anda harus berada dalam radius <strong>60 meter</strong> untuk melakukan absensi.</p>
             `,
@@ -98,7 +98,7 @@ const PulangPage = ({ handleBackClick }) => {
           title: "Gagal mendapatkan lokasi",
           text: error.message,
         });
-      }
+      },
     );
   }, []);
 
@@ -108,7 +108,7 @@ const PulangPage = ({ handleBackClick }) => {
       if (userPosition.lat && userPosition.lng) {
         try {
           const res = await axios.get(
-            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`
+            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`,
           );
           setAddress(res.data.display_name);
         } catch {
@@ -201,12 +201,12 @@ const PulangPage = ({ handleBackClick }) => {
             ctx.fillText(
               `${metadata.kategori} ${metadata.nama_lengkap}`,
               10,
-              baseY
+              baseY,
             );
             ctx.fillText(
               `${metadata.nama_gudang} (${metadata.nama_unit})`,
               10,
-              baseY + 20
+              baseY + 20,
             );
             ctx.fillText(metadata.nama_kantor, 10, baseY + 40);
             ctx.fillText(
@@ -214,7 +214,7 @@ const PulangPage = ({ handleBackClick }) => {
                 metadata.jam
               } WIB`,
               10,
-              baseY + 60
+              baseY + 60,
             );
             wrapText(
               ctx,
@@ -222,7 +222,7 @@ const PulangPage = ({ handleBackClick }) => {
               10,
               baseY + 80,
               canvas.width - 20,
-              18
+              18,
             );
 
             canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.8);
@@ -288,7 +288,7 @@ const PulangPage = ({ handleBackClick }) => {
     console.log("id_absensi : ", dataAbsensiHariIni?.id_absensi);
     console.log(
       "formData : ",
-      formData.forEach((v, k) => console.log(k, v))
+      formData.forEach((v, k) => console.log(k, v)),
     );
     try {
       const response = await fetch(
@@ -297,7 +297,7 @@ const PulangPage = ({ handleBackClick }) => {
           method: "PUT",
           body: formData,
           headers: { Authorization: token },
-        }
+        },
       );
 
       const result = await response.json();
@@ -328,7 +328,7 @@ const PulangPage = ({ handleBackClick }) => {
     try {
       const res = await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       // console.log("data absensi hari karyawan", res);
 
@@ -345,7 +345,7 @@ const PulangPage = ({ handleBackClick }) => {
     try {
       const res = await axios.get(
         `${API_BASE_URL}/kinerja/hari-ini/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       // console.log("data kinerja", res);
 
@@ -365,7 +365,7 @@ const PulangPage = ({ handleBackClick }) => {
       try {
         const res = await axios.get(
           `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
-          { headers: { Authorization: token } }
+          { headers: { Authorization: token } },
         );
         // console.log("data jadwal:", res);
 
@@ -381,7 +381,7 @@ const PulangPage = ({ handleBackClick }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
-  
+
   const normalizeOvernightTime = (target, reference) => {
     const twelveHours = 12 * 60 * 60 * 1000;
     const delta = target.getTime() - reference.getTime();
@@ -408,9 +408,9 @@ const PulangPage = ({ handleBackClick }) => {
         jam,
         menit,
         0,
-        0
+        0,
       ),
-      now
+      now,
     );
 
     const startTime = new Date(jamTarget);
@@ -435,9 +435,9 @@ const PulangPage = ({ handleBackClick }) => {
         jam,
         menit,
         0,
-        0
+        0,
       ),
-      now
+      now,
     );
 
     const batasLembur = new Date(jamPulang);
@@ -458,7 +458,7 @@ const PulangPage = ({ handleBackClick }) => {
       const lembur = checkIfLembur(dataJadwal.jam_pulang);
 
       console.log("cek absensi : ", cekBoleh);
-      
+
       setBolehAbsen(cekBoleh);
       setIsLembur(lembur);
 
@@ -468,9 +468,9 @@ const PulangPage = ({ handleBackClick }) => {
           html: `
             <p>Absen pulang hanya boleh dilakukan antara:</p>
             <p><strong>${dataJadwal.jam_pulang} - ${addHours(
-            dataJadwal.jam_pulang,
-            4
-          )}</strong></p>
+              dataJadwal.jam_pulang,
+              4,
+            )}</strong></p>
             <p class="text-muted small mt-2">Jam pulang shift: ${
               dataJadwal.jam_pulang
             }</p>

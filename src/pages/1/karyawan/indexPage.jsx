@@ -19,13 +19,10 @@ const IndexPage = () => {
   const [selectedOptionKantor, setSelectedOptionKantor] = useState(null);
   // const [optionsGudang, setOptionsGudang] = useState([]);
   // const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
-  const [optionsUnit, setOptionsUnit] = useState([]);
   // eslint-disable-next-line no-unused-vars
-  const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     // id_kantor: localStorage.getItem("id_kantor") ? [parseInt(localStorage.getItem("id_kantor"))] : [],
-    // id_unit: localStorage.getItem("id_unit") ? [parseInt(localStorage.getItem("id_unit"))] : [],
   });
   const [tempFilters, setTempFilters] = useState({
     ...filters,
@@ -35,7 +32,7 @@ const IndexPage = () => {
 
   const handlePageChange = (item) => {
     console.log("Item: ", item);
-    
+
     setDetailId(item.id_karyawan || data[0]?.id_karyawan);
     setCurrentView("detail");
   };
@@ -83,46 +80,6 @@ const IndexPage = () => {
       });
     }
   };
-  
-  const fetchUnit = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/unit`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.unit.map((data) => ({
-        value: data.id_unit,
-        label: data.nama_unit,
-      }));
-      setOptionsUnit(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
-
 
   const fetchKaryawan = async () => {
     let loadingTimeout;
@@ -143,19 +100,16 @@ const IndexPage = () => {
       const response = await axios.post(
         `${API_BASE_URL}/karyawan/filters`,
         {
-          id_unit: tempFilters.id_unit || [],
           id_kantor: tempFilters.id_kantor || [],
         },
         {
           headers: { Authorization: token },
-        }
+        },
       );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
       setData(response.data.karyawan);
       console.log(tempFilters.id_kantor);
-      console.log(tempFilters.id_unit);
-      
     } catch (error) {
       console.error("Error fetching data:", error);
       clearTimeout(loadingTimeout);
@@ -173,17 +127,8 @@ const IndexPage = () => {
   useEffect(() => {
     fetchKantor();
     fetchKaryawan();
-    fetchUnit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
-
-  // useEffect(() => {
-  //   if (tempFilters.id_kantor?.length > 0) {
-  //     fetchUnit(tempFilters.id_kantor);
-  //   } else {
-  //     setOptionsUnit([]);
-  //   }
-  // }, [tempFilters.id_kantor]);
 
   const handleApplyFilter = () => {
     setFilters(tempFilters); // ubah filter
@@ -316,7 +261,7 @@ const IndexPage = () => {
                       <Select
                         options={optionsKantor}
                         value={optionsKantor.filter((opt) =>
-                          tempFilters.id_kantor?.includes(opt.value)
+                          tempFilters.id_kantor?.includes(opt.value),
                         )}
                         onChange={(selectedOptions) =>
                           setTempFilters({
@@ -329,29 +274,6 @@ const IndexPage = () => {
                         isClearable
                         isMulti
                         placeholder="Pilih Kantor"
-                      />
-                    </div>
-                    <div className="col-md-6 mb-3">
-                      <label htmlFor="id_unit" className="form-label">
-                        Pilih Unit
-                      </label>
-                      <Select
-                        id="id_unit"
-                        options={optionsUnit}
-                        value={optionsUnit.filter((opt) =>
-                          tempFilters.id_unit?.includes(opt.value)
-                        )}
-                        onChange={(selectedOptions) =>
-                          setTempFilters({
-                            ...tempFilters,
-                            id_unit: selectedOptions
-                              ? selectedOptions.map((opt) => opt.value)
-                              : [],
-                          })
-                        }
-                        placeholder="Pilih Unit"
-                        isClearable
-                        isMulti
                       />
                     </div>
                     <div className="col-md-3 col-sm-12 mb-3">

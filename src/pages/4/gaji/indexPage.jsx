@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import DetailPage from "./detailPage";
 import axios from "axios";
-import Select from "react-select";
+// import Select from "react-select";
 import Swal from "sweetalert2";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
@@ -14,13 +14,13 @@ const IndexPage = () => {
   const id_karyawan = localStorage.getItem("id_karyawan");
   const [data, setData] = useState([]);
   const [currentView, setCurrentView] = useState("index");
-  const [optionsGudang, setOptionsGudang] = useState([]);
+  // const [optionsGudang, setOptionsGudang] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
-  const [optionsUnit, setOptionsUnit] = useState([]);
+  // const [optionsUnit, setOptionsUnit] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
-  const [optionsKaryawan, setOptionsKaryawan] = useState([]);
+  // const [optionsKaryawan, setOptionsKaryawan] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [selectedOptionsKaryawan, setSelectedOptionsKaryawan] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
@@ -70,149 +70,149 @@ const IndexPage = () => {
     fetchGajiKaryawan();
   };
 
-  const fetchGudang = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/gudang`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.gudang.map((data) => ({
-        value: data.id_gudang,
-        label: data.nama_gudang,
-      }));
-      setOptionsGudang(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+  // const fetchGudang = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       Swal.fire({
+  //         title: "Mohon tunggu...",
+  //         text: "Sedang memproses data",
+  //         allowOutsideClick: false,
+  //         didOpen: () => {
+  //           Swal.showLoading();
+  //         },
+  //       });
+  //     }, 1000);
+  //     const response = await axios.get(`${API_BASE_URL}/gudang`, {
+  //       headers: { Authorization: token },
+  //     });
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     const options = response.data.gudang.map((data) => ({
+  //       value: data.id_gudang,
+  //       label: data.nama_gudang,
+  //     }));
+  //     setOptionsGudang(options);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat menampilkan data",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   }
+  // };
 
-  const fetchUnit = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
+  // const fetchUnit = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
 
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       Swal.fire({
+  //         title: "Mohon tunggu...",
+  //         text: "Sedang memproses data",
+  //         allowOutsideClick: false,
+  //         didOpen: () => {
+  //           Swal.showLoading();
+  //         },
+  //       });
+  //     }, 1000);
 
-      // const response = await axios.post(
-      //   `${API_BASE_URL}/bagian/by-departemen`,
-      //   { id_gudang: id_gudangList }, // dikirim sebagai array di body
-      //   {
-      //     headers: { Authorization: token },
-      //   }
-      // );
-      const response = await axios.get(
-        `${API_BASE_URL}/unit`,
-        {
-          headers: { Authorization: token },
-        }
-      );
+  //     // const response = await axios.post(
+  //     //   `${API_BASE_URL}/bagian/by-departemen`,
+  //     //   { id_gudang: id_gudangList }, // dikirim sebagai array di body
+  //     //   {
+  //     //     headers: { Authorization: token },
+  //     //   }
+  //     // );
+  //     const response = await axios.get(
+  //       `${API_BASE_URL}/unit`,
+  //       {
+  //         headers: { Authorization: token },
+  //       }
+  //     );
 
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
 
-      const options = response.data.unit.map((data) => ({
-        value: data.id_unit,
-        label: data.nama_unit,
-      }));
-      setOptionsUnit(options);
-    } catch (error) {
-      console.error("Error fetching unit:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
+  //     const options = response.data.unit.map((data) => ({
+  //       value: data.id_unit,
+  //       label: data.nama_unit,
+  //     }));
+  //     setOptionsUnit(options);
+  //   } catch (error) {
+  //     console.error("Error fetching unit:", error);
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
 
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data unit",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat menampilkan data unit",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   }
+  // };
 
-  const fetchKaryawan = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
+  // const fetchKaryawan = async () => {
+  //   let loadingTimeout;
+  //   let loadingShown = false;
+  //   try {
+  //     loadingTimeout = setTimeout(() => {
+  //       loadingShown = true;
+  //       Swal.fire({
+  //         title: "Mohon tunggu...",
+  //         text: "Sedang memproses data",
+  //         allowOutsideClick: false,
+  //         didOpen: () => {
+  //           Swal.showLoading();
+  //         },
+  //       });
+  //     }, 1000);
 
-      const response = await axios.post(
-        `${API_BASE_URL}/karyawan/filters`,
-        {
-          id_unit: tempFilters.id_unit || [],
-          id_gudang: tempFilters.id_gudang || [],
-        },
-        {
-          headers: { Authorization: token },
-        }
-      );
+  //     const response = await axios.post(
+  //       `${API_BASE_URL}/karyawan/filters`,
+  //       {
+  //         id_unit: tempFilters.id_unit || [],
+  //         id_gudang: tempFilters.id_gudang || [],
+  //       },
+  //       {
+  //         headers: { Authorization: token },
+  //       }
+  //     );
 
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
 
-      // map response data ke format React Select
-      const options = response.data.karyawan.map((karyawan) => ({
-        value: karyawan.id_karyawan,
-        label: karyawan.nama,
-      }));
+  //     // map response data ke format React Select
+  //     const options = response.data.karyawan.map((karyawan) => ({
+  //       value: karyawan.id_karyawan,
+  //       label: karyawan.nama,
+  //     }));
 
-      setOptionsKaryawan(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data karyawan",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
+  //     setOptionsKaryawan(options);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //     clearTimeout(loadingTimeout);
+  //     if (loadingShown && Swal.isVisible()) Swal.close();
+  //     Swal.fire({
+  //       title: "Gagal",
+  //       text: "Terjadi kesalahan saat menampilkan data karyawan",
+  //       icon: "error",
+  //       timer: 2000,
+  //       showConfirmButton: false,
+  //     });
+  //   }
+  // };
 
   const fetchGajiKaryawan = async () => {
     // const now = new Date();
@@ -272,32 +272,32 @@ const IndexPage = () => {
   };
 
   useEffect(() => {
-    fetchGudang();
+    // fetchGudang();
     fetchGajiKaryawan();
-    fetchUnit();
+    // fetchUnit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  useEffect(() => {
-    if (tempFilters.id_gudang?.length > 0) {
-      fetchUnit(tempFilters.id_gudang);
-    } else {
-      setOptionsUnit([]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tempFilters.id_gudang]);
+  // useEffect(() => {
+  //   if (tempFilters.id_gudang?.length > 0) {
+  //     fetchUnit(tempFilters.id_gudang);
+  //   } else {
+  //     setOptionsUnit([]);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [tempFilters.id_gudang]);
 
-  useEffect(() => {
-    if (
-      tempFilters.id_gudang?.length > 0 ||
-      tempFilters.id_unit?.length > 0
-    ) {
-      fetchKaryawan();
-    } else {
-      setOptionsKaryawan([]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tempFilters.id_unit, tempFilters.id_gudang]);
+  // useEffect(() => {
+  //   if (
+  //     tempFilters.id_gudang?.length > 0 ||
+  //     tempFilters.id_unit?.length > 0
+  //   ) {
+  //     fetchKaryawan();
+  //   } else {
+  //     setOptionsKaryawan([]);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [tempFilters.id_unit, tempFilters.id_gudang]);
 
   useEffect(() => {
     setSelectedOptionsKaryawan([]);
@@ -852,82 +852,6 @@ const IndexPage = () => {
               <>
                 <div className="col-lg-12 mb-3">
                   <div className="row">
-                    {/* Filter Gudang */}
-                    <div className="col-md-3 mb-3">
-                      <label htmlFor="id_gudang" className="form-label">
-                        Pilih Gudang
-                      </label>
-                      <Select
-                        options={optionsGudang}
-                        value={optionsGudang.filter((opt) =>
-                          tempFilters.id_gudang?.includes(opt.value)
-                        )}
-                        onChange={(selectedOptions) =>
-                          setTempFilters({
-                            ...tempFilters,
-                            id_gudang: selectedOptions
-                              ? selectedOptions.map((opt) => opt.value)
-                              : [],
-                            // reset bagian dan karyawan saat departemen ganti
-                            id_unit: [],
-                            id_karyawan: [],
-                          })
-                        }
-                        isClearable
-                        isMulti
-                        placeholder="Pilih Gudang"
-                      />
-                    </div>
-
-                    {/* Filter Unit / Bagian */}
-                    <div className="col-md-3 mb-3">
-                      <label htmlFor="id_unit" className="form-label">
-                        Pilih Unit
-                      </label>
-                      <Select
-                        options={optionsUnit}
-                        value={optionsUnit.filter((opt) =>
-                          tempFilters.id_unit?.includes(opt.value)
-                        )}
-                        onChange={(selectedOptions) =>
-                          setTempFilters({
-                            ...tempFilters,
-                            id_unit: selectedOptions
-                              ? selectedOptions.map((opt) => opt.value)
-                              : [],
-                            // reset karyawan saat bagian ganti
-                            id_karyawan: [],
-                          })
-                        }
-                        isClearable
-                        isMulti
-                        placeholder="Pilih Unit"
-                      />
-                    </div>
-
-                    {/* Filter Karyawan */}
-                    <div className="col-md-3 mb-3">
-                      <label htmlFor="id_karyawan" className="form-label">
-                        Pilih Karyawan
-                      </label>
-                      <Select
-                        options={optionsKaryawan}
-                        value={optionsKaryawan.filter((opt) =>
-                          tempFilters.id_karyawan?.includes(opt.value)
-                        )}
-                        onChange={(selectedOptions) =>
-                          setTempFilters({
-                            ...tempFilters,
-                            id_karyawan: selectedOptions
-                              ? selectedOptions.map((opt) => opt.value)
-                              : [],
-                          })
-                        }
-                        isClearable
-                        isMulti
-                        placeholder="Pilih Karyawan"
-                      />
-                    </div>
 
                     {/* Filter Bulan */}
                     <div className="col-md-3 mb-3">

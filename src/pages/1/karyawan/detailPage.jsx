@@ -16,7 +16,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     email: "",
     no_hp: "",
     alamat: "",
-    id_unit: null,
     created_by: id_user,
     default_shift_id: 1,
     is_deleted: 0,
@@ -67,10 +66,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
   const [optionsGudang, setOptionsGudang] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [selectedOptionGudang, setSelectedOptionGudang] = useState(null);
-
-  const [optionsUnit, setOptionsUnit] = useState([]);
-  // eslint-disable-next-line no-unused-vars
-  const [selectedOptionUnit, setSelectedOptionUnit] = useState(null);
 
   const [optionsKantor, setOptionsKantor] = useState([]);
   // eslint-disable-next-line no-unused-vars
@@ -212,7 +207,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           `${API_BASE_URL}/kabupaten-kota/${kode_provinsi}`,
           {
             headers: { Authorization: token },
-          }
+          },
         );
         clearTimeout(loadingTimeout);
         if (loadingShown && Swal.isVisible()) Swal.close();
@@ -234,7 +229,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }
     },
-    [API_BASE_URL, token]
+    [API_BASE_URL, token],
   );
 
   const fetchKecamatan = useCallback(
@@ -260,7 +255,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           `${API_BASE_URL}/kecamatan/${kode_kabupaten_kota}`,
           {
             headers: { Authorization: token },
-          }
+          },
         );
         clearTimeout(loadingTimeout);
         if (loadingShown && Swal.isVisible()) Swal.close();
@@ -282,7 +277,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }
     },
-    [API_BASE_URL, token]
+    [API_BASE_URL, token],
   );
 
   const fetchDesa = useCallback(
@@ -308,7 +303,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           `${API_BASE_URL}/desa-kelurahan/${kode_kecamatan}`,
           {
             headers: { Authorization: token },
-          }
+          },
         );
         clearTimeout(loadingTimeout);
         if (loadingShown && Swal.isVisible()) Swal.close();
@@ -330,7 +325,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }
     },
-    [API_BASE_URL, token]
+    [API_BASE_URL, token],
   );
 
   const fetchStatus = async () => {
@@ -437,7 +432,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           `${API_BASE_URL}/gudang/kantor/${id_kantor}`,
           {
             headers: { Authorization: token },
-          }
+          },
         );
         clearTimeout(loadingTimeout);
         if (loadingShown && Swal.isVisible()) Swal.close();
@@ -459,47 +454,8 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         });
       }
     },
-    [API_BASE_URL, token]
+    [API_BASE_URL, token],
   );
-
-  const fetchUnit = async () => {
-    let loadingTimeout;
-    let loadingShown = false;
-    try {
-      loadingTimeout = setTimeout(() => {
-        loadingShown = true;
-        Swal.fire({
-          title: "Mohon tunggu...",
-          text: "Sedang memproses data",
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          },
-        });
-      }, 1000);
-      const response = await axios.get(`${API_BASE_URL}/unit`, {
-        headers: { Authorization: token },
-      });
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      const options = response.data.unit.map((data) => ({
-        value: data.id_unit,
-        label: data.nama_unit,
-      }));
-      setOptionsUnit(options);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      clearTimeout(loadingTimeout);
-      if (loadingShown && Swal.isVisible()) Swal.close();
-      Swal.fire({
-        title: "Gagal",
-        text: "Terjadi kesalahan saat menampilkan data",
-        icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    }
-  };
 
   const fetchKantor = async () => {
     let loadingTimeout;
@@ -599,7 +555,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         `${API_BASE_URL}/karyawan/${id_karyawan}`,
         {
           headers: { Authorization: token },
-        }
+        },
       );
       clearTimeout(loadingTimeout);
       if (loadingShown && Swal.isVisible()) Swal.close();
@@ -718,7 +674,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       email,
       no_hp,
       alamat,
-      id_unit,
       updated_at,
       updated_by,
       default_shift_id,
@@ -747,7 +702,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
       email,
       no_hp,
       alamat,
-      id_unit,
       updated_at,
       updated_by,
       default_shift_id,
@@ -824,7 +778,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
     // fetchGudang();
     fetchKantor();
     fetchStatusKaryawan();
-    fetchUnit();
     fetchProvinsi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
@@ -965,7 +918,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="jenis_kelamin"
           options={optionJenisKelamin}
           value={optionJenisKelamin.find(
-            (option) => option.value === formData.jenis_kelamin
+            (option) => option.value === formData.jenis_kelamin,
           )}
           onChange={(selected) => {
             setSelectedOptionJenisKelamin(selected);
@@ -985,7 +938,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="agama"
           options={optionsStatusPernikahan}
           value={optionsStatusPernikahan.find(
-            (option) => option.value === formData.status_pernikahan
+            (option) => option.value === formData.status_pernikahan,
           )}
           onChange={(selected) => {
             setSelectedOptionStatusPernikahan(selected);
@@ -998,26 +951,6 @@ const DetailPage = ({ detailId, handleBackClick }) => {
         />
       </div>
       <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
-        <label htmlFor="id_unit" className="form-label">
-          Unit
-        </label>
-        <Select
-          id="id_unit"
-          options={optionsUnit}
-          value={optionsUnit.find(
-            (option) => option.value === formData.id_unit
-          )}
-          onChange={(selected) => {
-            setSelectedOptionUnit(selected);
-            setFormData((prev) => ({
-              ...prev,
-              id_unit: selected?.value || null,
-            }));
-          }}
-          placeholder="Pilih Unit"
-        />
-      </div>
-      <div className="col-lg-3 col-md-3 col-sm-12 mb-3">
         <label htmlFor="id_kantor" className="form-label">
           Kantor
         </label>
@@ -1025,7 +958,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="id_kantor"
           options={optionsKantor}
           value={optionsKantor.find(
-            (option) => option.value === formData.id_kantor
+            (option) => option.value === formData.id_kantor,
           )}
           onChange={(selected) => {
             setSelectedOptionKantor(selected);
@@ -1046,7 +979,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="id_gudang"
           options={optionsGudang}
           value={optionsGudang.find(
-            (option) => option.value === formData.id_gudang
+            (option) => option.value === formData.id_gudang,
           )}
           onChange={(selected) => {
             setSelectedOptionGudang(selected);
@@ -1067,7 +1000,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="status_karyawan"
           options={optionsStatusKaryawan}
           value={optionsStatusKaryawan.find(
-            (option) => option.value === parseInt(formData.role)
+            (option) => option.value === parseInt(formData.role),
           )}
           onChange={(selected) => {
             setSelectedOptionStatusKaryawan(selected);
@@ -1088,7 +1021,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="status"
           options={optionsStatus}
           value={optionsStatus.find(
-            (option) => option.value === formData.status
+            (option) => option.value === formData.status,
           )}
           onChange={(selected) => {
             setSelectedOptionStatusKaryawan(selected);
@@ -1169,7 +1102,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="provinsi"
           options={optionsProvinsi}
           value={optionsProvinsi.find(
-            (option) => option.value === formData.provinsi
+            (option) => option.value === formData.provinsi,
           )}
           onChange={(selected) => {
             setSelectedOptionProvinsi(selected);
@@ -1192,7 +1125,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="kabupaten_kota"
           options={optionsKabupaten}
           value={optionsKabupaten.find(
-            (option) => option.value === formData.kabupaten_kota
+            (option) => option.value === formData.kabupaten_kota,
           )}
           onChange={(selected) => {
             setSelectedOptionKabupaten(selected);
@@ -1214,7 +1147,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="kecamatan"
           options={optionsKecamatan}
           value={optionsKecamatan.find(
-            (option) => option.value === formData.kecamatan
+            (option) => option.value === formData.kecamatan,
           )}
           onChange={(selected) => {
             setSelectedOptionKecamatan(selected);
@@ -1235,7 +1168,7 @@ const DetailPage = ({ detailId, handleBackClick }) => {
           id="desa_kelurahan"
           options={optionsDesa}
           value={optionsDesa.find(
-            (option) => option.value === formData.kode_desa_kelurahan
+            (option) => option.value === formData.kode_desa_kelurahan,
           )}
           onChange={(selected) => {
             setSelectedOptionDesa(selected);

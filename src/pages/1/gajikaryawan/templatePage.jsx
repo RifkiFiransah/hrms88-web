@@ -211,7 +211,7 @@ const TemplatePage = ({ handleBackClick }) => {
         };
 
         // HITUNG BONUS
-        if (countStatus["TEPAT WAKTU"] > 27) {
+        if (countStatus["TEPAT WAKTU"] > 25) {
           gajiKaryawan.bonus = 100000;
         } else {
           gajiKaryawan.bonus = 0;

@@ -1,3 +1,4 @@
+import AbsensiMap from "../../../components/leaflet/absensiMap";
 import axios from "axios";
 import PropTypes from "prop-types";
 import { useState, useRef, useEffect } from "react";
@@ -29,10 +30,14 @@ const PulangPage = ({ handleBackClick }) => {
   const [address, setAddress] = useState("");
   const [keterangan, setKeterangan] = useState("");
   const [finalBlob, setFinalBlob] = useState(null);
-  const getLocalDateString = (date = new Date()) => {
-    const offsetMs = date.getTimezoneOffset() * 60000;
-    return new Date(date.getTime() - offsetMs).toISOString().split("T")[0];
-  };
+  const kantorLatitude = parseFloat(localStorage.getItem("gudang_latitude"));
+  const kantorLongitude = parseFloat(localStorage.getItem("gudang_longitude"));
+
+  const coordsReady =
+    Number.isFinite(kantorLatitude) &&
+    Number.isFinite(kantorLongitude) &&
+    Number.isFinite(userPosition.lat) &&
+    Number.isFinite(userPosition.lng);
 
   const videoConstraints = {
     // width: 400,
@@ -42,8 +47,17 @@ const PulangPage = ({ handleBackClick }) => {
 
   // ambil lokasi user
   useEffect(() => {
-    const kantorLat = parseFloat(localStorage.getItem("kantor_latitude"));
-    const kantorLng = parseFloat(localStorage.getItem("kantor_longitude"));
+    const kantorLat = parseFloat(localStorage.getItem("gudang_latitude"));
+    const kantorLng = parseFloat(localStorage.getItem("gudang_longitude"));
+
+    if (!Number.isFinite(kantorLatitude) || !Number.isFinite(kantorLongitude)) {
+      Swal.fire({
+        icon: "error",
+        title: "Lokasi kantor tidak ditemukan",
+        text: "Silakan atur lokasi kantor terlebih dahulu di pengaturan.",
+      });
+      return;
+    }
 
     if (!kantorLat || !kantorLng) {
       Swal.fire({
@@ -73,7 +87,7 @@ const PulangPage = ({ handleBackClick }) => {
           userLat,
           userLng,
           kantorLat,
-          kantorLng
+          kantorLng,
         );
 
         setDistance(calculatedDistance);
@@ -87,7 +101,7 @@ const PulangPage = ({ handleBackClick }) => {
             title: "Di Luar Jangkauan",
             html: `
               <p>Anda berada <strong>${Math.round(
-                calculatedDistance
+                calculatedDistance,
               )} meter</strong> dari kantor/gudang.</p>
               <p>Anda harus berada dalam radius <strong>60 meter</strong> untuk melakukan absensi.</p>
             `,
@@ -102,8 +116,9 @@ const PulangPage = ({ handleBackClick }) => {
           title: "Gagal mendapatkan lokasi",
           text: error.message,
         });
-      }
+      },
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // reverse geocode
@@ -112,7 +127,7 @@ const PulangPage = ({ handleBackClick }) => {
       if (userPosition.lat && userPosition.lng) {
         try {
           const res = await axios.get(
-            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`
+            `https://nominatim.openstreetmap.org/reverse?lat=${userPosition.lat}&lon=${userPosition.lng}&format=json`,
           );
           setAddress(res.data.display_name);
         } catch {
@@ -205,12 +220,12 @@ const PulangPage = ({ handleBackClick }) => {
             ctx.fillText(
               `${metadata.kategori} ${metadata.nama_lengkap}`,
               10,
-              baseY
+              baseY,
             );
             ctx.fillText(
               `${metadata.nama_gudang} (${metadata.nama_unit})`,
               10,
-              baseY + 20
+              baseY + 20,
             );
             ctx.fillText(metadata.nama_kantor, 10, baseY + 40);
             ctx.fillText(
@@ -218,7 +233,7 @@ const PulangPage = ({ handleBackClick }) => {
                 metadata.jam
               } WIB`,
               10,
-              baseY + 60
+              baseY + 60,
             );
             wrapText(
               ctx,
@@ -226,7 +241,7 @@ const PulangPage = ({ handleBackClick }) => {
               10,
               baseY + 80,
               canvas.width - 20,
-              18
+              18,
             );
 
             canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.8);
@@ -255,6 +270,9 @@ const PulangPage = ({ handleBackClick }) => {
     ctx.fillText(line, x, y);
   };
 
+  const formatCoordinate = (value, fractionDigits = 6) =>
+    Number.isFinite(value) ? value.toFixed(fractionDigits) : "-";
+
   const handleSubmit = async () => {
     if (!finalBlob) {
       Swal.fire("Error", "Silakan ambil foto dulu", "error");
@@ -276,8 +294,7 @@ const PulangPage = ({ handleBackClick }) => {
     });
 
     const now = new Date();
-    // const tanggalFormatted = now.toISOString().split("T")[0];
-    const tanggalFormatted = getLocalDateString(now);
+    const tanggalFormatted = now.toISOString().split("T")[0];
     const jam = now.toTimeString().split(" ")[0];
 
     const formData = new FormData();
@@ -293,7 +310,7 @@ const PulangPage = ({ handleBackClick }) => {
     console.log("id_absensi : ", dataAbsensiHariIni?.id_absensi);
     console.log(
       "formData : ",
-      formData.forEach((v, k) => console.log(k, v))
+      formData.forEach((v, k) => console.log(k, v)),
     );
     try {
       const response = await fetch(
@@ -302,7 +319,7 @@ const PulangPage = ({ handleBackClick }) => {
           method: "PUT",
           body: formData,
           headers: { Authorization: token },
-        }
+        },
       );
 
       const result = await response.json();
@@ -328,13 +345,12 @@ const PulangPage = ({ handleBackClick }) => {
   };
 
   const fetchAbsensiHariIni = async () => {
-    // const formattedDate = new Date().toISOString().split("T")[0];
-    const formattedDate = getLocalDateString();
+    const formattedDate = new Date().toISOString().split("T")[0];
     setAbsensiFetched(false);
     try {
       const res = await axios.get(
         `${API_BASE_URL}/absensi-cek/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       // console.log("data absensi hari karyawan", res);
 
@@ -351,7 +367,7 @@ const PulangPage = ({ handleBackClick }) => {
     try {
       const res = await axios.get(
         `${API_BASE_URL}/kinerja/hari-ini/${id_karyawan}/${formattedDate}`,
-        { headers: { Authorization: token } }
+        { headers: { Authorization: token } },
       );
       // console.log("data kinerja", res);
 
@@ -371,7 +387,7 @@ const PulangPage = ({ handleBackClick }) => {
       try {
         const res = await axios.get(
           `${API_BASE_URL}/jadwal-shift/${id_karyawan}/${tanggal}/${bulan}/${tahun}`,
-          { headers: { Authorization: token } }
+          { headers: { Authorization: token } },
         );
         // console.log("data jadwal:", res);
 
@@ -387,7 +403,7 @@ const PulangPage = ({ handleBackClick }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id_karyawan]);
-  
+
   const normalizeOvernightTime = (target, reference) => {
     const twelveHours = 12 * 60 * 60 * 1000;
     const delta = target.getTime() - reference.getTime();
@@ -414,9 +430,9 @@ const PulangPage = ({ handleBackClick }) => {
         jam,
         menit,
         0,
-        0
+        0,
       ),
-      now
+      now,
     );
 
     const startTime = new Date(jamTarget);
@@ -441,9 +457,9 @@ const PulangPage = ({ handleBackClick }) => {
         jam,
         menit,
         0,
-        0
+        0,
       ),
-      now
+      now,
     );
 
     const batasLembur = new Date(jamPulang);
@@ -464,12 +480,28 @@ const PulangPage = ({ handleBackClick }) => {
       const lembur = checkIfLembur(dataJadwal.jam_pulang);
 
       console.log("cek absensi : ", cekBoleh);
-      console.log("cek lembur : ", lembur);
-      
+
       setBolehAbsen(cekBoleh);
       setIsLembur(lembur);
 
-      if (lembur) {
+      if (!cekBoleh) {
+        Swal.fire({
+          title: "Tidak Bisa Absen",
+          html: `
+            <p>Absen pulang hanya boleh dilakukan antara:</p>
+            <p><strong>${dataJadwal.jam_pulang} - ${addHours(
+              dataJadwal.jam_pulang,
+              4,
+            )}</strong></p>
+            <p class="text-muted small mt-2">Jam pulang shift: ${
+              dataJadwal.jam_pulang
+            }</p>
+          `,
+          icon: "warning",
+          timer: 3000,
+          showConfirmButton: false,
+        });
+      } else if (lembur) {
         Swal.fire({
           title: "Anda Lembur",
           html: `
@@ -481,24 +513,7 @@ const PulangPage = ({ handleBackClick }) => {
           confirmButtonText: "Mengerti",
           confirmButtonColor: "#696cff",
         });
-      } else if (!cekBoleh) {
-        Swal.fire({
-          title: "Tidak Bisa Absen",
-          html: `
-            <p>Absen pulang hanya boleh dilakukan antara:</p>
-            <p><strong>${dataJadwal.jam_pulang} - ${addHours(
-            dataJadwal.jam_pulang,
-            4
-          )}</strong></p>
-            <p class="text-muted small mt-2">Jam pulang shift: ${
-              dataJadwal.jam_pulang
-            }</p>
-          `,
-          icon: "warning",
-          timer: 3000,
-          showConfirmButton: false,
-        });
-      } 
+      }
     }
 
     if (dataAbsensiHariIni?.jam_pulang) {
@@ -568,6 +583,57 @@ const PulangPage = ({ handleBackClick }) => {
           </div>
         </div>
       </div>
+
+      {coordsReady && (
+        <>
+          <div className="col-12 mb-3">
+            <AbsensiMap
+              userLat={userPosition.lat}
+              userLng={userPosition.lng}
+              kantorLat={kantorLatitude}
+              kantorLng={kantorLongitude}
+              radius={60}
+            />
+          </div>
+          <div className="col-12 mb-3">
+            <div className="card shadow-sm border-0">
+              <div className="card-body p-3">
+                <h6 className="card-title mb-2">Preview Jarak Aktual</h6>
+                <dl className="row mb-0 small">
+                  <dt className="col-4">Koordinat Kantor</dt>
+                  <dd className="col-8 mb-2">
+                    {formatCoordinate(kantorLatitude)},{" "}
+                    {formatCoordinate(kantorLongitude)}
+                  </dd>
+                  <dt className="col-4">Koordinat Anda</dt>
+                  <dd className="col-8 mb-2">
+                    {formatCoordinate(userPosition.lat)},{" "}
+                    {formatCoordinate(userPosition.lng)}
+                  </dd>
+                  {typeof distance === "number" && (
+                    <>
+                      <dt className="col-4">Selisih Derajat</dt>
+                      <dd className="col-8 mb-2">
+                        ΔLat{" "}
+                        {Math.abs(userPosition.lat - kantorLatitude).toFixed(6)}
+                        °, ΔLong{" "}
+                        {Math.abs(userPosition.lng - kantorLongitude).toFixed(
+                          6,
+                        )}
+                        °
+                      </dd>
+                      <dt className="col-4">Jarak Meter</dt>
+                      <dd className="col-8 fw-semibold">
+                        {distance.toFixed(2)} meter
+                      </dd>
+                    </>
+                  )}
+                </dl>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="col-lg-12 col-md-12 col-sm-12 mb-3">
         {!dataAbsensiHariIni ? (
